@@ -1,0 +1,5 @@
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1

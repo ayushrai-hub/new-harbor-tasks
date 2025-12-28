@@ -1,0 +1,5 @@
+# MySQL Backup Cron Job
+# Broken configuration - missing proper PATH and formatting
+
+# Run backup daily at 2:00 AM - but missing trailing newline
+0 2 * * * root mysql_backup.sh

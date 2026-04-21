@@ -11,11 +11,16 @@ uvx \
   -p 3.13 \
   -w pytest==8.4.1 \
   -w pytest-json-ctrf==0.3.5 \
-  -w psutil==7.2.1 \
-  pytest /tests/test_outputs.py -rA
+  -w psutil==7.2.0 \
+  pytest --ctrf /logs/verifier/ctrf.json /tests/test_outputs.py -rA
+STATUS=$?
+set -e
 
-if [ $? -eq 0 ]; then
-  echo 1 > /logs/verifier/reward.txt 2>/dev/null || true
+# Always create reward.txt regardless of test outcome
+if [ $STATUS -eq 0 ]; then
+  echo 1 > /logs/verifier/reward.txt
 else
-  echo 0 > /logs/verifier/reward.txt 2>/dev/null || true
+  echo 0 > /logs/verifier/reward.txt
 fi
+
+exit $STATUS

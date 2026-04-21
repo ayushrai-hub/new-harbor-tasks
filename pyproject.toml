@@ -24,6 +24,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=8.4.2",
+    "psutil>=5.9.0",
 ]
 
 [tool.pytest.ini_options]

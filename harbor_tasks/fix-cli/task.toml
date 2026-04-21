@@ -9,7 +9,7 @@ created_date = "2025-12-25"
 modified_date = "2025-12-26"
 
 difficulty = "hard"
-category = "debugging"
+category = "software-engineering"
 tags = ["python", "cli", "parsing", "file-io", "error-handling"]
 
 # Time estimates in minutes
@@ -23,10 +23,10 @@ python = ">=3.13.0,<3.14"
 
 # Task description
 [metadata.description]
-short = "Fix a buggy CLI tool that sums integers from a file"
+short = "Create a robust CLI tool that sums integers from a file"
 long = """
-The task involves debugging and fixing a Python command-line tool that reads integers from a file and prints their sum. 
-The program must handle various edge cases including large files, invalid input, and system errors.
+The task involves creating a Python command-line tool compliant with strict specifications.
+The tool must read integers from a file, sum them, and handle various edge cases and errors robustly.
 """
 
 # Verification settings
@@ -63,7 +63,7 @@ allow_network = false
 allow_process_spawn = false
 allow_write_access = [
     "/tmp",
-    "/app/output"
+    "/app",
 ]
 
 # Test configuration

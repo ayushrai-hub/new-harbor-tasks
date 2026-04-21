@@ -648,6 +648,393 @@ jobs:
       run: uv run pytest tests/ --cov=snorkel_tb_tasks --cov-report=xml
 ```
 
+## Test Quality Standards
+
+This section provides a comprehensive checklist of qualities that make tests "great". These standards ensure tests are thorough, reliable, and maintainable. Apply these qualities selectively based on the specific requirements of each test case - not all qualities need to be tested for every function.
+
+### 1. Input Handling
+
+**Valid inputs**
+- Test all documented input formats and values
+- Verify correct processing of expected data types
+
+**Invalid inputs**
+- Test malformed data, wrong types, out-of-range values
+- Ensure graceful handling of unexpected input formats
+
+**Empty / null / missing**
+- Test with empty strings, null values, missing parameters
+- Verify appropriate defaults or error handling
+
+**Boundary values (min, max, off-by-one)**
+- Test minimum and maximum valid values
+- Test edge cases like zero, negative values where applicable
+
+**Correct type, wrong semantics**
+- Test valid data types with invalid meanings
+- Example: Valid string that's not a valid email format
+
+**Unexpected but legal formats**
+- Test alternative valid representations of the same data
+- Example: Different date formats, case variations
+
+### 2. Output & Side Effects
+
+**Correct output values**
+- Verify exact expected results for given inputs
+- Test output precision and formatting
+
+**Output format & schema**
+- Ensure outputs match specified schemas or formats
+- Validate JSON structures, file formats, API responses
+
+**Ordering guarantees**
+- Test that ordered outputs maintain correct sequence
+- Verify sorting and grouping behaviors
+
+**Precision / rounding**
+- Test numerical precision requirements
+- Verify rounding behaviors match specifications
+
+**Idempotency (repeat calls)**
+- Test that repeated identical operations produce same results
+- Verify no accumulation of side effects
+
+**File / DB / network side effects**
+- Test file creation, modification, deletion
+- Verify database state changes
+- Check network requests and responses
+
+### 3. Error Handling
+
+**Typed errors (distinct failure modes)**
+- Test specific error types for different failure scenarios
+- Verify appropriate error messages for each error type
+
+**Propagation vs handling**
+- Test when errors should be caught vs. propagated
+- Verify error context is preserved through call stacks
+
+**Recoverable vs fatal errors**
+- Test handling of temporary vs. permanent failures
+- Verify appropriate retry or recovery mechanisms
+
+**Retryable vs non-retryable**
+- Test retry logic for transient failures
+- Verify non-retryable errors fail fast
+
+**Error messages (actionable, not vague)**
+- Test that error messages help users fix issues
+- Avoid generic "something went wrong" messages
+
+**No silent failures**
+- Ensure all error conditions are reported
+- Test that exceptions aren't swallowed inappropriately
+
+**No swallowed exceptions**
+- Verify exceptions aren't caught and ignored
+- Test proper error propagation
+
+### 4. Edge Cases
+
+**First run / cold start**
+- Test behavior on initial execution
+- Verify setup and initialization procedures
+
+**Last element / empty collection**
+- Test processing of final items in collections
+- Verify handling of empty datasets
+
+**Already-exists / never-existed**
+- Test operations on existing vs. non-existing resources
+- Verify appropriate create vs. update logic
+
+**Partial state / interrupted execution**
+- Test recovery from incomplete operations
+- Verify state consistency after interruptions
+
+**Re-entrancy**
+- Test ability to call functions multiple times safely
+- Verify no corruption from concurrent or repeated calls
+
+**Duplicate requests**
+- Test handling of identical repeated requests
+- Verify appropriate deduplication or rejection
+
+**Race conditions**
+- Test timing-dependent behaviors
+- Verify atomic operations where required
+
+### 5. Negative Testing
+
+**Invalid inputs**
+- Test all invalid input scenarios
+- Verify appropriate rejection or sanitization
+
+**Unauthorized access**
+- Test permission and authentication failures
+- Verify security boundaries
+
+**Corrupt data**
+- Test handling of malformed or corrupted inputs
+- Verify data validation and repair mechanisms
+
+**Broken dependencies**
+- Test failure of external services or libraries
+- Verify graceful degradation
+
+**Misconfiguration**
+- Test invalid configuration scenarios
+- Verify configuration validation
+
+**Malicious or adversarial usage**
+- Test injection attempts, buffer overflows
+- Verify input sanitization and security measures
+
+### 6. State Management
+
+**State transitions**
+- Test valid state changes
+- Verify state machine correctness
+
+**Invalid state transitions**
+- Test attempts to make invalid state changes
+- Verify rejection of impossible transitions
+
+**Rollback behavior**
+- Test failure recovery and state restoration
+- Verify atomic operations
+
+**Consistency after failure**
+- Test that failures don't leave system in invalid states
+- Verify cleanup procedures
+
+**Atomicity (all-or-nothing)**
+- Test that operations complete fully or not at all
+- Verify transaction-like behaviors
+
+**Persistence correctness**
+- Test that state survives restarts
+- Verify data durability requirements
+
+### 7. Invariants
+
+**Things that must never change**
+- Test fundamental business rules
+- Verify constraints that must always hold
+
+**Conservation laws (money, counts, totals)**
+- Test that quantities are conserved across operations
+- Verify balance and inventory calculations
+
+**Referential integrity**
+- Test relationships between data entities
+- Verify foreign key and dependency constraints
+
+**Monotonic guarantees**
+- Test that values only increase or decrease as expected
+- Verify ordering constraints over time
+
+**Data integrity constraints**
+- Test database constraints and validations
+- Verify schema compliance
+
+### 8. Time-Related Cases
+
+**Timeouts**
+- Test timeout handling for long-running operations
+- Verify appropriate failure modes
+
+**Expiry boundaries**
+- Test behavior at expiration times
+- Verify boundary condition handling
+
+**Clock skew**
+- Test scenarios with incorrect system time
+- Verify time-based logic robustness
+
+**Timezone differences**
+- Test operations across time zones
+- Verify time handling correctness
+
+**DST changes**
+- Test daylight saving time transitions
+- Verify time calculations during DST changes
+
+**Scheduling drift**
+- Test long-running scheduled operations
+- Verify timing accuracy over extended periods
+
+### 9. Resource Constraints
+
+**Memory limits**
+- Test behavior under memory pressure
+- Verify appropriate memory usage patterns
+
+**Disk full**
+- Test disk space exhaustion scenarios
+- Verify graceful handling of storage limits
+
+**File permissions**
+- Test insufficient permission scenarios
+- Verify appropriate access control
+
+**Network unavailable**
+- Test network failure conditions
+- Verify offline operation capabilities
+
+**Slow dependencies**
+- Test performance with slow external services
+- Verify timeout and fallback behaviors
+
+**Throttling / rate limits**
+- Test rate limiting behaviors
+- Verify appropriate backoff strategies
+
+### 10. Concurrency & Parallelism
+
+**Race conditions**
+- Test concurrent access to shared resources
+- Verify thread safety
+
+**Deadlocks**
+- Test potential deadlock scenarios
+- Verify deadlock prevention or detection
+
+**Lost updates**
+- Test concurrent modification scenarios
+- Verify data consistency
+
+**Ordering under concurrency**
+- Test operation ordering in parallel execution
+- Verify causal consistency
+
+**Lock contention**
+- Test performance under high contention
+- Verify efficient locking strategies
+
+**Double execution**
+- Test protection against duplicate execution
+- Verify idempotency in concurrent scenarios
+
+### 11. Determinism & Stability
+
+**Same input → same output**
+- Test reproducible results for identical inputs
+- Verify deterministic behavior
+
+**No reliance on system clock**
+- Test independence from current time
+- Verify time-invariant operations
+
+**No hidden randomness**
+- Test deterministic algorithms
+- Verify reproducible random sequences where used
+
+**No environment leaks**
+- Test isolation from environment variables
+- Verify hermetic execution
+
+**Repeatable runs**
+- Test that operations can be run multiple times safely
+- Verify cleanup and reset behaviors
+
+### 12. Observability
+
+**Logs emitted on success/failure**
+- Test appropriate logging for all outcomes
+- Verify log levels and content
+
+**Error context present**
+- Test that errors include sufficient context
+- Verify debugging information availability
+
+**Metrics updated correctly**
+- Test metric collection and reporting
+- Verify measurement accuracy
+
+**Trace continuity**
+- Test distributed tracing across components
+- Verify request correlation
+
+**Debuggability post-failure**
+- Test that failures provide debugging information
+- Verify error reproduction capabilities
+
+### 13. Security-Related Cases
+
+**Authentication**
+- Test authentication mechanisms
+- Verify identity verification
+
+**Authorization**
+- Test permission and access control
+- Verify security boundaries
+
+**Input sanitization**
+- Test protection against injection attacks
+- Verify input validation
+
+**Injection vectors**
+- Test SQL injection, XSS, command injection
+- Verify sanitization effectiveness
+
+**Privilege boundaries**
+- Test privilege escalation scenarios
+- Verify security model correctness
+
+**Data exposure on errors**
+- Test that errors don't leak sensitive information
+- Verify secure error handling
+
+### 14. Compatibility & Integration
+
+**API contract adherence**
+- Test API compliance with specifications
+- Verify interface correctness
+
+**Backward compatibility**
+- Test compatibility with older versions
+- Verify migration and upgrade paths
+
+**Version mismatches**
+- Test behavior with version conflicts
+- Verify appropriate error handling
+
+**Dependency behavior changes**
+- Test resilience to dependency updates
+- Verify version pinning effectiveness
+
+**External system failures**
+- Test integration point failures
+- Verify fallback and recovery mechanisms
+
+### 15. Test Quality Itself
+
+**Tests fail for real bugs**
+- Ensure tests catch actual defects
+- Avoid testing implementation details
+
+**Tests don't encode implementation**
+- Test behavior, not internal code structure
+- Maintain test validity across refactors
+
+**Tests are readable**
+- Use clear, descriptive test names
+- Include helpful comments and documentation
+
+**Tests are minimal**
+- Avoid unnecessary test code
+- Focus on essential verification
+
+**Tests are deterministic**
+- Ensure tests produce consistent results
+- Avoid flaky or timing-dependent tests
+
+**Tests don't lie**
+- Test actual behavior, not assumptions
+- Keep tests synchronized with code changes
+
 ## Test Performance and Optimization
 
 ### Test Execution Optimization
@@ -657,3 +1044,272 @@ jobs:
 - **Selective Test Running**: Use markers to run relevant tests only
 
 ### Performance Testing
+
+#### Performance Test Types
+- **Load Testing**: Test system behavior under normal and peak loads
+- **Stress Testing**: Test system limits and failure points
+- **Scalability Testing**: Test performance as system size increases
+- **Endurance Testing**: Test system stability over extended periods
+
+#### Performance Metrics
+- **Response Time**: Time for operations to complete
+- **Throughput**: Number of operations per unit time
+- **Resource Utilization**: CPU, memory, disk, and network usage
+- **Error Rate**: Percentage of failed operations under load
+
+#### Performance Testing Tools
+```bash
+# Using pytest-benchmark for micro-benchmarks
+uv run pytest tests/ --benchmark-only
+uv run pytest tests/ --benchmark-compare
+
+# Load testing with locust (if installed)
+locust -f locustfile.py
+
+# Memory profiling
+uv run pytest tests/ --memray
+```
+
+#### Performance Testing Best Practices
+- **Baseline Measurements**: Establish performance baselines before optimization
+- **Realistic Test Data**: Use production-like data volumes and patterns
+- **Gradual Load Increases**: Ramp up load gradually to identify breaking points
+- **Monitor System Resources**: Track CPU, memory, disk I/O, and network usage
+- **Statistical Significance**: Run tests multiple times for reliable results
+
+#### Performance Regression Detection
+```python
+# Example performance test with regression detection
+@pytest.mark.performance
+def test_task_creation_performance(benchmark):
+    """Test task creation performance doesn't regress."""
+    def create_task():
+        # Task creation logic
+        wizard = SnorkelWizard(
+            tasks_dir=temp_dir,
+            task_id="perf-test-task",
+            instruction="Performance test task",
+            category="software-engineering",
+            difficulty="easy"
+        )
+        wizard.run()
+
+    # Benchmark with automatic regression detection
+    result = benchmark(create_task)
+
+    # Assert performance requirements
+    assert result.stats.mean < 5.0  # Should complete in under 5 seconds
+    assert result.stats.stddev < 0.5  # Low variance indicates stability
+```
+
+## Test Maintenance and Evolution
+
+### Test Refactoring
+- **Regular Test Review**: Periodically review and update tests
+- **Remove Obsolete Tests**: Delete tests for removed functionality
+- **Consolidate Duplicate Tests**: Merge similar tests to reduce maintenance burden
+- **Update Test Data**: Keep test data current with application changes
+
+### Test Debt Management
+- **Identify Test Debt**: Track slow, flaky, or hard-to-maintain tests
+- **Prioritize Fixes**: Address high-impact test issues first
+- **Refactor Incrementally**: Improve tests gradually during development
+- **Automate Test Maintenance**: Use tools to detect and fix common issues
+
+### Test Documentation Updates
+- **Keep Examples Current**: Update code examples in tests and documentation
+- **Document Test Intent**: Ensure test names and docstrings explain purpose
+- **Maintain Test Comments**: Update comments when test logic changes
+- **Version Test Dependencies**: Pin and document external test dependencies
+
+## Troubleshooting Test Issues
+
+### Common Test Problems
+
+#### Flaky Tests
+**Symptoms**: Tests pass sometimes, fail others without code changes
+**Causes**: Race conditions, timing dependencies, external service variability
+**Solutions**:
+- Add proper synchronization
+- Use deterministic test data
+- Mock external dependencies
+- Increase timeouts appropriately
+
+#### Slow Tests
+**Symptoms**: Tests take too long to run, slowing development feedback
+**Causes**: Heavy I/O operations, complex setup, inefficient algorithms
+**Solutions**:
+- Mock slow operations
+- Use fixtures for expensive setup
+- Optimize test algorithms
+- Run slow tests separately
+
+#### Brittle Tests
+**Symptoms**: Tests break frequently with minor code changes
+**Causes**: Testing implementation details, tight coupling, over-specification
+**Solutions**:
+- Test behavior, not implementation
+- Use appropriate abstraction levels
+- Avoid testing private methods
+- Use contracts over concrete implementations
+
+### Debugging Failed Tests
+
+#### Test Failure Analysis
+```bash
+# Run specific failing test with verbose output
+uv run pytest tests/test_specific.py::TestClass::test_method -v -s
+
+# Run with debugging enabled
+uv run pytest tests/ --pdb
+
+# Generate detailed failure reports
+uv run pytest tests/ --tb=long --capture=no
+```
+
+#### Test Isolation Techniques
+- **Use Clean Fixtures**: Ensure each test starts with a clean state
+- **Avoid Test Interdependencies**: Tests should not rely on each other
+- **Mock External Services**: Isolate tests from external dependencies
+- **Use Temporary Resources**: Create isolated test environments
+
+#### Test Debugging Tools
+```python
+# Add debugging prints
+def test_problematic_function():
+    result = function_under_test()
+    print(f"Debug: result = {result}")  # Temporary debug output
+    assert result == expected
+
+# Use pytest fixtures for debugging setup
+@pytest.fixture
+def debug_setup():
+    # Setup debug environment
+    logging.basicConfig(level=logging.DEBUG)
+    yield
+    # Cleanup debug setup
+
+# Interactive debugging
+@pytest.mark.skip(reason="Debug test - remove when fixed")
+def test_debug_interactive():
+    import pdb; pdb.set_trace()
+    # Manual debugging session
+```
+
+## Advanced Testing Topics
+
+### Property-Based Testing
+```python
+# Using hypothesis for property-based testing
+import hypothesis
+from hypothesis import given, strategies as st
+
+@given(
+    task_id=st.text(min_size=1, max_size=50),
+    instruction=st.text(min_size=1, max_size=1000)
+)
+def test_task_creation_properties(task_id, instruction):
+    """Test task creation properties hold for various inputs."""
+    # Property: Task creation should never crash
+    try:
+        wizard = SnorkelWizard(
+            tasks_dir=temp_dir,
+            task_id=task_id,
+            instruction=instruction,
+            category="software-engineering",
+            difficulty="easy"
+        )
+        wizard.run()
+    except Exception as e:
+        # Should handle invalid inputs gracefully
+        assert isinstance(e, (ValueError, TypeError))
+
+    # Property: Valid tasks should be created successfully
+    if is_valid_task_id(task_id) and is_valid_instruction(instruction):
+        assert task_directory_exists(task_id)
+```
+
+### Mutation Testing
+```bash
+# Using mutmut for mutation testing
+# Install: uv add mutmut
+
+# Run mutation tests
+mutmut run --paths-to-mutate src/ --tests-dir tests/
+
+# Check mutation coverage
+mutmut results
+
+# Generate HTML report
+mutmut html
+```
+
+### Fuzz Testing
+```python
+# Using atheris for fuzz testing (if applicable)
+import atheris
+
+def test_fuzz_task_creation(input_bytes):
+    """Fuzz test task creation with random inputs."""
+    fdp = atheris.FuzzedDataProvider(input_bytes)
+
+    try:
+        task_id = fdp.ConsumeString(50)
+        instruction = fdp.ConsumeString(1000)
+
+        wizard = SnorkelWizard(
+            tasks_dir=temp_dir,
+            task_id=task_id,
+            instruction=instruction,
+            category="software-engineering",
+            difficulty="easy"
+        )
+        wizard.run()
+    except (ValueError, TypeError, UnicodeDecodeError):
+        # Expected exceptions for invalid inputs
+        pass
+    except Exception as e:
+        # Unexpected exceptions should be investigated
+        raise AssertionError(f"Unexpected exception: {e}")
+
+# Run fuzz test
+atheris.Setup(sys.argv, test_fuzz_task_creation)
+atheris.Fuzz()
+```
+
+## Test Metrics and Reporting
+
+### Test Health Metrics
+- **Test Pass Rate**: Percentage of tests passing
+- **Test Execution Time**: Average time to run test suite
+- **Test Coverage Trends**: Coverage changes over time
+- **Test Flakiness Rate**: Percentage of flaky tests
+
+### Automated Reporting
+```yaml
+# GitHub Actions test reporting
+- name: Generate test report
+  run: |
+    uv run pytest tests/ --junitxml=test-results.xml
+    uv run pytest tests/ --cov=snorkel_tb_tasks --cov-report=xml
+
+- name: Upload coverage reports
+  uses: codecov/codecov-action@v3
+  with:
+    file: ./coverage.xml
+
+- name: Publish test results
+  uses: dorny/test-reporter@v1
+  with:
+    name: Test Results
+    path: test-results.xml
+    reporter: java-junit
+```
+
+### Test Dashboard Integration
+- **Real-time Metrics**: Live test pass/fail status
+- **Historical Trends**: Test performance over time
+- **Failure Analysis**: Common failure patterns and root causes
+- **Coverage Visualization**: Interactive coverage reports
+
+This comprehensive testing framework ensures the Snorkel Terminal-Bench Tasks system maintains high quality and reliability through rigorous, well-structured testing practices.

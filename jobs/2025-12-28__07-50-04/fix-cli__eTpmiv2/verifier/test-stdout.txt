@@ -1,0 +1,113 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 44 items
+
+../tests/test_outputs.py .......................F.............F..s...    [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_unicode_whitespace ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_unicode_whitespace0')
+
+    def test_unicode_whitespace(tmp_path):
+        """Test handling of various Unicode whitespace characters"""
+        test_file = tmp_path / "unicode_whitespace.txt"
+        # Different space characters: regular space, non-breaking space, thin space, figure space
+        content = "1\u00202\u00A03\u20094\u20075"
+        expected_sum = 15
+    
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with Unicode whitespace: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=12345' == 'SUM=15'
+E         
+E         - SUM=15
+E         + SUM=12345
+E         ?      +++
+
+/tests/test_outputs.py:328: AssertionError
+_________________________ test_whitespace_tokenization _________________________
+
+    def test_whitespace_tokenization():
+        """Test proper tokenization with various whitespace characters."""
+        # Test tabs, spaces, and mixed whitespace
+        test_cases = [
+            ("1\t2\t3", "SUM=6"),
+            ("1  2  3", "SUM=6"),
+            (" 1 \t 2 \n 3 ", "SUM=6"),
+            ("1\n\t2\n  3", "SUM=6"),
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+            assert code == 0, f"Failed with whitespace input '{input_text}': {err}"
+>           assert out.strip() == expected, f"Expected {expected}, got {out.strip()} for input '{input_text}'"
+E           AssertionError: Expected SUM=6, got SUM=123 for input '1	2	3'
+E           assert 'SUM=123' == 'SUM=6'
+E             
+E             - SUM=6
+E             + SUM=123
+
+/tests/test_outputs.py:762: AssertionError
+=============================== warnings summary ===============================
+../home/ciuser/.cache/uv/archive-v0/PnDU-MF6UJylKWxubP0iz/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.cache/uv/archive-v0/PnDU-MF6UJylKWxubP0iz/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-9xdcs41p'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.cache/uv/archive-v0/PnDU-MF6UJylKWxubP0iz/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.cache/uv/archive-v0/PnDU-MF6UJylKWxubP0iz/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-axbb6w6a'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks
+PASSED ../tests/test_outputs.py::test_all_negative
+PASSED ../tests/test_outputs.py::test_whitespace_only_lines_ignored
+PASSED ../tests/test_outputs.py::test_empty_file
+PASSED ../tests/test_outputs.py::test_large_numbers
+PASSED ../tests/test_outputs.py::test_non_integer_lines_are_ignored
+PASSED ../tests/test_outputs.py::test_missing_file_non_zero_exit
+PASSED ../tests/test_outputs.py::test_permission_denied
+PASSED ../tests/test_outputs.py::test_large_file
+PASSED ../tests/test_outputs.py::test_max_int64
+PASSED ../tests/test_outputs.py::test_invalid_arguments
+PASSED ../tests/test_outputs.py::test_unicode_characters
+PASSED ../tests/test_outputs.py::test_carriage_returns
+PASSED ../tests/test_outputs.py::test_very_long_line
+PASSED ../tests/test_outputs.py::test_multiple_spaces
+PASSED ../tests/test_outputs.py::test_leading_zeros
+PASSED ../tests/test_outputs.py::test_empty_lines_at_start_and_end
+PASSED ../tests/test_outputs.py::test_single_number
+PASSED ../tests/test_outputs.py::test_very_large_sum
+PASSED ../tests/test_outputs.py::test_performance
+PASSED ../tests/test_outputs.py::test_help_flag
+PASSED ../tests/test_outputs.py::test_large_file_handling
+PASSED ../tests/test_outputs.py::test_mixed_line_endings
+PASSED ../tests/test_outputs.py::test_file_with_bom
+PASSED ../tests/test_outputs.py::test_symlink_handling
+PASSED ../tests/test_outputs.py::test_file_descriptor_leak
+PASSED ../tests/test_outputs.py::test_memory_usage
+PASSED ../tests/test_outputs.py::test_error_messages
+PASSED ../tests/test_outputs.py::test_exact_error_messages
+PASSED ../tests/test_outputs.py::test_security_constraints
+PASSED ../tests/test_outputs.py::test_no_external_file_access
+PASSED ../tests/test_outputs.py::test_resource_limits
+PASSED ../tests/test_outputs.py::test_signal_handling
+PASSED ../tests/test_outputs.py::test_path_validation
+PASSED ../tests/test_outputs.py::test_fuzzing_resilience
+PASSED ../tests/test_outputs.py::test_deterministic_output
+PASSED ../tests/test_outputs.py::test_integer_parsing_edge_cases
+PASSED ../tests/test_outputs.py::test_10mb_file_limit
+PASSED ../tests/test_outputs.py::test_no_network_access
+PASSED ../tests/test_outputs.py::test_no_child_processes
+PASSED ../tests/test_outputs.py::test_interrupt_handling
+SKIPPED [1] ../tests/test_outputs.py:807: psutil not available for memory testing
+FAILED ../tests/test_outputs.py::test_unicode_whitespace - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_whitespace_tokenization - AssertionError: Expected SUM=6, got SUM=123 for input '1	2	3'
+============= 2 failed, 41 passed, 1 skipped, 2 warnings in 9.32s ==============

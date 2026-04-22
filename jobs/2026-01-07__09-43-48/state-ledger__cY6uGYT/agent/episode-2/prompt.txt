@@ -1,0 +1,266 @@
+New Terminal Output:
+
+root@5c07b7a7f1e1:/app# cat > /app/solve.py << 'PY'
+> #!/usr/bin/env python3
+> import re
+> from math import floor
+> from typing import List, Dict, Tuple, Optional
+>
+> INPUT_PATH = "/app/ledger.log"
+> OUTPUT_PATH = "/app/output.txt"
+> MAX_STATE = 1_000_000
+> MIN_STATE = 0
+>
+> class Record:
+>     __slots__ = ("time","record_id","entity","op_full","op","txid","operand_chain","raw")
+>     def __init__(self, time:int, record_id:str, entity:str, op_full:str, op:str, txid:Optional[str], operand_chain:str, raw:str):
+>         self.time = time
+>         self.record_id = record_id
+>         self.entity = entity
+>         self.op_full = op_full
+>         self.op = op
+>         self.txid = txid
+>         self.operand_chain = operand_chain
+>         self.raw = raw
+>
+> _pipe_collapse_re = re.compile(r"\|{2,}")
+> valid_ops = {"OPEN","ADD","SUB","MUL","SET","XFER","SYNC","CLOSE","ASSERT"}
+>
+> def normalize_line(line:str) -> Optional[Tuple[int,str,str,str,Optional[str],str,str]]:
+>     raw = line.rstrip("\n")
+  if world.state.get(e, 0) != v:
+            return (False, None, "ASSERT failed")
+        return (True, None, "")
+    if op not in valid_ops - {"ASSERT"}:
+        return (False, None, "Invalid operation")
+    if op == "OPEN":
+        if world.is_open.get(e, False):
+            return (False, None, "Lifecycle violation: OPEN on already open entity")
+        if world.is_closed.get(e, False):
+            return (False, None, "Lifecycle violation: OPEN after CLOSE")
+        world.is_open[e] = True
+        world.state[e] = 0
+        return (True, (t, rec.record_id, e, "OPEN", "0"), "")
+    if not world.is_open.get(e, False) or world.is_closed.get(e, False):
+        return (False, None, "Lifecycle violation: op on non-open or closed entity")
+    if op == "CLOSE":
+        cur = world.state.get(e, 0)
+        world.is_open[e] = False
+        world.is_closed[e] = True
+        return (True, (t, rec.record_id, e, "CLOSE", str(cur)>     s = line.strip()
+>     s = _pipe_collapse_re.sub("|", s)
+>     parts = [p.strip() for p in s.split("|")]
+>     if len(parts) < 4:
+>         return None
+>     time_str, record_id, entity, op_field = parts[0], parts[1], parts[2], parts[3]
+>     try:
+>         t = int(time_str.strip())
+>     except Exception:
+>         return None
+>     if t < 0:
+>         return None
+v>     if ":" in op_field:
+>         op_name, txid = op_field.split(":", 1)
+>         op_name = op_name.strip()
+e,>         txid = txid.strip() or None
+>     else:
+>         op_name, txid = op_field.strip(), None
+>     if not op_name:
+>         return None
+se>     operand_chain = "|".join(parts[4:]) if len(parts) > 4 else ""
+>     return (t, record_id, entity, op_field, op_name, txid, operand_chain, raw)
+>
+ > def deduplicate(records: List[Record]) -> List[Record]:
+>     by_id: Dict[str, Record] = {}
+ >     for r in records:
+>         cur = by_id.get(r.record_id)
+>         if cur is None:
+>             by_id[r.record_id] = r
+>         else:
+>             r_is_open = (r.op == "OPEN")
+>             c_is_open = (cur.op == "OPEN")
+>             if r_is_open and not c_is_open:
+>                 by_id[r.record_id] = r
+>             elif not r_is_open and c_is_open:
+>                 pass
+>             else:
+>                 if r.time < cur.time:
+   retur>                     by_id[r.record_id] = r
+>                 elif r.time > cur.time:
+>                     pass
+>                 else:
+>                     if r.raw < cur.raw:
+< 0:
+ >                         by_id[r.record_id] = r
+one, "XFER negative >     return list(by_id.values())
+>
+> class World:
+>     def __init__(self):
+>         self.state: Dict[str,int] = {}
+e>         self.is_open: Dict[str,bool] = {}
+>         self.is_closed: Dict[str,bool] = {}
+>         self.now: Optional[int] = None
+>     def copy(self):
+ 0)
+     >         w = World()
+world>         w.state = dict(self.state)
+>         w.is_open = dict(self.is_open)
+ = src_state
+        tgt_capacity =>         w.is_closed = dict(self.is_closed)
+>         w.now = self.now
+>         return w
+>     def ensure_entity(self, e:str):
+>         if e not in self.state:
+>             self.state[e] = 0
+get>             self.is_open[e] = False
+ >             self.is_closed[e] = False
+ e, >     def apply_decay_if_needed(self, T:int):
+lse,>         if T % 100 != 0:
+ti>             return []
+>         changed = []
+>         for e, open_flag in list(self.is_open.items()):
+>             if open_flag and not self.is_closed.get(e, False):
+
+            no>                 old = self.state.get(e, 0)
+o>                 new = floor(old * 0.95)
+>                 if new < MIN_STATE: new = MIN_STATE
+operan>                 if new > MAX_STATE: new = MAX_STATE
+n>                 if new != old:
+>                     self.state[e] = new
+>                     changed.append(e)
+at>         return changed
+>
+> def clamp(v:int) -> int:
+>     if v < MIN_STATE: return MIN_STATE
+>     if v > MAX_STATE: return MAX_STATE
+>     return v
+nd(r)
+   
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+_candidates)
+>     recs_by_entity: Dict[str, List[Record]] = {}
+>     for r in deduped:
+>         recs_by_entity.setdefault(r.entity, []).append(r)
+>     need_repair: List[Tuple[str,int]] = []
+>     for e, recs in recs_by_entity.items():
+>         earliest_open: Optional[int] = None
+>         earliest_nonopen: Optional[int] = None
+>         for r in recs:
+>             if r.op == "OPEN":
+>                 if earliest_open is None or r.time < earliest_open:
+>                     earliest_open = r.time
+>             else:
+>                 if earliest_nonopen is None or r.time < earliest_nonopen:
+>                     earliest_nonopen = r.time
+>         if earliest_nonopen is not None:
+>             if earliest_open is None or earliest_nonopen < earliest_open:
+>                 need_repair.append((e, earliest_nonopen))
+>     need_repair.sort(key=lambda x: (x[0], x[1]))
+>     synthetic_open_records: List[Record] = []
+>     next_repair_n = 1
+>     for e, t_first_nonopen in need_repair:
+>         rid = f"repair-open-{next_repair_n}"
+>         next_repair_n += 1
+>         t_syn = t_first_nonopen - 1
+>         op_full = "OPEN"
+>         op = "OPEN"
+>         txid = None
+>         operand_chain = "0"
+>         raw = f"{t_syn}|{rid}|{e}|OPEN|0"
+>         synthetic_open_records.append(Record(t_syn, rid, e, op_full, op, txid, operand_chain, raw))
+>     all_recs = deduped + synthetic_open_records
+>     tx_groups: Dict[Optional[str], List[Record]] = {}
+>     for r in all_recs:
+>         tx_groups.setdefault(r.txid, []).append(r)
+>     invalid_txids = set()
+>     for txid, recs in tx_groups.items():
+>         if txid is None:
+>             continue
+>         times = {r.time for r in recs}
+>         if len(times) != 1:
+>             invalid_txids.add(txid)
+>     time_units: Dict[int, List[List[Record]]] = {}
+>     for r in all_recs:
+>         if r.txid is None:
+>             time_units.setdefault(r.time, []).append([r])
+>     for txid, recs in tx_groups.items():
+>         if txid is None or txid in invalid_txids:
+>             continue
+>         T = recs[0].time
+>         time_units.setdefault(T, []).append(list(recs))
+>     def unit_sort_key(unit: List[Record]):
+>         m = min((r.entity, r.record_id) for r in unit)
+>         return (m[0], m[1])
+>     world = World()
+>     outputs: List[Tuple[int,str,str,str,str]] = []
+>     for T in sorted(time_units.keys()):
+>         world.apply_decay_if_needed(T)
+>         units = time_units[T]
+>         units.sort(key=unit_sort_key)
+>         for unit in units:
+>             is_tx = unit[0].txid is not None
+>             if is_tx:
+>                 w2 = world.copy()
+>                 unit_sorted = sorted(unit, key=lambda r: (r.entity, r.record_id))
+>                 unit_outputs: List[Tuple[int,str,str,str,str]] = []
+>                 ok = True
+>                 for r in unit_sorted:
+>                     success, outrec, _ = apply_op(w2, r, T)
+>                     if not success:
+>                         ok = False
+>                         break
+>                     if outrec is not None:
+>                         unit_outputs.append(outrec)
+>                 if ok:
+>                     world = w2
+>                     outputs.extend(unit_outputs)
+>                 else:
+>                     pass
+>             else:
+>                 r = unit[0]
+>                 success, outrec, _ = apply_op(world, r, T)
+>                 if success and outrec is not None:
+>                     outputs.append(outrec)
+>     last_time = max((t for (t, _, _, _, _) in outputs), default=0)
+>     open_entities = [e for e, is_open in world.is_open.items() if is_open and not world.is_closed.get(e, False)]
+>     for e in sorted(open_entities):
+>         cur = world.state.get(e, 0)
+>         rid = f"repair-close-{e}"
+>         outputs.append((last_time + 1, rid, e, "CLOSE", str(cur)))
+>         world.is_open[e] = False
+>         world.is_closed[e] = True
+>     outputs.sort(key=lambda x: (x[0], x[2], x[1]))
+>     with open(OUTPUT_PATH, 'w', encoding='utf-8', newline='\n') as f:
+>         for t, rid, e, op, operand in outputs:
+>             if op not in valid_ops - {"ASSERT"}:
+>                 continue
+>             f.write(f"{t}|{rid}|{e}|{op}|{operand}\n")
+>
+> if __name__ == "__main__":
+>     main()
+> PY
+root@5c07b7a7f1e1:/app# python3 /app/solve.py
+root@5c07b7a7f1e1:/app# wc -l /app/output.txt
+64 /app/output.txt
+root@5c07b7a7f1e1:/app# head -n 20 /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|10000
+110|r012|vault_c|SYNC|10000
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|2000
+200|r017|vault_a|SUB|1800
+200|r018|vault_b|SYNC|1800
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+499|repair-open-1|broken|OPEN|0
+600|r-norm-1|norm|OPEN|0
+610|r-norm-2|norm|ADD|5000
+620|r-cap-1|cap|OPEN|0
+root@5c07b7a7f1e1:/app#

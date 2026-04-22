@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+>                         balances[account] = 0
+>
+>                     if op == 'credit':
+>                         balances[account] += amount
+>                     elif op == 'debit':
+>                         balances[account] -= amount
+>
+>                     # Mark as applied
+>                     applied_events.add(event_id)
+>                     save_applied_events(applied_events)
+>
+>         except Exception as e:
+>             # Continue processing other files if one fails
+>             continue
+>
+>     # Save final balances
+>     save_balances(balances)
+>
+> if __name__ == "__main__":
+>     process_events()
+> EOF
+root@5cd52bf2bce1:/app# chmod +x /app/ledger.py
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# echo $?
+1
+root@5cd52bf2bce1:/app# ls -la /app/output/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 19:12 .
+drwxr-xr-x 1 root root 4096 Dec 29 22:20 ..
+root@5cd52bf2bce1:/app# mkdir -p /data/events
+root@5cd52bf2bce1:/app# echo '{"event_id":"test-001","op":"credit","account":"alice","amount":100}' > /data/events/test.ndjson
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# ls -la /app/output/
+total 24
+drwxr-xr-x 1 root root 4096 Dec 29 22:20 .
+drwxr-xr-x 1 root root 4096 Dec 29 22:20 ..
+-rw-r--r-- 1 root root    9 Dec 29 22:20 applied_events.idx
+-rw-r--r-- 1 root root   13 Dec 29 22:20 balances.json
+-rw-r--r-- 1 root root   69 Dec 29 22:20 ledger.log
+root@5cd52bf2bce1:/app#

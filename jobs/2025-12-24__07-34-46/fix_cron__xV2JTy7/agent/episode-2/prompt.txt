@@ -1,0 +1,160 @@
+New Terminal Output:
+
+root@a246677bf586:/app# cat >/usr/local/bin/mysql_backup.sh <<'EOF'
+> #!/bin/bash
+> set -Eeuo pipefail
+>
+> # Configuration
+> BACKUP_DIR="/backups/mysql"
+> LOG_DIR="/var/log/mysql-backup"
+> LOG_FILE="$LOG_DIR/backup.log"
+> LOCK_FILE="/var/lock/mysql-backup.lock"
+>
+> # Resolve absolute paths to required commands
+> DATE_BIN="$(command -v date)"
+> HOSTNAME_BIN="$(command -v hostname || true)"
+> MKDIR_BIN="$(command -v mkdir)"
+> GZIP_BIN="$(command -v gzip)"
+> FLOCK_BIN="$(command -v flock)"
+> MYSQLDUMP_BIN="$(command -v mysqldump || true)"
+> LS_BIN="$(command -v ls)"
+>
+> # Verify required commands
+> for cmd in "$MKDIR_BIN" "$GZIP_BIN" "$FLOCK_BIN" "$MYSQLDUMP_BIN" "$DATE_BIN"; do
+>   if [ -z "$cmd" ] || [ ! -x "$cmd" ]; then
+>     echo "ERROR: Required command missing or not executable: $cmd" >&2
+ailed with exit code $ec" >&2
+  exit "$ec"
+}
+trap on_err ERR
+
+# Acquire lock using FD 9
+exec 9>"$LOCK_FILE"
+if ! "$FLOCK_BIN" -n 9; then
+  echo "[$(ts)] ERROR: Another backup process is already running (lock: $LOCK_FILE)" >&2
+  exit 1
+fi
+
+# Build output filename
+TIMESTAMP="$("$DATE_BIN" +%Y%m%d-%H%M%S)"
+HOST_SHORT="${HOSTNAME_BIN:+$($HOSTNAME_BIN -s 2>/dev/null)}"
+HOST_SHORT="${HOST_SHORT:-host}"
+OUT_FILE="$BACKUP_DIR/${HOST_SHORT}_all-databases_${TIMESTAMP}.sql.gz"
+
+echo "[$(ts)] INFO: Starting MySQL backup"
+echo "[$(ts)] INFO: Writing to: $OUT_FILE"
+
+# Perform dump and compress
+"$MYSQLDUMP_BIN" --all-databases --single-transaction --quick 2>&1 \
+  | "$GZIP_BIN" -c >"$OUT_FILE"
+
+# Ensure file exists and is non-empty
+if [ ! -s "$OUT_FILE" ]; then
+  echo "[$(ts)] ERROR: Backup file was not created or is empty: $OUT_FILE" >&2
+  exit 1
+fi
+
+# Validate gzip file
+if ! "$GZIP_BIN" -t "$OUT_FILE"; then
+  echo "[$(ts)] ERROR: Gzip validation failed for $OUT_FILE" >&2
+  exit 1
+fi
+
+# Success
+size=$($LS_BIN -lh "$OUT_FIL>     exit 127
+>   fi
+> done
+>
+> # Prepare directories
+> "$MKDIR_BIN" -p "$BACKUP_DIR" "$LOG_DIR"
+>
+> # Redirect all output to log (append)
+> exec >>"$LOG_FILE" 2>&1
+>
+> # Timestamp function
+> ts() { "$DATE_BIN" "+%Y-%m-%d %H:%M:%S"; }
+>
+> # Error trap
+> on_err() {
+>   local ec=$?
+>   echo "[$(ts)] ERROR: Backup failed with exit code $ec" >&2
+>   exit "$ec"
+> }
+> trap on_err ERR
+>
+> # Acquire lock using FD 9
+> exec 9>"$LOCK_FILE"
+> if ! "$FLOCK_BIN" -n 9; then
+>   echo "[$(ts)] ERROR: Another backup process is already running (lock: $LOCK_FILE)" >&2
+>   exit 1
+> fi
+>
+> # Build output filename
+> TIMESTAMP="$("$DATE_BIN" +%Y%m%d-%H%M%S)"
+> HOST_SHORT="${HOSTNAME_BIN:+$($HOSTNAME_BIN -s 2>/dev/null)}"
+> HOST_SHORT="${HOST_SHORT:-host}"
+> OUT_FILE="$BACKUP_DIR/${HOST_SHORT}_all-databases_${TIMESTAMP}.sql.gz"
+>
+> echo "[$(ts)] INFO: Starting MySQL backup"
+> echo "[$(ts)] INFO: Writing to: $OUT_FILE"
+>
+> # Perform dump and compress
+> "$MYSQLDUMP_BIN" --all-databases --single-transaction --quick 2>&1 \
+>   | "$GZIP_BIN" -c >"$OUT_FILE"
+>
+> # Ensure file exists and is non-empty
+> if [ ! -s "$OUT_FILE" ]; then
+>   echo "[$(ts)] ERROR: Backup file was not created or is empty: $OUT_FILE" >&2
+>   exit 1
+> fi
+>
+> # Validate gzip file
+> if ! "$GZIP_BIN" -t "$OUT_FILE"; then
+>   echo "[$(ts)] ERROR: Gzip validation failed for $OUT_FILE" >&2
+>   exit 1
+> fi
+>
+> # Success
+> size=$($LS_BIN -lh "$OUT_FILE" | awk '{print $5}')
+> echo "[$(ts)] INFO: Backup completed successfully (size: $size)"
+> exit 0
+> EOF
+root@a246677bf586:/app# chmod 0755 /usr/local/bin/mysql_backup.sh
+root@a246677bf586:/app# /usr/local/bin/mysql_backup.sh || echo "script exit code: $?"
+root@a246677bf586:/app# ls -l /backups/mysql
+total 4
+-rw-r--r-- 1 root root 267 Dec 24 02:07 a246677bf586_all-databases_20251224-020716.sql.gz
+root@a246677bf586:/app# latest=$(ls -1t /backups/mysql/*.sql.gz 2>/dev/null | head -n1); echo "Latest: $latest"; if [ -n "$latest" ]; then gzip -t "$latest" &&
+echo OK; fi
+Latest: /backups/mysql/a246677bf586_all-databases_20251224-020716.sql.gz
+OK
+root@a246677bf586:/app# ( /usr/local/bin/mysql_backup.sh & ); sleep 0.1; /usr/local/bin/mysql_backup.sh; echo "second run exit code: $?"; wait
+second run exit code: 0
+root@a246677bf586:/app# tail -n 100 /var/log/mysql-backup/backup.log
+[2025-12-24 02:06:06] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:06] ERROR: Backup failed with exit code 2
+[2025-12-24 02:06:08] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:08] ERROR: Backup failed with exit code 2
+[2025-12-24 02:06:08] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:08] ERROR: Backup failed with exit code 2
+[2025-12-24 02:06:12] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:12] ERROR: Backup failed with exit code 2
+[2025-12-24 02:07:16] INFO: Starting MySQL backup
+[2025-12-24 02:07:16] INFO: Writing to: /backups/mysql/a246677bf586_all-databases_20251224-020716.sql.gz
+[2025-12-24 02:07:16] INFO: Backup completed successfully (size: 267)
+[2025-12-24 02:07:33] INFO: Starting MySQL backup
+[2025-12-24 02:07:33] INFO: Writing to: /backups/mysql/a246677bf586_all-databases_20251224-020733.sql.gz
+[2025-12-24 02:07:33] INFO: Backup completed successfully (size: 267)
+[2025-12-24 02:07:33] INFO: Starting MySQL backup
+[2025-12-24 02:07:33] INFO: Writing to: /backups/mysql/a246677bf586_all-databases_20251224-020733.sql.gz
+[2025-12-24 02:07:33] INFO: Backup completed successfully (size: 267)
+root@a246677bf586:/app# env -i PATH=/usr/bin:/bin SHELL=/bin/sh /bin/bash -c '/usr/local/bin/mysql_backup.sh'
+root@a246677bf586:/app# ls -1t /backups/mysql/*.sql.gz | head -n5
+/backups/mysql/a246677bf586_all-databases_20251224-020737.sql.gz
+/backups/mysql/a246677bf586_all-databases_20251224-020733.sql.gz
+/backups/mysql/a246677bf586_all-databases_20251224-020716.sql.gz
+root@a246677bf586:/app#

@@ -1,0 +1,188 @@
+New Terminal Output:
+
+root@5e41c1febfc8:/app# set -x
+root@5e41c1febfc8:/app# ls -l /usr/local/bin/mysql_backup.sh /etc/cron.d/mysql-backup || true
++ ls -l /usr/local/bin/mysql_backup.sh /etc/cron.d/mysql-backup
+-rw-r--r-- 1 root root  162 Dec 23 20:08 /etc/cron.d/mysql-backup
+-rwxr-xr-x 1 root root 1329 Dec 23 20:08 /usr/local/bin/mysql_backup.sh
+root@5e41c1febfc8:/app# sed -n '1,200p' /usr/local/bin/mysql_backup.sh 2>/dev/null
++ sed -n 1,200p /usr/local/bin/mysql_backup.sh
+#!/bin/sh
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+# Ensure directories exist with proper permissions
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$LOG_DIR"
+
+# Acquire exclusive lock to prevent concurrent executions
+exec 3>"$LOCK_FILE"
+flock -x 3
+
+# Log to file
+exec > "$LOG_DIR/backup_$DATE.log" 2>&1
+
+echo "Starting MySQL backup at $(date)"
+
+# Use absolute paths for all commands
+/usr/bin/mysqldump --all-databases --single-transaction --quick --lock-tables=false | /bin/gzip > "$BACKUP_FILE"
+
+# Verify backup file was created and has content
+if [ ! -f "$BACKUP_FILE" ] || [ ! -s "$BACKUP_FILE" ]; then
+    echo "ERROR: Backup file was not created or is empty" >&2
+    exit 1
+fi
+
+# Verify backup is a valid gzip file
+if ! /bin/gzip -t "$BACKUP_FILE" 2>/dev/null; then
+    echo "ERROR: Backup file is not a valid gzip file" >&2
+    exit 1
+fi
+
+echo "Backup completed successfully at $(date)"
+echo "Backup file: $BACKUP_FILE"
+echo "Backup size: $(/bin/ls -lh "$BACKUP_FILE" | awk '{print $5}')"
+
+# Release lock automatically when script exits
+exit 0
+root@5e41c1febfc8:/app# sed -n '1,200p' /etc/cron.d/mysql-backup 2>/dev/null | sed -n '1,200p'
++ sed -n 1,200p
++ sed -n 1,200p /etc/cron.d/mysql-backup
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@5e41c1febfc8:/app# ls -ld /backups /backups/mysql /var/log/mysql-backup 2>/dev/null || true
++ ls -ld /backups /backups/mysql /var/log/mysql-backup
+drwxr-xr-x 3 root root 4096 Dec 24 09:48 /backups
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 /backups/mysql
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 /var/log/mysql-backup
+root@5e41c1febfc8:/app# command -v mysqldump || true; command -v gzip || true; command -v flock || true; command -v date || true; command -v mktemp || true
++ command -v mysqldump
+/usr/bin/mysqldump
++ command -v gzip
+/usr/bin/gzip
++ command -v flock
+/usr/bin/flock
++ command -v date
+/usr/bin/date
++ command -v mktemp
+/usr/bin/mktemp
+root@5e41c1febfc8:/app# file -h $(command -v mysqldump) 2>/dev/null || true
+++ command -v mysqldump
++ file -h /usr/bin/mysqldump
++ true
+root@5e41c1febfc8:/app# /usr/local/bin/mysql_backup.sh || echo "script exited with code $?"
++ /usr/local/bin/mysql_backup.sh
+/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail
++ echo 'script exited with code 2'
+script exited with code 2
+root@5e41c1febfc8:/app# printf '%s
+> ' '#!/bin/bash' 'set -euo pipefail' '' '# Minimal PATH for cron; also use absolute paths below' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:
+/bin' '' 'LOG_DIR=/var/log/mysql-backup' 'BACKUP_DIR=/backups/mysql' 'LOCK_FILE=/tmp/mysql-backup.lock' '' '# Ensure directories exist' '/bin/mkdir -p "$LOG_DIR
+" "$BACKUP_DIR"' '' 'LOG_FILE="$LOG_DIR/mysql-backup.log"' '' '# Open logfile for appending and duplicate stdout/stderr to it' 'exec >>"$LOG_FILE" 2>&1' '' 'ech
+o "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Starting MySQL backup"' '' '# Create lock (fd 200) to prevent concurrent runs' 'exec 200>"$LOCK_FILE"' '/usr
+/bin/flock -n 200 || { echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Another backup process is running. Exiting."; exit 1; }' '' '# Generate high-preci
+sion timestamped filename' 'TS=$(/bin/date -u +%Y%m%d-%H%M%S-%N)' 'HOSTNAME=$(/bin/hostname -s 2>/dev/null || echo host)' 'BASENAME="mysql-backup-${HOSTNAME}-${
+TS}.sql.gz"' 'OUTFILE="$BACKUP_DIR/$BASENAME"' '' '# Use a temp file to avoid partial files on failure' 'TMPFILE=$(/bin/mktemp -p "$BACKUP_DIR" .tmp.XXXXXXXX.sq
+l.gz)' 'cleanup() { /bin/rm -f "$TMPFILE"; }' 'trap cleanup EXIT' '' '# Perform dump and compress' 'echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Runni
+ng mysqldump and gzip"' 'if ! /usr/bin/env -i PATH="$PATH" /bin/sh -c "\"$(command -v mysqldump)\" --all-databases" | /bin/gzip -c >"$TMPFILE"; then' '  echo "[
+$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Backup failed"' '  exit 2' 'fi' '' '# Verify gzip file is valid' 'if ! /bin/gzip -t "$TMPFILE"; then' '  echo "[
+$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Gzip verification failed"' '  exit 3' 'fi' '' '# Move into place atomically' '/bin/mv -n "$TMPFILE" "$OUTFILE" |
+| { echo "[$(TZ=UTC /bin/date 
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+ -i PATH="$PATH" /bin/sh -c "\"$(command -v mysqldump)\" --all-databases" | /bin/gzip -c >"$TMPFILE"; then' '  echo "[$(TZ=UTC /
+bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Backup failed"' '  exit 2' fi '' '# Verify gzip file is valid' 'if ! /bin/gzip -t "$TMPFILE"; then' '  echo "[$(TZ=UTC /bi
+n/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Gzip verification failed"' '  exit 3' fi '' '# Move into place atomically' '/bin/mv -n "$TMPFILE" "$OUTFILE" || { echo "[$(T
+Z=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Output file exists (race or clock skew): $OUTFILE"; exit 4; }' '# Disarm cleanup' 'trap - EXIT' '' 'echo "[$(TZ=UTC
+ /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Backup complete: $OUTFILE"' '' 'exit 0'
+root@5e41c1febfc8:/app# chmod 0755 /usr/local/bin/mysql_backup.sh
++ chmod 0755 /usr/local/bin/mysql_backup.sh
+root@5e41c1febfc8:/app# ls -l /usr/local/bin/mysql_backup.sh
++ ls -l /usr/local/bin/mysql_backup.sh
+-rwxr-xr-x 1 root root 1898 Dec 24 11:12 /usr/local/bin/mysql_backup.sh
+root@5e41c1febfc8:/app# sed -n '1,200p' /etc/cron.d/mysql-backup 2>/dev/null || true
++ sed -n 1,200p /etc/cron.d/mysql-backup
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@5e41c1febfc8:/app# printf '%s
+> ' 'SHELL=/bin/sh' 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' '' '# Run daily at the configured schedule (preserve existing schedule i
+f given, else default at 2:30).' '0 2 * * * root /usr/local/bin/mysql_backup.sh' > /etc/cron.d/mysql-backup
++ printf '%s
+' SHELL=/bin/sh PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin '' '# Run daily at the configured schedule (preserve existing schedule if give
+n, else default at 2:30).' '0 2 * * * root /usr/local/bin/mysql_backup.sh'
+root@5e41c1febfc8:/app# chmod 0644 /etc/cron.d/mysql-backup
++ chmod 0644 /etc/cron.d/mysql-backup
+root@5e41c1febfc8:/app# tail -n +1 -v /etc/cron.d/mysql-backup
++ tail -n +1 -v /etc/cron.d/mysql-backup
+==> /etc/cron.d/mysql-backup <==
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Run daily at the configured schedule (preserve existing schedule if given, else default at 2:30).
+0 2 * * * root /usr/local/bin/mysql_backup.sh
+root@5e41c1febfc8:/app# printf '\n' >> /etc/cron.d/mysql-backup
++ printf '\n'
+root@5e41c1febfc8:/app# stat -c '%a %n' /etc/cron.d/mysql-backup; tail -n 1 -v /etc/cron.d/mysql-backup | od -An -t x1
++ stat -c '%a %n' /etc/cron.d/mysql-backup
+644 /etc/cron.d/mysql-backup
++ od -An -t x1
++ tail -n 1 -v /etc/cron.d/mysql-backup
+ 3d 3d 3e 20 2f 65 74 63 2f 63 72 6f 6e 2e 64 2f
+ 6d 79 73 71 6c 2d 62 61 63 6b 75 70 20 3c 3d 3d
+ 0a 0a
+root@5e41c1febfc8:/app# /usr/local/bin/mysql_backup.sh || echo "manual run exit code: $?"; ls -l /backups/mysql | tail -n 5
++ /usr/local/bin/mysql_backup.sh
++ tail -n 5
++ ls -l /backups/mysql
+total 4
+-rw------- 1 root root 267 Dec 24 11:12 mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
+root@5e41c1febfc8:/app# gzip -t $(ls -1t /backups/mysql/*.sql.gz | head -n1) && echo 'gzip ok'
+++ head -n1
+++ ls -1t /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
++ gzip -t /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
++ echo 'gzip ok'
+gzip ok
+root@5e41c1febfc8:/app# sleep 0.2; /usr/local/bin/mysql_backup.sh >/dev/null 2>&1 || true; ls -1 /backups/mysql | sort | tail -n 3
++ sleep 0.2
++ /usr/local/bin/mysql_backup.sh
++ sort
++ tail -n 3
++ ls -1 /backups/mysql
+mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
+mysql-backup-5e41c1febfc8-20251224-111231-625133542.sql.gz
+root@5e41c1febfc8:/app# ( /usr/local/bin/mysql_backup.sh & ); sleep 0.1; /usr/local/bin/mysql_backup.sh; wait || true
++ /usr/local/bin/mysql_backup.sh
++ sleep 0.1
++ /usr/local/bin/mysql_backup.sh
++ wait
+root@5e41c1febfc8:/app# tail -n 100 /var/log/mysql-backup/mysql-backup.log
++ tail -n 100 /var/log/mysql-backup/mysql-backup.log
+[2025-12-24T11:12:29.913100625+0000] Starting MySQL backup
+[2025-12-24T11:12:29.919646291+0000] Running mysqldump and gzip
+[2025-12-24T11:12:29.923317666+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
+[2025-12-24T11:12:31.623402459+0000] Starting MySQL backup
+[2025-12-24T11:12:31.627829376+0000] Running mysqldump and gzip
+[2025-12-24T11:12:31.633179209+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111231-625133542.sql.gz
+[2025-12-24T11:12:32.618716918+0000] Starting MySQL backup
+[2025-12-24T11:12:32.621095626+0000] Running mysqldump and gzip
+[2025-12-24T11:12:32.623845293+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111232-619607834.sql.gz
+[2025-12-24T11:12:32.722775959+0000] Starting MySQL backup
+[2025-12-24T11:12:32.728083418+0000] Running mysqldump and gzip
+[2025-12-24T11:12:32.731981918+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111232-724706418.sql.gz
+root@5e41c1febfc8:/app#

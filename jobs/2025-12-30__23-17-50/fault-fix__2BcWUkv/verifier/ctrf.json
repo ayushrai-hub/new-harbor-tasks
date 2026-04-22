@@ -1,0 +1,509 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 54,
+            "passed": 53,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767116893.0214827,
+            "stop": 1767116893.1609209
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.000510666926857084,
+                "start": 1767116893.1213603,
+                "stop": 1767116893.1220539,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_file_exists",
+                "status": "passed",
+                "duration": 0.00018149998504668474,
+                "start": 1767116893.1221511,
+                "stop": 1767116893.1224062,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshots_directory_exists",
+                "status": "passed",
+                "duration": 0.00012687599519267678,
+                "start": 1767116893.122486,
+                "stop": 1767116893.1226676,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_file_exists",
+                "status": "passed",
+                "duration": 0.00015566596994176507,
+                "start": 1767116893.12273,
+                "stop": 1767116893.1229358,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_exists",
+                "status": "passed",
+                "duration": 0.00013537501217797399,
+                "start": 1767116893.1229966,
+                "stop": 1767116893.1231785,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_commands_actually_processed",
+                "status": "passed",
+                "duration": 0.00012029201025143266,
+                "start": 1767116893.123261,
+                "stop": 1767116893.123433,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_correctness",
+                "status": "passed",
+                "duration": 0.00020658399444073439,
+                "start": 1767116893.1234915,
+                "stop": 1767116893.1237583,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_valid_commands",
+                "status": "passed",
+                "duration": 0.00016262492863461375,
+                "start": 1767116893.1238184,
+                "stop": 1767116893.1240332,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.00014420802472159266,
+                "start": 1767116893.1241095,
+                "stop": 1767116893.1243155,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_commands_handled",
+                "status": "passed",
+                "duration": 0.00014045799616724253,
+                "start": 1767116893.124375,
+                "stop": 1767116893.1245694,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_versions_monotonic",
+                "status": "passed",
+                "duration": 0.00014008395373821259,
+                "start": 1767116893.1246283,
+                "stop": 1767116893.124823,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_versions_gap_free",
+                "status": "passed",
+                "duration": 0.00013479101471602917,
+                "start": 1767116893.1248837,
+                "stop": 1767116893.125071,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_points_to_valid_snapshot",
+                "status": "passed",
+                "duration": 0.0001724159810692072,
+                "start": 1767116893.1251307,
+                "stop": 1767116893.125353,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_points_to_highest_snapshot",
+                "status": "passed",
+                "duration": 0.00013208400923758745,
+                "start": 1767116893.1254103,
+                "stop": 1767116893.1255915,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_append_only",
+                "status": "passed",
+                "duration": 0.00012804195284843445,
+                "start": 1767116893.125649,
+                "stop": 1767116893.1258237,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_replay_info",
+                "status": "passed",
+                "duration": 0.0001328319776803255,
+                "start": 1767116893.125879,
+                "stop": 1767116893.1260636,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_no_false_positives",
+                "status": "passed",
+                "duration": 0.00012833403889089823,
+                "start": 1767116893.1261232,
+                "stop": 1767116893.126307,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_no_false_negatives",
+                "status": "passed",
+                "duration": 0.00013695901725441217,
+                "start": 1767116893.1263638,
+                "stop": 1767116893.1265576,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_input_handling",
+                "status": "passed",
+                "duration": 0.00016195897478610277,
+                "start": 1767116893.1266162,
+                "stop": 1767116893.1268291,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_json_handling",
+                "status": "passed",
+                "duration": 0.0001468330156058073,
+                "start": 1767116893.1268857,
+                "stop": 1767116893.1270878,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_fields_handling",
+                "status": "passed",
+                "duration": 0.00012758304364979267,
+                "start": 1767116893.127148,
+                "stop": 1767116893.1273232,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_determinism",
+                "status": "passed",
+                "duration": 0.00013704202137887478,
+                "start": 1767116893.1273792,
+                "stop": 1767116893.1275742,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_lock_files",
+                "status": "passed",
+                "duration": 0.0009757080697454512,
+                "start": 1767116893.127632,
+                "stop": 1767116893.1286647,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_database_files",
+                "status": "passed",
+                "duration": 0.00045299995690584183,
+                "start": 1767116893.1287284,
+                "stop": 1767116893.1292472,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_completeness",
+                "status": "passed",
+                "duration": 0.00016425002831965685,
+                "start": 1767116893.1293077,
+                "stop": 1767116893.1295276,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_never_points_to_incomplete_snapshot",
+                "status": "passed",
+                "duration": 0.0001490010181441903,
+                "start": 1767116893.1295874,
+                "stop": 1767116893.1297846,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_detects_truncated_records",
+                "status": "passed",
+                "duration": 0.00013195903738960624,
+                "start": 1767116893.1298423,
+                "stop": 1767116893.1300256,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_supports_recovery",
+                "status": "passed",
+                "duration": 0.00012666609836742282,
+                "start": 1767116893.130084,
+                "stop": 1767116893.1302583,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_atomic_publication",
+                "status": "passed",
+                "duration": 0.00020941701950505376,
+                "start": 1767116893.130326,
+                "stop": 1767116893.1305864,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_atomic_update",
+                "status": "passed",
+                "duration": 0.000183124968316406,
+                "start": 1767116893.130644,
+                "stop": 1767116893.1308806,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_atomic_append",
+                "status": "passed",
+                "duration": 0.0001657500397413969,
+                "start": 1767116893.1309419,
+                "stop": 1767116893.131161,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_commands_directory_exit_code",
+                "status": "passed",
+                "duration": 0.00012608402175828815,
+                "start": 1767116893.1312292,
+                "stop": 1767116893.1314125,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_unreadable_files",
+                "status": "passed",
+                "duration": 0.00013124995166435838,
+                "start": 1767116893.131471,
+                "stop": 1767116893.131651,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_invalid_utf8",
+                "status": "passed",
+                "duration": 0.00013345800107344985,
+                "start": 1767116893.1317072,
+                "stop": 1767116893.131894,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_bit_for_bit_determinism",
+                "status": "passed",
+                "duration": 0.00012891704682260752,
+                "start": 1767116893.1319532,
+                "stop": 1767116893.1321323,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_deterministic_format",
+                "status": "passed",
+                "duration": 0.0001349580124951899,
+                "start": 1767116893.132198,
+                "stop": 1767116893.1323862,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_from_wal",
+                "status": "passed",
+                "duration": 0.00017025001579895616,
+                "start": 1767116893.132446,
+                "stop": 1767116893.1326652,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_ignores_incomplete_wal_records",
+                "status": "passed",
+                "duration": 0.00012008403427898884,
+                "start": 1767116893.1327224,
+                "stop": 1767116893.1328912,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_protocol_completeness",
+                "status": "passed",
+                "duration": 0.0001594989444129169,
+                "start": 1767116893.132946,
+                "stop": 1767116893.133155,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_lock_free_concurrency_guarantees",
+                "status": "passed",
+                "duration": 0.00014595803804695606,
+                "start": 1767116893.133221,
+                "stop": 1767116893.1334217,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_modification_of_input_files",
+                "status": "passed",
+                "duration": 0.00011462497059255838,
+                "start": 1767116893.1334887,
+                "stop": 1767116893.1336555,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_extra_files_outside_output",
+                "status": "passed",
+                "duration": 0.0001990839373320341,
+                "start": 1767116893.1337118,
+                "stop": 1767116893.133963,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_file_lock_usage",
+                "status": "passed",
+                "duration": 0.0008873330079950392,
+                "start": 1767116893.134023,
+                "stop": 1767116893.1349926,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_has_length_prefixing",
+                "status": "passed",
+                "duration": 0.00016441696789115667,
+                "start": 1767116893.1350803,
+                "stop": 1767116893.135305,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_has_checksumming",
+                "status": "passed",
+                "duration": 0.00013766699703410268,
+                "start": 1767116893.135373,
+                "stop": 1767116893.1355712,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_truncation_detection_direct",
+                "status": "passed",
+                "duration": 0.0001319580478593707,
+                "start": 1767116893.135637,
+                "stop": 1767116893.1358213,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_during_wal_append_simulation",
+                "status": "passed",
+                "duration": 0.00012254196917638183,
+                "start": 1767116893.1358829,
+                "stop": 1767116893.1360643,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_during_snapshot_creation_simulation",
+                "status": "passed",
+                "duration": 0.0006743329577147961,
+                "start": 1767116893.1361282,
+                "stop": 1767116893.1368606,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_invalid_utf8_files_direct",
+                "status": "passed",
+                "duration": 0.00013774901162832975,
+                "start": 1767116893.1369271,
+                "stop": 1767116893.137119,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_unreadable_files_direct",
+                "status": "passed",
+                "duration": 0.00013329199282452464,
+                "start": 1767116893.1371882,
+                "stop": 1767116893.1373758,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_commands_directory_exit_code_direct",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00031166704138740897,
+                "start": 1767116893.1374338,
+                "stop": 1767116893.1589293,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_missing_commands_directory_exit_code_direct():\n        \"\"\"\n        DIRECTLY test exit code 1 when /data/commands/ does not exist.\n    \n        Tests: Error Handling, Exit codes, Requirement\n        Requirement: If /data/commands/ does not exist \u2192 Exit with error code 1, no output files created\n    \n        This test DIRECTLY verifies the requirement by checking observable outcomes.\n        The test harness (test.sh) also verifies exit code 1 by running the solution\n        with /data/commands/ removed, but this test provides additional validation.\n        \"\"\"\n        # Requirement: If /data/commands/ does not exist \u2192 Exit with error code 1, no output files created\n        # DIRECT VERIFICATION: Check that solution correctly handles missing directory\n    \n        if COMMANDS_DIR.exists():\n            # Normal case: directory exists, solution should have run successfully\n            # This is verified by other tests (test_state_correctness, etc.)\n            # The exit code 1 behavior when directory doesn't exist is tested by test harness\n            # which runs: solution with /data/commands/ removed \u2192 must exit with code 1\n            # This test just verifies normal operation works (verified by other tests)\n            pass\n        else:\n            # Edge case: directory doesn't exist (shouldn't happen in normal test run)\n            # DIRECT VERIFICATION: Verify no output files were created (exit code 1 behavior)\n            # Requirement: Exit with error code 1, no output files created\n            # Note: This case shouldn't occur in normal test execution\n            # as the test harness ensures /data/commands/ exists before running tests\n            if WAL_FILE.exists():\n                assert WAL_FILE.stat().st_size == 0, (\n                    \"If /data/commands/ doesn't exist, WAL should not contain commands. \"\n                    \"Requirement: Exit with error code 1, no output files created.\"\n                )\n    \n            if SNAPSHOTS_DIR.exists():\n                versions = get_all_snapshot_versions()\n>               assert len(versions) == 0, (\n                    \"If /data/commands/ doesn't exist, no snapshots should be created. \"\n                    \"Requirement: Exit with error code 1, no output files created.\"\n                )\nE               AssertionError: If /data/commands/ doesn't exist, no snapshots should be created. Requirement: Exit with error code 1, no output files created.\nE               assert 1 == 0\nE                +  where 1 = len([1])\n\n/tests/test_outputs.py:2618: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_multi_process_concurrency_direct",
+                "status": "passed",
+                "duration": 0.0011665839701890945,
+                "start": 1767116893.1590252,
+                "stop": 1767116893.16027,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_idx_efficient_lookup",
+                "status": "passed",
+                "duration": 0.0001420410699211061,
+                "start": 1767116893.1603484,
+                "stop": 1767116893.1605475,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_idx_atomic_updates",
+                "status": "passed",
+                "duration": 0.00016254110960289836,
+                "start": 1767116893.1606128,
+                "stop": 1767116893.1608286,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

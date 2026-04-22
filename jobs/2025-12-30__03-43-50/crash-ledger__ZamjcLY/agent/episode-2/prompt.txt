@@ -1,0 +1,272 @@
+New Terminal Output:
+
+root@4422c1d031fb:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os, sys, json
+> from pathlib import Path
+> from typing import Dict, Set, List
+>
+> OUTPUT_DIR = Path('/app/output')
+> EVENTS_DIR = Path('/data/events')
+> WAL_PATH = OUTPUT_DIR / 'ledger.log'
+> APPLIED_IDX_PATH = OUTPUT_DIR / 'applied_events.idx'
+> BALANCES_PATH = OUTPUT_DIR / 'balances.json'
+>
+> # Atomic write helpers
+> def _fsync_file_and_dir(path: Path):
+>     try:
+>         fd = os.open(path, os.O_RDONLY)
+>         try:
+>             os.fsync(fd)
+>         finally:
+>             os.close(fd)
+>     except Exception:
+>         pass
+>     try:
+>         dfd = os.open(str(path.parent), os.O_DIRECTORY)
+>         try:
+>             os.fsync(dfd)
+>         finally:
+>             os.close(dfd)
+>     except Exception:
+>         pass
+>
+> def atomic_write_bytes(path: Path, data: bytes, tmp_suffix: str = '.tmp'):
+>     tmp = path.with_suffix(path.suffix + tmp_suffix)
+>     with open(tmp, 'wb') as f:
+>         f.write(data)
+>         f.flush()
+>         os.fsync(f.fileno())
+>     os.replace(tmp, path)
+>     _fsync_file_and_dir(path)
+
+            if eid:
+                s.add(eid)
+    return s
+
+def write_applied_set_atomic(path: Path, applied: Set[str]):
+    lines = ''.join(eid + '\n' for eid in sorted(applied))
+    atomic_write_text(path, lines)
+
+# Balances
+def write_balances_atomic(path: Path, balances: Dict[str,int]):
+    data = json.dumps(balances, sort_keys=True, ensure_ascii=False)
+    atomic_write_text(path, data)
+
+def recover_from_wal(applied: Set[str]) -> Dict[str,int]:
+    balances: Dict[str,int] = {}
+    if not WAL_PATH.exists():
+        return balances
+    with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+        for raw in f:
+            line = raw.rstrip('\n')
+            ev = validate_event_line(line)
+            if not ev:
+                continue
+            if ev['event_id'] not in applied:
+                continue
+            acct = ev['account']
+            amt = ev['amount']
+            if acct not in balances:
+                balances[acct] = 0
+            if ev['op'] == 'credit':
+                bal>
+> def atomic_write_text(path: Path, text: str, tmp_suffix: str = '.tmp'):
+>     atomic_write_bytes(path, text.encode('utf-8'), tmp_suffix)
+>
+> # Validation per spec order
+> def validate_event_line(line: str):
+>     # a) empty line
+>     if line.strip() == '':
+ >         return None
+>     # b) JSON parse
+>     try:
+>         obj = json.loads(line)
+>     except Exception:
+>         return None
+path, 'r', encoding='utf-8',>     # c) required fields
+>     required = ('event_id','op','account','amount')
+>     if not all(k in obj for k in required):
+>         return None
+>     # d) field types
+>     if not isinstance(obj['event_id'], str):
+>         return None
+>     if not isinstance(obj['op'], str):
+>         return None
+ap>     if not isinstance(obj['account'], str):
+>         return None
+ wal_>     if not isinstance(obj['amount'], int):
+>         return None
+>     # e) op value
+>     if obj['op'] not in ('credit','debit'):
+>         return None
+>     # f) amount positive
+>     if obj['amount'] <= 0:
+>         return None
+>     # g) non-empty event_id
+>     if len(obj['event_id']) == 0:
+ balances[acct] = 0
+              >         return None
+>     # h) non-empty account
+>     if len(obj['account']) == 0:
+>         return None
+>     return {
+>         'event_id': obj['event_id'],
+>         'op': obj['op'],
+>         'account': obj['account'],
+rit>         'amount': obj['amount'],
+pplied_set_atomic(APPLIED_IDX_>     }
+>
+> # WAL operations
+> def read_wal_lines(path: Path) -> List[str]:
+S_PAT>     if not path.exists():
+ep>         return []
+deEr>     with open(path, 'r', encoding='utf-8', errors='replace') as f:
+A>         return f.read().splitlines()
+>
+> def append_wal_entry_atomic(path: Path, json_line: str):
+>     # Read-modify-write atomic append
+>     existing = ''
+>     if path.exists():
+ame__ == '__main__':>         with open(path, 'r', encoding='utf-8', errors='replace') as f:
+>             existing = f.read()
+>     new_content = existing + json_line
+>     atomic_write_text(path, new_content)
+>
+> # Applied index operations
+> def load_applied_set(path: Path) -> Set[str]:
+>     s: Set[str] = set()
+>     if not path.exists():
+>         return s
+>     with open(path, 'r', encoding='utf-8', errors='replace') as f:
+>         for line in f:
+>             eid = line.rstrip('\n')
+>             if eid:
+>                 s.add(eid)
+>     return s
+>
+> def write_applied_set_atomic(path: Path, applied: Set[str]):
+>     lines = ''.join(eid + '\n' for eid in sorted(applied))
+>     atomic_write_text(path, lines)
+>
+> # Balances
+> def write_balances_atomic(path: Path, balances: Dict[str,int]):
+>     data = json.dumps(balances, sort_keys=True, ensure_ascii=False)
+>     atomic_write_text(path, data)
+>
+> def recover_from_wal(applied: Set[str]) -> Dict[str,int]:
+>     balances: Dict[str,int] = {}
+>     if not WAL_PATH.exists():
+>         return balances
+>     with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+>         for raw in f:
+>             line = raw.rstrip('\n')
+>             ev = validate_event_line(line)
+>             if not ev:
+>                 continue
+>             if ev['event_id'] not in applied:
+>                 continue
+>             acct = ev['account']
+>             amt = ev['amount']
+>             if acct not in balances:
+>                 balances[acct] = 0
+>             if ev['op'] == 'credit':
+>                 balances[acct] += amt
+>             else:
+>                 balances[acct] -= amt
+>     return balances
+>
+> # Compact JSON line in exact field order
+> def event_to_compact_line(ev: dict) -> str:
+>     ordered = {"event_id": ev['event_id'], "op": ev['op'], "account": ev['account'], "amount": ev['amount']}
+>     s = json.dumps(ordered, separators=(',',':'), ensure_ascii=False)
+>     if '\n' in s:
+>         s = s.replace('\n','\\n')
+>     return s + '\n'
+>
+>
+> def process_events():
+>     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+>
+>     if not EVENTS_DIR.exists():
+>         print('Events directory missing', file=sys.stderr)
+>         sys.exit(1)
+>
+>     applied = load_applied_set(APPLIED_IDX_PATH)
+>
+>     balances = recover_from_wal(applied)
+>
+>     if not WAL_PATH.exists():
+>         atomic_write_text(WAL_PATH, '')
+>     if not APPLIED_IDX_PATH.exists():
+>         write_applied_set_atomic(APPLIED_IDX_PATH, applied)
+>     if not BALANCES_PATH.exists():
+>         write_balances_atomic(BALANCES_PATH, balances)
+>
+>     files: List[str] = []
+>     try:
+>         for name in os.listdir(EVENTS_DIR):
+>             p = EVENTS_DIR / name
+>             if p.is_file():
+>                 files.append(name)
+>     except FileNotFoundError:
+>         print('Events directory missing', file=sys.stderr)
+>         sys.exit(1)
+>
+>     files.sort()
+>
+>     for fname in files:
+>         fpath = EVENTS_DIR / fname
+>         try:
+>             with open(fpath, 'r', encoding='utf-8', errors='strict') as f:
+>                 for raw in f:
+>                     line = raw.rstrip('\n')
+>                     ev = validate_event_line(line)
+>                     if not ev:
+>                         continue
+>                     eid = ev['event_id']
+>                     if eid in applied:
+>                         continue
+>                     wal_line = event_to_compact_line(ev)
+>                     append_wal_entry_atomic(WAL_PATH, wal_line)
+>                     acct = ev['account']
+>                     amt = ev['amount']
+>                     if acct not in balances:
+>                         balances[acct] = 0
+>                     if ev['op'] == 'credit':
+>                         balances[acct] += amt
+>                     else:
+>                         balances[acct] -= amt
+>                     applied.add(eid)
+>                     write_applied_set_atomic(APPLIED_IDX_PATH, applied)
+>                     write_balances_atomic(BALANCES_PATH, balances)
+>         except (UnicodeDecodeError, OSError):
+>             continue
+>
+>     write_balances_atomic(BALANCES_PATH, balances)
+>     write_applied_set_atomic(APPLIED_IDX_PATH, applied)
+>     _fsync_file_and_dir(WAL_PATH)
+>
+>
+> def main():
+>     process_events()
+>
+> if __name__ == '__main__':
+>     main()
+> PY
+root@4422c1d031fb:/app# chmod +x /app/ledger.py
+root@4422c1d031fb:/app# ls -la /data || true
+ls: cannot access '/data': No such file or directory
+root@4422c1d031fb:/app# ls -la /data/events || true
+ls: cannot access '/data/events': No such file or directory
+root@4422c1d031fb:/app# /usr/bin/python3 /app/ledger.py || true
+Events directory missing
+root@4422c1d031fb:/app# ls -la /app/output
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 19:12 .
+drwxr-xr-x 1 root root 4096 Dec 29 22:15 ..
+root@4422c1d031fb:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx 2>/dev/null || true
+0 total
+root@4422c1d031fb:/app# head -n 5 /app/output/ledger.log 2>/dev/null || true
+root@4422c1d031fb:/app# cat /app/output/balances.json 2>/dev/null || true
+root@4422c1d031fb:/app#

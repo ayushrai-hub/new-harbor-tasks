@@ -1,0 +1,15 @@
+New Terminal Output:
+
+root@9543df2cacdf:/app# find /data/input/ -type f -o -type d -o -type l | head -20
+/data/input/
+root@9543df2cacdf:/app# tree /data/input/ 2>/dev/null || find /data/input/ -print
+/data/input/
+root@9543df2cacdf:/app# sha256sum /app/output/archive.zip
+8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85  /app/output/archive.zip
+root@9543df2cacdf:/app# python3 -c "from cryptography.hazmat.primitives import hashes, serialization; from cryptography.hazmat.primitives.asymmetric import padd
+ing; from cryptography.hazmat.backends import default_backend; import hashlib; key = serialization.load_pem_public_key(open('/keys/public.pem', 'rb').read(), ba
+ckend=default_backend()); sig = open('/app/output/archive.sig', 'rb').read(); arc_hash = hashlib.sha256(open('/app/output/archive.zip', 'rb').read()).digest();
+key.verify(sig, arc_hash, padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256()); print('Signature verified succes
+sfully')"
+Signature verified successfully
+root@9543df2cacdf:/app#

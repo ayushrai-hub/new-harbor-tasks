@@ -1,0 +1,17 @@
+New Terminal Output:
+
+}root@6cf2f3977c7c:/app# cp /app/output/commands.wal /app/output/commands.wal.backup
+root@6cf2f3977c7c:/app# ls -la /app/output/commands.wal
+-rw-r--r-- 1 root root 624 Dec 29 23:41 /app/output/commands.wal
+root@6cf2f3977c7c:/app# truncate -s 300 /app/output/commands.wal
+root@6cf2f3977c7c:/app# ls -la /app/output/commands.wal
+-rw-r--r-- 1 root root 300 Dec 29 23:41 /app/output/commands.wal
+root@6cf2f3977c7c:/app# rm -rf /app/output/snapshots/3 /app/output/CURRENT
+root@6cf2f3977c7c:/app# echo '2' > /app/output/CURRENT
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1
+Warning: Truncated checksum in WAL, ignoring rest
+Warning: /data/commands/test_errors.json:2: Invalid JSON: Expecting value: line 1 column 1 (char 0), skipping
+Warning: /data/commands/test_errors.json:3: Invalid op 'multiply', skipping
+Warning: /data/commands/test_errors.json:4: Missing required fields, skipping
+Warning: /data/commands/test_errors.json:5: Value is not an integer, skipping
+root@6cf2f3977c7c:/app#

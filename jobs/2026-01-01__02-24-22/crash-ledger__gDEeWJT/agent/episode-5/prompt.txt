@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# python3 -m json.tool /app/output/balances.json > /tmp/test_json.txt && echo 'JSON is valid' || echo 'JSON is invalid'
+JSON is valid
+root@d8c84060402f:/app# cat /app/output/balances.json | python3 -c "import json, sys; data = json.load(sys.stdin); print(f'Total accounts: {len(data)}'); print(
+f'First 5 keys: {list(data.keys())[:5]}'); print(f'Alice balance: {data.get(\"alice\")}'); print(f'Bob balance: {data.get(\"bob\")}');"
+Total accounts: 48
+First 5 keys: ['account-with-dashes', 'account-with-very-long-name-that-might-cause-issues', 'account.with.dots', 'account123456789', 'account123numbers']
+Alice balance: 95
+Bob balance: 110
+root@d8c84060402f:/app# ls -la /tests/ 2>/dev/null || echo 'No tests directory found'
+No tests directory found
+root@d8c84060402f:/app# find / -name 'test*.py' -o -name 'test*.sh' 2>/dev/null | head -10
+/usr/lib/python3/dist-packages/pkg_resources/_vendor/pyparsing/testing.py
+/usr/lib/python3.11/test/test_support.py
+/usr/lib/python3.11/test/support/testresult.py
+root@d8c84060402f:/app#

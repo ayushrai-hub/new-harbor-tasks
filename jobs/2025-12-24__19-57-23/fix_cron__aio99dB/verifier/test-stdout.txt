@@ -1,0 +1,72 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 17 items
+
+../tests/test_outputs.py ...F.F...........                               [100%]
+
+=================================== FAILURES ===================================
+________________ test_cron_daemon_executes_job_creating_backup _________________
+
+    def test_cron_daemon_executes_job_creating_backup():
+        """Test that cron actually executes a cron.d job that runs the backup script.
+    
+        The instruction requires the setup to work when triggered by cron. The task's container runs
+        cron as PID 1, so we can validate real cron execution by installing a temporary cron.d entry
+        that runs every minute and waiting for a backup to appear.
+        """
+        test_cron = Path("/etc/cron.d/mysql-backup-test")
+        test_cron.write_text(
+            """SHELL=/bin/sh
+    PATH=/usr/bin:/bin
+    * * * * * root /usr/local/bin/mysql_backup.sh
+    """
+        )
+        test_cron.chmod(0o644)
+    
+        try:
+            deadline = time.monotonic() + 70.0
+            while time.monotonic() < deadline:
+                if _list_backups():
+                    return
+                time.sleep(1.0)
+>           raise AssertionError("Timed out waiting for cron to execute backup script")
+E           AssertionError: Timed out waiting for cron to execute backup script
+
+/tests/test_outputs.py:219: AssertionError
+________ test_backup_runs_with_hostile_path_enforcing_absolute_commands ________
+
+    def test_backup_runs_with_hostile_path_enforcing_absolute_commands():
+        """Test that the script succeeds even when PATH is unusable.
+    
+        This directly enforces the instruction requirement that external command invocations use
+        absolute paths: if the script uses bare commands (e.g., mkdir, gzip, mv), this would fail.
+        """
+        result = _run_backup(env=_hostile_path_env())
+>       assert result.returncode == 0, (result.stdout, result.stderr)
+E       AssertionError: ('', '')
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode
+
+/tests/test_outputs.py:242: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_script_does_not_source_shell_profiles
+PASSED ../tests/test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline
+PASSED ../tests/test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero
+PASSED ../tests/test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite
+PASSED ../tests/test_outputs.py::test_backup_filenames_include_high_precision_timestamp
+PASSED ../tests/test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing
+PASSED ../tests/test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left
+PASSED ../tests/test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed
+PASSED ../tests/test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically
+PASSED ../tests/test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup
+PASSED ../tests/test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup
+PASSED ../tests/test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created
+PASSED ../tests/test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created
+FAILED ../tests/test_outputs.py::test_cron_daemon_executes_job_creating_backup
+FAILED ../tests/test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands
+=================== 2 failed, 15 passed in 70.82s (0:01:10) ====================

@@ -1,0 +1,33 @@
+--- DIAGNOSTIC LOG START ---
+Shell: /solution/solve.sh
+BASH_VERSION: 5.2.15(1)-release
+Flags: hB
+TTY: not a tty
+no tty
+User: uid=1001(ciuser) gid=1001(ciuser) groups=1001(ciuser)
+PWD: /app
+PATH: /usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+--- Environment ---
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+HOME=/home/ciuser
+HOSTNAME=8fa1e8c81fb2
+LS_COLORS=
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/app
+PYTHON_SHA256=16ede7bb7cdbfa895d11b0642fa0e523f291e6487194d53cf6d3b338c3a17ea2
+PYTHON_VERSION=3.13.11
+SHLVL=2
+TEST_DIR=/tests
+_=/usr/bin/env
+--- Process Tree (via /proc) ---
+1: sh -c sleep infinity 
+15: bash /solution/solve.sh 
+16: tee /logs/agent/oracle.txt 
+7: sleep infinity 
+8: bash -ic set -o pipefail; bash /solution/solve.sh 2>&1 | tee /logs/agent/oracle.txt 
+--- Permissions Check ---
+drwxr-xr-x 1 ciuser ciuser 4096 Dec 30 21:45 /app
+drwxrwxrwx 4 ciuser ciuser 4096 Jan  4 22:02 /logs
+drwxr-xr-x 2 ciuser ciuser   64 Jan  4 22:16 /logs/agent
+drwxrwxrwt 2 root   root   4096 Dec 29 00:00 /tmp
+--- DIAGNOSTIC LOG END ---

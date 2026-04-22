@@ -1,0 +1,23 @@
+New Terminal Output:
+
+root@5cd52bf2bce1:/app# find / -name 'test*.py' -o -name 'test*.sh' 2>/dev/null | grep -E '^/(app|tests)' | head -10
+root@5cd52bf2bce1:/app# cat > /data/events/edge_cases.ndjson << 'EOF'
+> {"event_id":"invalid-op","op":"CREDIT","account":"test","amount":100}
+> {"event_id":"missing-field","op":"credit","account":"test"}
+> {"event_id":"zero-amount","op":"credit","account":"test","amount":0}
+> {"event_id":"negative-amount","op":"credit","account":"test","amount":-50}
+> {"event_id":"string-amount","op":"credit","account":"test","amount":"100"}
+> {"event_id":"empty-id","op":"credit","account":"test","amount":100}
+> {"event_id":"valid-006","op":"credit","account":"acc_with-special.chars","amount":1000}
+> {"event_id":"valid-007","op":"credit","account":"café","amount":50}
+> {"event_id":"valid-008","op":"credit","account":"账户","amount":100}
+> {"event_id":"max-int","op":"credit","account":"bigtest","amount":2147483647}
+> invalid json line here
+>
+> {"event_id":"valid-009","op":"debit","account":"café","amount":30}
+> EOF
+root@5cd52bf2bce1:/app# touch /data/events/empty_file.ndjson
+root@5cd52bf2bce1:/app# rm -rf /app/output/*
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"Alice":70,"Charlie":75,"acc_with-special.chars":1000,"alice":200,"bigtest":2147483647,"bob":50,"café":20,"test":100,"账户":100}root@5cd52bf2bce1:/app#

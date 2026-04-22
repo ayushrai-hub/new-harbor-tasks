@@ -1,0 +1,46 @@
+New Terminal Output:
+
+root@c1931c4db3e8:/app# cat > /etc/cron.d/mysql-backup <<'CRON'
+> SHELL=/bin/bash
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+> # m h dom mon dow user command
+> 0 2 * * * root /usr/local/bin/mysql_backup.sh
+> CRON
+root@c1931c4db3e8:/app# chmod 0644 /etc/cron.d/mysql-backup
+root@c1931c4db3e8:/app# printf '\n' >> /etc/cron.d/mysql-backup
+root@c1931c4db3e8:/app# tail -n +1 -v /etc/cron.d/mysql-backup
+==> /etc/cron.d/mysql-backup <==
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# m h dom mon dow user command
+0 2 * * * root /usr/local/bin/mysql_backup.sh
+
+root@c1931c4db3e8:/app# echo 'Hold the lock and test exit code:'
+Hold the lock and test exit code:
+root@c1931c4db3e8:/app# /usr/bin/flock -x /tmp/mysql-backup.lock -c 'sleep 2' &
+[1] 742
+root@c1931c4db3e8:/app# sleep 0.1
+root@c1931c4db3e8:/app# /usr/local/bin/mysql_backup.sh; echo EXIT:$?
+asciinema: recording finished
+asciinema: asciicast saved to /logs/agent/recording.cast
+root@c1931c4db3e8:/app# tail -n 50 /var/log/mysql-backup/backup-$(/bin/date +%F).log
+[2025-12-24T14:38:37.805800209Z] Starting MySQL backup
+Writing to temporary file: /backups/mysql/.mysql-c1931c4db3e8-20251224_143837_809680918.sql.gz.tmp.RaNPCaSX
+Backup completed: /backups/mysql/mysql-c1931c4db3e8-20251224_143837_809680918.sql.gz (267 bytes)
+[2025-12-24T14:38:37.819494418Z] Done
+[2025-12-24T14:38:40.501266544Z] Starting MySQL backup
+Writing to temporary file: /backups/mysql/.mysql-c1931c4db3e8-20251224_143840_502964877.sql.gz.tmp.NYJtDviT
+Backup completed: /backups/mysql/mysql-c1931c4db3e8-20251224_143840_502964877.sql.gz (267 bytes)
+[2025-12-24T14:38:40.508113002Z] Done
+[2025-12-24T14:38:40.708564794Z] Starting MySQL backup
+Writing to temporary file: /backups/mysql/.mysql-c1931c4db3e8-20251224_143840_710966002.sql.gz.tmp.MrPe9VD2
+Backup completed: /backups/mysql/mysql-c1931c4db3e8-20251224_143840_710966002.sql.gz (267 bytes)
+[2025-12-24T14:38:40.719280419Z] Done
+[2025-12-24T14:39:30.733434429Z] Starting MySQL backup
+Another backup process is already running. Exiting.
+root@c1931c4db3e8:/app# ls -l /backups/mysql | tail -n 10
+total 12
+-rw------- 1 root root 267 Dec 24 14:38 mysql-c1931c4db3e8-20251224_143837_809680918.sql.gz
+-rw------- 1 root root 267 Dec 24 14:38 mysql-c1931c4db3e8-20251224_143840_502964877.sql.gz
+-rw------- 1 root root 267 Dec 24 14:38 mysql-c1931c4db3e8-20251224_143840_710966002.sql.gz
+root@c1931c4db3e8:/app#

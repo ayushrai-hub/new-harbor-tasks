@@ -1,0 +1,317 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 32,
+            "passed": 29,
+            "failed": 3,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767039068.744402,
+            "stop": 1767039068.8645036
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.0004174159839749336,
+                "start": 1767039068.8361251,
+                "stop": 1767039068.8367627,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ledger_log_exists",
+                "status": "passed",
+                "duration": 0.00017804099479690194,
+                "start": 1767039068.83687,
+                "stop": 1767039068.837127,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exists",
+                "status": "passed",
+                "duration": 0.00014124996960163116,
+                "start": 1767039068.8372025,
+                "stop": 1767039068.8374178,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_exists",
+                "status": "passed",
+                "duration": 0.00015266600530594587,
+                "start": 1767039068.8374913,
+                "stop": 1767039068.8377032,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_valid",
+                "status": "passed",
+                "duration": 0.00017587607726454735,
+                "start": 1767039068.8377707,
+                "stop": 1767039068.8380034,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_events_actually_processed",
+                "status": "passed",
+                "duration": 0.00015804095892235637,
+                "start": 1767039068.83822,
+                "stop": 1767039068.8384311,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_arithmetic_correctness",
+                "status": "passed",
+                "duration": 0.00015129102393984795,
+                "start": 1767039068.8384924,
+                "stop": 1767039068.8386958,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_valid_events",
+                "status": "passed",
+                "duration": 0.00012754101771861315,
+                "start": 1767039068.8387556,
+                "stop": 1767039068.8389373,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.000128040905110538,
+                "start": 1767039068.8389976,
+                "stop": 1767039068.8391764,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_events_handled",
+                "status": "passed",
+                "duration": 0.00013387500075623393,
+                "start": 1767039068.839236,
+                "stop": 1767039068.839424,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_events_skipped",
+                "status": "passed",
+                "duration": 0.00011699990136548877,
+                "start": 1767039068.8394837,
+                "stop": 1767039068.8396578,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_files_handled",
+                "status": "passed",
+                "duration": 0.00012641598004847765,
+                "start": 1767039068.8397176,
+                "stop": 1767039068.83989,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_events_directory_handled",
+                "status": "passed",
+                "duration": 0.00011058506788685918,
+                "start": 1767039068.839946,
+                "stop": 1767039068.8401027,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_valid",
+                "status": "passed",
+                "duration": 0.0001138760126195848,
+                "start": 1767039068.8401587,
+                "stop": 1767039068.8403277,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_format",
+                "status": "passed",
+                "duration": 0.00011016696225851774,
+                "start": 1767039068.8403935,
+                "stop": 1767039068.840551,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "passed",
+                "duration": 0.00012083299225196242,
+                "start": 1767039068.840606,
+                "stop": 1767039068.8407726,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_recovery_capability",
+                "status": "passed",
+                "duration": 0.00012237601913511753,
+                "start": 1767039068.8408282,
+                "stop": 1767039068.841004,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_consistency",
+                "status": "passed",
+                "duration": 0.00013683194993063807,
+                "start": 1767039068.841062,
+                "stop": 1767039068.841252,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_conservation",
+                "status": "passed",
+                "duration": 0.00013937405310571194,
+                "start": 1767039068.8413107,
+                "stop": 1767039068.841499,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_stress_test_accounts_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0002159569412469864,
+                "start": 1767039068.8415563,
+                "stop": 1767039068.8510833,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_stress_test_accounts_processed():\n        \"\"\"\n        Verify stress test accounts (stress1-stress54) are all processed correctly.\n    \n        Tests: Output correctness, Large dataset handling\n        \"\"\"\n        balances = load_balances()\n    \n        # Stress test file creates accounts stress1 through stress54\n        # Each account should have balance = account_num * 10\n        # Verify at least some stress accounts are processed\n        stress_accounts_found = 0\n        for i in range(1, 55):\n            account = f\"stress{i}\"\n            if account in balances:\n                stress_accounts_found += 1\n                expected_balance = i * 10\n                assert balances[account] == expected_balance, (\n                    f\"Stress test account '{account}' has incorrect balance. \"\n                    f\"Expected: {expected_balance}, Got: {balances[account]}\"\n                )\n    \n        # At least some stress accounts should be processed\n>       assert stress_accounts_found >= 10, (\n            f\"Expected at least 10 stress test accounts to be processed, found {stress_accounts_found}\"\n        )\nE       AssertionError: Expected at least 10 stress test accounts to be processed, found 0\nE       assert 0 >= 10\n\n/tests/test_outputs.py:671: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_stress_handling",
+                "status": "passed",
+                "duration": 0.00016399991000071168,
+                "start": 1767039068.8511674,
+                "stop": 1767039068.8513894,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_values_handled",
+                "status": "passed",
+                "duration": 0.00014224997721612453,
+                "start": 1767039068.8514616,
+                "stop": 1767039068.8516586,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_special_characters_in_account_names",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020025100093334913,
+                "start": 1767039068.8517234,
+                "stop": 1767039068.856942,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_special_characters_in_account_names():\n        \"\"\"\n        Verify account names with special characters (underscores, dashes, dots) are handled.\n    \n        Tests: Input Handling (Unexpected but legal formats), Edge Cases\n        \"\"\"\n        balances = load_balances()\n    \n        special_accounts = [\n            'account_with_underscores',\n            'account-with-dashes',\n            'account.with.dots',\n            'account123numbers'\n        ]\n    \n        for account in special_accounts:\n>           assert account in balances, (\n                f\"Account with special characters '{account}' missing from balances. \"\n                f\"Special characters in account names must be supported.\"\n            )\nE           AssertionError: Account with special characters 'account_with_underscores' missing from balances. Special characters in account names must be supported.\nE           assert 'account_with_underscores' in {}\n\n/tests/test_outputs.py:757: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_consolidation_account_correct",
+                "status": "passed",
+                "duration": 0.00014116603415459394,
+                "start": 1767039068.8570278,
+                "stop": 1767039068.8572226,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_complex_accounts_correct",
+                "status": "passed",
+                "duration": 0.000128833984490484,
+                "start": 1767039068.857294,
+                "stop": 1767039068.857488,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_final_accounts_correct",
+                "status": "passed",
+                "duration": 0.00013066700194031,
+                "start": 1767039068.8575468,
+                "stop": 1767039068.857725,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_negative_balance_accounts",
+                "status": "passed",
+                "duration": 0.00013762502931058407,
+                "start": 1767039068.8577912,
+                "stop": 1767039068.8579772,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_rapid_alternating_transactions",
+                "status": "passed",
+                "duration": 0.0001289169886149466,
+                "start": 1767039068.8580427,
+                "stop": 1767039068.8582184,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_long_account_names_handled",
+                "status": "passed",
+                "duration": 0.00016879098257049918,
+                "start": 1767039068.8582864,
+                "stop": 1767039068.858524,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_all_valid_events_in_wal",
+                "status": "passed",
+                "duration": 0.00012358400272205472,
+                "start": 1767039068.8585932,
+                "stop": 1767039068.8587701,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_many_accounts_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000186832039617002,
+                "start": 1767039068.8588436,
+                "stop": 1767039068.864161,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_many_accounts_processed():\n        \"\"\"\n        Verify that many accounts are processed correctly.\n    \n        Tests: Scalability, Large dataset handling\n        \"\"\"\n        balances = load_balances()\n    \n        # Count unique accounts\n        unique_accounts = len(balances)\n    \n        # With 4x complexity, we should have many accounts\n        # But be lenient - at least some accounts should be processed\n>       assert unique_accounts >= 10, (\n            f\"Expected at least 10 unique accounts for complexity test, found {unique_accounts}. \"\n            f\"This indicates insufficient event processing.\"\n        )\nE       AssertionError: Expected at least 10 unique accounts for complexity test, found 0. This indicates insufficient event processing.\nE       assert 0 >= 10\n\n/tests/test_outputs.py:1029: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_no_lost_events",
+                "status": "passed",
+                "duration": 0.00012787600280717015,
+                "start": 1767039068.8642435,
+                "stop": 1767039068.8644292,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

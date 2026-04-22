@@ -1,0 +1,91 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# cat > /tmp/verify.py << 'EOF'
+> import json
+> import sys
+>
+> print('=== Final Verification ===')
+>
+> # Verify balances.json
+> try:
+>     with open('/app/output/balances.json', 'r') as f:
+>         bal = json.load(f)
+>     print(f'✓ Balances file: Valid JSON with {len(bal)} accounts')
+>     keys_sorted = list(bal.keys()) == sorted(bal.keys())
+>     print(f'✓ Keys sorted: {keys_sorted}')
+>     if not keys_sorted:
+>         print('ERROR: Keys are not sorted!')
+>         sys.exit(1)
+> except Exception as e:
+>     print(f'ERROR loading balances: {e}')
+>     sys.exit(1)
+>
+> # Verify applied_events.idx
+> try:
+>     with open('/app/output/applied_events.idx', 'r') as f:
+>         idx = [line.strip() for line in f if line.strip()]
+>     print(f'✓ Applied events: {len(idx)} events')
+>     idx_sorted = idx == sorted(idx)
+>     print(f'✓ Event IDs sorted: {idx_sorted}')
+>     if not idx_sorted:
+>         print('ERROR: Event IDs are not sorted!')
+>         sys.exit(1)
+>     # Check for duplicates
+>     if len(idx) != len(set(idx)):
+>         print('ERROR: Duplicate event IDs found!')
+>         sys.exit(1)
+>     print('✓ No duplicate event IDs')
+> except Exception as e:
+>     print(f'ERROR loading applied events: {e}')
+>     sys.exit(1)
+>
+> # Verify ledger.log
+> try:
+>     with open('/app/output/ledger.log', 'r') as f:
+>         wal = f.readlines()
+>     print(f'✓ WAL entries: {len(wal)} events')
+>
+>     # Verify each line is valid JSON
+>     for i, line in enumerate(wal):
+>         try:
+>             event = json.loads(line.strip())
+>             # Verify field order
+>             expected_keys = ['event_id', 'op', 'account', 'amount']
+>             if list(event.keys()) != expected_keys:
+>                 print(f'ERROR: Line {i+1} has wrong field order: {list(event.keys())}')
+>                 sys.exit(1)
+>         except Exception as e:
+>             print(f'ERROR: Line {i+1} is not valid JSON: {e}')
+>             sys.exit(1)
+>     print('✓ All WAL entries are valid JSON with correct field order')
+> except Exception as e:
+>     print(f'ERROR loading WAL: {e}')
+>     sys.exit(1)
+>
+> # Verify consistency
+> if len(idx) != len(wal):
+>     print(f'ERROR: Applied events count ({len(idx)}) != WAL entries count ({len(wal)})')
+>     sys.exit(1)
+> print('✓ Applied events count matches WAL entries count')
+>
+> print('\n=== All Verifications Passed ===')
+> print(f'Total accounts: {len(bal)}')
+> print(f'Total events processed: {len(idx)}')
+> print(f'Sample balances: alice={bal.get("alice")}, bob={bal.get("bob")}, charlie={bal.get("charlie")}')
+> EOF
+root@d8c84060402f:/app# python3 /tmp/verify.py
+=== Final Verification ===
+✓ Balances file: Valid JSON with 48 accounts
+✓ Keys sorted: True
+✓ Applied events: 125 events
+✓ Event IDs sorted: True
+✓ No duplicate event IDs
+✓ WAL entries: 125 events
+✓ All WAL entries are valid JSON with correct field order
+✓ Applied events count matches WAL entries count
+
+=== All Verifications Passed ===
+Total accounts: 48
+Total events processed: 125
+Sample balances: alice=95, bob=110, charlie=100
+root@d8c84060402f:/app#

@@ -1,0 +1,75 @@
+{
+    "id": "6ef1e00b-592b-4f1c-af4e-83c5de5cea75",
+    "task_name": "yo",
+    "trial_name": "yo__XMmwNt6",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-25__02-59-59/yo__XMmwNt6",
+    "task_id": {
+        "path": "harbor_tasks/yo"
+    },
+    "source": null,
+    "task_checksum": "143230d2c662bb32c28190407915c81d305b1da0eb4e331acec5aa1b53edf251",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/yo",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "yo__XMmwNt6",
+        "trials_dir": "jobs/2025-12-25__02-59-59",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/@openai-tbench/gpt-5",
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "f1cf2e6a-1386-41da-8147-412819336308"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@openai-tbench/gpt-5",
+            "provider": "openai"
+        }
+    },
+    "agent_result": null,
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "CancelledError",
+        "exception_message": "",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 344, in run\n    await self._setup_agent()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 208, in _setup_agent\n    await asyncio.wait_for(\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 207, in setup\n    await self._session.start()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/agents/terminus_2/tmux_session.py\", line 343, in start\n    await self._attempt_tmux_installation()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/agents/terminus_2/tmux_session.py\", line 93, in _attempt_tmux_installation\n    result = await self.environment.exec(command=install_command)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 261, in exec\n    return await self._run_docker_compose_command(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 144, in _run_docker_compose_command\n    stdout_bytes, stderr_bytes = await process.communicate()\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/subprocess.py\", line 201, in communicate\n    stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/subprocess.py\", line 181, in _read_stream\n    output = await stream.read()\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 706, in read\n    block = await self.read(self._limit)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 713, in read\n    await self._wait_for_data('read')\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 545, in _wait_for_data\n    await self._waiter\nasyncio.exceptions.CancelledError\n",
+        "occurred_at": "2025-12-25T03:00:11.976536"
+    },
+    "started_at": "2025-12-25T02:59:59.705983",
+    "finished_at": "2025-12-25T03:00:13.473085",
+    "environment_setup": {
+        "started_at": "2025-12-25T02:59:59.709007",
+        "finished_at": "2025-12-25T03:00:04.915984"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-25T03:00:04.916210",
+        "finished_at": "2025-12-25T03:00:11.956096"
+    },
+    "agent_execution": null,
+    "verifier": null
+}

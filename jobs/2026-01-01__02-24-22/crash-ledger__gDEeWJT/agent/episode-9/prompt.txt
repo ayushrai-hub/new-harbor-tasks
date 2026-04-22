@@ -1,0 +1,26 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# head -3 /app/output/ledger.log | python3 -c "import sys, json; [print(f'Event {i+1} keys order: {list(json.loads(line).keys())}') for i,
+ line in enumerate(sys.stdin)];"
+Event 1 keys order: ['event_id', 'op', 'account', 'amount']
+Event 2 keys order: ['event_id', 'op', 'account', 'amount']
+Event 3 keys order: ['event_id', 'op', 'account', 'amount']
+root@d8c84060402f:/app# head -1 /app/output/ledger.log | python3 -c "import sys; line=sys.stdin.read().strip(); print('Has spaces after colon:', ': ' in line);
+print('Has spaces after comma:', ', ' in line); print('Compact JSON:', ': ' not in line and ', ' not in line);"
+Has spaces after colon: False
+Has spaces after comma: False
+Compact JSON: True
+root@d8c84060402f:/app# cat /data/events/invalid.ndjson | wc -l
+8
+root@d8c84060402f:/app# grep 'evt-05[7-9]\|evt-06[0-2]' /app/output/applied_events.idx
+evt-057
+evt-058
+evt-059
+evt-060
+evt-062
+root@d8c84060402f:/app# echo 'Verifying event counts:' && echo -n 'Total lines in input files: ' && cat /data/events/*.ndjson 2>/dev/null | wc -l && echo -n 'Va
+lid events processed: ' && wc -l < /app/output/applied_events.idx
+Verifying event counts:
+Total lines in input files: 145
+Valid events processed: 125
+root@d8c84060402f:/app#

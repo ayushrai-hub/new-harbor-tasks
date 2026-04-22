@@ -1,0 +1,79 @@
+Trial fix-cli__A8WsLNB failed: Docker compose command failed for environment fix-cli. Command: docker compose -p fix-cli__a8wslnb -f /Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml up -d. Return code: 1. Stdout:  main Pulling 
+ main Warning pull access denied for hb__fix-cli, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+#1 [internal] load local bake definitions
+#1 reading from stdin 591B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 627B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-slim-bookworm
+#3 DONE 0.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.13-slim-bookworm@sha256:ac4274977cc5093aa7675b5f39e59403c7b692d0bf7549b49563177ddc02552d
+#6 CACHED
+
+#7 [2/6] RUN apt-get update && apt-get install -y     curl==7.88.1-10+deb12u5     jq==1.6-2.1     && rm -rf /var/lib/apt/lists/*
+#7 ...
+
+#5 [internal] load build context
+#5 transferring context: 21.30kB 0.0s done
+#5 DONE 0.2s
+
+#7 [2/6] RUN apt-get update && apt-get install -y     curl==7.88.1-10+deb12u5     jq==1.6-2.1     && rm -rf /var/lib/apt/lists/*
+#7 0.735 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#7 1.222 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#7 1.461 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [48.0 kB]
+#7 1.486 Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8693 kB]
+#7 3.769 Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+#7 3.778 Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [285 kB]
+#7 4.984 Fetched 9239 kB in 5s (2042 kB/s)
+#7 4.984 Reading package lists...
+#7 5.421 Reading package lists...
+#7 6.043 Building dependency tree...
+#7 6.124 Reading state information...
+#7 6.130 E: Unable to locate package curl=
+#7 6.130 E: Unable to locate package jq=
+#7 ERROR: process "/bin/sh -c apt-get update && apt-get install -y     curl==7.88.1-10+deb12u5     jq==1.6-2.1     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+------
+ > [2/6] RUN apt-get update && apt-get install -y     curl==7.88.1-10+deb12u5     jq==1.6-2.1     && rm -rf /var/lib/apt/lists/*:
+1.222 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+1.461 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [48.0 kB]
+1.486 Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8693 kB]
+3.769 Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+3.778 Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [285 kB]
+
+
+
+6.130 E: Unable to locate package curl=
+6.130 E: Unable to locate package jq=
+------
+Dockerfile:4
+
+--------------------
+
+   3 |     # Install essential system tools and dependencies
+
+   4 | >>> RUN apt-get update && apt-get install -y \
+
+   5 | >>>     curl==7.88.1-10+deb12u5 \
+
+   6 | >>>     jq==1.6-2.1 \
+
+   7 | >>>     && rm -rf /var/lib/apt/lists/*
+
+   8 |     
+
+--------------------
+
+failed to solve: process "/bin/sh -c apt-get update && apt-get install -y     curl==7.88.1-10+deb12u5     jq==1.6-2.1     && rm -rf /var/lib/apt/lists/*" did not complete successfully: exit code: 100
+
+. Stderr: None. 

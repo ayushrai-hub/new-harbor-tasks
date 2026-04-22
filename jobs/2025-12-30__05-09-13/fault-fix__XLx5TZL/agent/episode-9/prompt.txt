@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# cat /app/output/CURRENT
+2
+root@6cf2f3977c7c:/app# cat /app/output/snapshots/3/state.json
+cat: /app/output/snapshots/3/state.json: No such file or directory
+root@6cf2f3977c7c:/app# cat /app/output/applied.idx
+1
+2
+3
+4
+5
+6
+10
+root@6cf2f3977c7c:/app# rm -rf /data/commands/* /app/output/*
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1
+root@6cf2f3977c7c:/app#

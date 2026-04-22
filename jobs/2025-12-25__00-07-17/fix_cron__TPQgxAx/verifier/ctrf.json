@@ -1,0 +1,209 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 21,
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766601441.3541107,
+            "stop": 1766601482.3715875
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0007234580043586902,
+                "start": 1766601441.4412062,
+                "stop": 1766601441.4420803,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_no_non_shell_languages_or_package_installs_are_used",
+                "status": "passed",
+                "duration": 0.0007769999974698294,
+                "start": 1766601441.4421816,
+                "stop": 1766601441.4430296,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_no_network_access_tooling_or_urls_are_used",
+                "status": "passed",
+                "duration": 0.0017541249981150031,
+                "start": 1766601441.443118,
+                "stop": 1766601441.4449708,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_mysql_server_not_installed_or_running",
+                "status": "passed",
+                "duration": 0.014314457999716979,
+                "start": 1766601441.4450939,
+                "stop": 1766601441.4594853,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_script_enables_fail_fast_error_handling",
+                "status": "passed",
+                "duration": 0.00032491700767423026,
+                "start": 1766601441.4595797,
+                "stop": 1766601441.4599621,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_script_does_not_source_shell_profiles",
+                "status": "passed",
+                "duration": 0.00024854199727997184,
+                "start": 1766601441.460029,
+                "stop": 1766601441.460331,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline",
+                "status": "passed",
+                "duration": 0.00026691699895309284,
+                "start": 1766601441.4603956,
+                "stop": 1766601441.4607148,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_daemon_executes_job_creating_backup",
+                "status": "passed",
+                "duration": 40.21142939299534,
+                "start": 1766601441.460777,
+                "stop": 1766601481.675629,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero",
+                "status": "passed",
+                "duration": 0.01669120800215751,
+                "start": 1766601481.6779625,
+                "stop": 1766601481.6949816,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands",
+                "status": "passed",
+                "duration": 0.013934708997112466,
+                "start": 1766601481.6952295,
+                "stop": 1766601481.7093296,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log",
+                "status": "passed",
+                "duration": 0.010701666004024446,
+                "start": 1766601481.7095127,
+                "stop": 1766601481.7203622,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite",
+                "status": "passed",
+                "duration": 0.06512650000149733,
+                "start": 1766601481.7205496,
+                "stop": 1766601481.7858164,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_filenames_include_high_precision_timestamp",
+                "status": "passed",
+                "duration": 0.008676208002725616,
+                "start": 1766601481.7859428,
+                "stop": 1766601481.794711,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing",
+                "status": "passed",
+                "duration": 0.0038062910025473684,
+                "start": 1766601481.7948294,
+                "stop": 1766601481.7987194,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left",
+                "status": "passed",
+                "duration": 0.0026714990017353557,
+                "start": 1766601481.7988234,
+                "stop": 1766601481.8015728,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed",
+                "status": "passed",
+                "duration": 0.005613208999420749,
+                "start": 1766601481.8016498,
+                "stop": 1766601481.8073354,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically",
+                "status": "passed",
+                "duration": 0.5306877080001868,
+                "start": 1766601481.8074272,
+                "stop": 1766601482.3384256,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup",
+                "status": "passed",
+                "duration": 0.007785624999087304,
+                "start": 1766601482.338855,
+                "stop": 1766601482.3469374,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup",
+                "status": "passed",
+                "duration": 0.009380166997289052,
+                "start": 1766601482.347188,
+                "stop": 1766601482.3567998,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.008485251000820426,
+                "start": 1766601482.3569984,
+                "stop": 1766601482.3656456,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.0051616259952425025,
+                "start": 1766601482.3657937,
+                "stop": 1766601482.3710692,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

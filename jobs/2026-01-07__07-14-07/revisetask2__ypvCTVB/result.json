@@ -1,0 +1,84 @@
+{
+    "id": "b2e51e7c-d785-4629-922a-9be3ae83fac2",
+    "task_name": "revisetask2",
+    "trial_name": "revisetask2__ypvCTVB",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2026-01-07__07-14-07/revisetask2__ypvCTVB",
+    "task_id": {
+        "path": "harbor_tasks/revisetask2"
+    },
+    "source": null,
+    "task_checksum": "65ea8f1d2c4ef91f594d5bc2b165abd8d5a7e1492b8174098703d418eb7c2370",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/revisetask2",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "revisetask2__ypvCTVB",
+        "trials_dir": "jobs/2026-01-07__07-14-07",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "826e3a52-8011-4057-8d22-616bb819ecd4"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2026-01-07T07:14:07.336541",
+    "finished_at": "2026-01-07T07:14:45.679546",
+    "environment_setup": {
+        "started_at": "2026-01-07T07:14:07.338307",
+        "finished_at": "2026-01-07T07:14:17.388934"
+    },
+    "agent_setup": {
+        "started_at": "2026-01-07T07:14:17.389103",
+        "finished_at": "2026-01-07T07:14:17.389390"
+    },
+    "agent_execution": {
+        "started_at": "2026-01-07T07:14:17.389425",
+        "finished_at": "2026-01-07T07:14:17.808716"
+    },
+    "verifier": {
+        "started_at": "2026-01-07T07:14:17.809860",
+        "finished_at": "2026-01-07T07:14:44.074653"
+    }
+}

@@ -1,0 +1,25 @@
+New Terminal Output:
+
+{"Alice":70,"Charlie":75,"acc_with-special.chars":1000,"alice":200,"bigtest":2147483647,"bob":50,"café":20,"test":100,"账户":100}root@5cd52bf2bce1:/app# cat /ap
+p/output/applied_events.idx
+empty-id
+evt-001
+evt-002
+evt-003
+evt-004
+evt-005
+max-int
+valid-006
+valid-007
+valid-008
+valid-009
+root@5cd52bf2bce1:/app# wc -l /app/output/ledger.log
+11 /app/output/ledger.log
+root@5cd52bf2bce1:/app# cat > /data/events/actual_empty.ndjson << 'EOF'
+> {"event_id":"","op":"credit","account":"shouldskip","amount":100}
+> {"event_id":"valid-010","op":"credit","account":"","amount":100}
+> {"event_id":"valid-011","op":"credit","account":"realtest","amount":50}
+> EOF
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# cat /app/output/balances.json | python3 -m json.tool
+

@@ -1,0 +1,289 @@
+New Terminal Output:
+
+root@c71c8f5a224e:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> from pathlib import Path
+> from typing import Dict, Set, Tuple, Iterable
+>
+> INPUT_DIR = Path('/data/events')
+> OUTPUT_DIR = Path('/app/output')
+> WAL_PATH = OUTPUT_DIR / 'ledger.log'
+> IDX_PATH = OUTPUT_DIR / 'applied_events.idx'
+> BAL_PATH = OUTPUT_DIR / 'balances.json'
+>
+> # ---------- Atomic I/O helpers ----------
+>
+> def atomic_write_bytes(path: Path, data: bytes) -> None:
+>     tmp = Path(str(path) + '.tmp')
+>     with open(tmp, 'wb') as f:
+>         f.write(data)
+>         f.flush()
+>         try:
+>             os.fsync(f.fileno())
+>         except Exception:
+>             pass
+>     os.replace(tmp, path)
+>     try:
+>         os.sync()
+>     except Exception:
+>         pass
+>
+>
+> def atomic_write_text(path: Path, text: str) -> None:
+>     atomic_write_bytes(path, text.encode('utf-8'))
+>
+>
+> def read_text_if_exists(path: Path) -> str:
+>     try:
+>         with open(path, 'r', encoding='utf-8', newline='') as f:
+>             return f.read()
+>     except FileNotFoundError:
+>         return ''
+>
+>
+> def ensure_empty_file(path: Path) -> None:
+>     if not path.exists():
+>         atomic_write_bytes(path, b'')
+>
+> # ---------- Validation ----------
+>
+> def is_positive_int(x) -> bool:
+>     # Reject bools (bool is subclass of int in Python)
+>     return isinstance(x, int) and not isinstance(x, bool) and x > 0
+>
+>
+> def validate_event_obj(obj) -> Tuple[bool, Dict]:
+>     # Validation order a-h per spec (we assume caller already skipped empty line and parsed JSON):
+>     # c) required fields
+>     if not isinstance(obj, dict):
+>         return False, {}
+>     req_fields = ('event_id', 'op', 'account', 'amount')
+>     for k in req_fields:
+>         if k not in obj:
+>             return False, {}
+>     # d) field types
+>     if not isinstance(obj['event_id'], str):
+>         return False, {}
+>     if not isinstance(obj['op'], str):
+>         return False, {}
+>     if not isinstance(obj['account'], str):
+>         return False, {}
+>     if not is_positive_int(obj['amount']) and not isinstance(obj['amount'], int):
+>         # keep explicit; next checks will refine
+>         pass
+>     if not isinstance(obj['amount'], int):
+>         return False, {}
+>     # e) op value
+>     if obj['op'] not in ('credit', 'debit'):
+>         return False, {}
+>     # f) amount positive
+>     if not is_positive_int(obj['amount']):
+ c-h) validate
+      >         return False, {}
+>     # g) non-empty event_id
+>     if len(obj['event_id']) == 0:
+>         return False, {}
+ >     # h) non-empty account
+>     if len(obj['account']) == 0:
+  >         return False, {}
+>     # Create a normalized event dict preserving field order
+en:>     ev = {
+     >         'event_id': obj['event_id'],
+       >         'op': obj['op'],
+>         'account': obj['account'],
+  wa>         'amount': int(obj['amount']),
+>     }
+      >     return True, ev
+>
+> # ---------- WAL processing ----------
+appl>
+> def iter_valid_wal_entries(text: str) -> Iterable[Dict]:
+>     # Tolerate invalid/corrupted lines anywhere; skip them
+>     if not text:
+>         return []
+>     out = []
+>     for line in text.split('\n'):
+  >         if line == '':
+>             continue
+>         try:
+>             obj = json.loads(line)
+ot a>         except Exception:
+>             continue
+>         ok, ev = validate_event_obj(obj)
+ce>         if ok:
+eption:
+ >             out.append(ev)
+>     return out
+>
+>
+> def wal_append_event_atomically(ev: Dict) -> None:
+>     # Read-modify-write: append compact JSON line to WAL atomically
+>     old = read_text_if_exists(WAL_PATH)
+st>     # Compact JSON, exact field order, ensure LF at end
+>     line = json.dumps(ev, ensure_ascii=False, separators=(',', ':')) + '\n'
+>     atomic_write_text(WAL_PATH, old + line)
+>
+> # ---------- Applied index ----------
+>
+> def load_applied_set() -> Set[str]:
+>     s: Set[str] = set()
+>     if IDX_PATH.exists():
+it should)
+    OUTPUT_DIR.mkdir(parents=True, exis>         try:
+>             with open(IDX_PATH, 'r', encoding='utf-8', newline='') as f:
+n>                 for line in f:
+>                     eid = line.rstrip('\n')
+>                     if eid:
+lied even>                         s.add(eid)
+>         except Exception:
+>             # Corrupted index: treat as empty per spec
+>             s = set()
+e >     return s
+>
+>
+> def write_applied_index_sorted(applied: Set[str]) -> None:
+>     if not applied:
+>         atomic_write_text(IDX_PATH, '')
+ order, >         return
+single pass
+   >     lines = '\n'.join(sorted(applied)) + '\n'
+>     atomic_write_text(IDX_PATH, lines)
+rtif>
+a> # ---------- Balances ----------
+re >
+p> def apply_event_to_balances(ev: Dict, balances: Dict[str, int]) -> None:
+ >     acct = ev['account']
+>     amt = int(ev['amount'])
+>     if acct not in balances:
+>         balances[acct] = 0
+>     if ev['op'] == 'credit':
+>         balances[acct] += 
+[... output limited to 10000 bytes; 69 interior bytes omitted ...]
+     eid = ev['event_id']
+>         if eid in applied and eid not in applied_once:
+>             apply_event_to_balances(ev, balances)
+>             applied_once.add(eid)
+>     return balances
+>
+>
+> def write_balances_snapshot(balances: Dict[str, int]) -> None:
+>     # Keys must be sorted lexicographically, case-sensitive
+>     # Use sort_keys=True to ensure determinism
+>     content = json.dumps(balances, ensure_ascii=False, sort_keys=True)
+>     atomic_write_text(BAL_PATH, content)
+>
+> # ---------- Event file processing ----------
+>
+> def list_event_files_sorted() -> Iterable[Path]:
+>     files = []
+>     if INPUT_DIR.exists() and INPUT_DIR.is_dir():
+>         for entry in INPUT_DIR.iterdir():
+>             try:
+>                 if entry.is_file():
+>                     files.append(entry)
+>             except Exception:
+>                 continue
+>     files.sort(key=lambda p: p.name)
+>     return files
+>
+>
+> def process_event_files(applied: Set[str], balances: Dict[str, int]) -> Tuple[Set[str], Dict[str, int]]:
+>     seen: Set[str] = set(applied)  # to skip duplicates within this run too
+>     files = list_event_files_sorted()
+>     for fp in files:
+>         try:
+>             with open(fp, 'r', encoding='utf-8', newline='') as f:
+>                 for raw_line in f:
+>                     # a) skip empty/whitespace-only lines
+>                     if raw_line.strip() == '':
+>                         continue
+>                     # b) JSON parse
+>                     try:
+>                         obj = json.loads(raw_line)
+>                     except Exception:
+>                         continue
+>                     # c-h) validate
+>                     ok, ev = validate_event_obj(obj)
+>                     if not ok:
+>                         continue
+>                     eid = ev['event_id']
+>                     # Duplicate handling across files and within file
+>                     if eid in seen:
+>                         continue
+>                     # 3.2 WAL write before applying
+>                     wal_append_event_atomically(ev)
+>                     # Apply to balances in memory
+>                     apply_event_to_balances(ev, balances)
+>                     # Mark as applied (update set and persist atomically, sorted)
+>                     seen.add(eid)
+>                     applied.add(eid)
+>                     write_applied_index_sorted(applied)
+>                     # Update balances snapshot atomically and durably
+>                     write_balances_snapshot(balances)
+>         except Exception:
+>             # If a file can't be opened/read, skip it silently per robustness
+>             continue
+>     return applied, balances
+>
+> # ---------- Main ----------
+>
+> def main() -> int:
+>     # Input directory must exist; if missing, exit 1 with no outputs created
+>     if not INPUT_DIR.exists() or not INPUT_DIR.is_dir():
+>         print('Missing input directory /data/events', file=sys.stderr)
+>         return 1
+>
+>     # Ensure output directory exists (per environment, it should)
+>     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+>
+>     # Ensure WAL and index exist as empty files if absent (for recovery and determinism)
+>     ensure_empty_file(WAL_PATH)
+>     ensure_empty_file(IDX_PATH)
+>
+>     # Load applied events index (tolerate corruption -> empty)
+>     applied = load_applied_set()
+>
+>     # Recovery: rebuild balances from WAL entries whose IDs are in applied index
+>     balances = rebuild_balances_from_wal(applied)
+>
+>     # Process new events from input files in lexicographic order, single pass
+>     applied, balances = process_event_files(applied, balances)
+>
+>     # Ensure final artifacts exist even if no events were processed
+>     # WAL already ensured to exist. Ensure applied index exists in sorted deterministic form
+>     write_applied_index_sorted(applied)
+>     write_balances_snapshot(balances)
+>
+>     return 0
+>
+>
+> if __name__ == '__main__':
+>     sys.exit(main())
+> PY
+root@c71c8f5a224e:/app# chmod +x /app/ledger.py
+root@c71c8f5a224e:/app# /usr/bin/python3 /app/ledger.py
+root@c71c8f5a224e:/app# ls -la /app/output
+total 32
+drwxr-xr-x 1 root root 4096 Dec 31 20:52 .
+drwxr-xr-x 1 root root 4096 Dec 31 20:52 ..
+-rw-r--r-- 1 root root 1277 Dec 31 20:52 applied_events.idx
+-rw-r--r-- 1 root root  895 Dec 31 20:52 balances.json
+-rw-r--r-- 1 root root 9090 Dec 31 20:52 ledger.log
+root@c71c8f5a224e:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx || true
+  125 /app/output/ledger.log
+  125 /app/output/applied_events.idx
+  250 total
+root@c71c8f5a224e:/app# python3 - << 'PY'
+> import json, sys
+> p='/app/output/balances.json'
+> with open(p,'r',encoding='utf-8') as f:
+>     obj=json.load(f)
+> print('accounts:', len(obj))
+> print('sample_keys:', list(obj.keys())[:5])
+> PY
+accounts: 48
+sample_keys: ['account-with-dashes', 'account-with-very-long-name-that-might-cause-issues', 'account.with.dots', 'account123456789', 'account123numbers']
+root@c71c8f5a224e:/app#

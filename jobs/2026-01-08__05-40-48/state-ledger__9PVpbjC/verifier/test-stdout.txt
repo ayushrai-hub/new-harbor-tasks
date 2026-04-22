@@ -1,0 +1,135 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 72 items
+
+../tests/test_outputs.py ..............................................F [ 65%]
+F........................                                                [100%]
+
+=================================== FAILURES ===================================
+_______ TestSpecificScenarios.test_complex_normalization_multiple_pipes ________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff8aebbb30>
+
+    def test_complex_normalization_multiple_pipes(self):
+        """Requirement 1: Test normalization with multiple consecutive pipes.
+    
+        Input: "  |||r-norm-special-3|||special_ent|||ADD|||1000|||"
+        After normalization: leading/trailing whitespace stripped, ||| collapsed to |,
+        whitespace stripped from fields: "r-norm-special-3|special_ent|ADD|1000"
+        """
+        recs = parse_all(get_output())
+        norm_special = [r for r in recs if r and "r-norm-special-3" in r["record_id"]]
+    
+>       assert len(norm_special) == 1, "r-norm-special-3 should appear exactly once after normalization"
+E       AssertionError: r-norm-special-3 should appear exactly once after normalization
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:1083: AssertionError
+_ TestSpecificScenarios.test_normalization_with_trailing_whitespace_in_fields __
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff8aebbad0>
+
+    def test_normalization_with_trailing_whitespace_in_fields(self):
+        """Requirement 1: Test normalization strips whitespace from individual fields.
+    
+        Input: "r-norm-special-4|  special_ent  |  ADD  |  500  "
+        After normalization: "r-norm-special-4|special_ent|ADD|500"
+        """
+        recs = parse_all(get_output())
+        norm_special4 = [r for r in recs if r and "r-norm-special-4" in r["record_id"]]
+    
+        assert len(norm_special4) == 1, "r-norm-special-4 should appear exactly once"
+        norm4 = norm_special4[0]
+        assert norm4["entity"] == "special_ent", \
+            f"Entity should be 'special_ent' after field whitespace stripping, got '{norm4['entity']}'"
+        assert norm4["operation"] == "ADD", \
+            f"Operation should be 'ADD' after field whitespace stripping, got '{norm4['operation']}'"
+        # After previous ADD 1000 -> 13345, ADD 500 -> 13845
+>       assert int(norm4["operand"]) == 13845, \
+            f"Operand should be 13845 (13345 + 500), got {norm4['operand']}"
+E       AssertionError: Operand should be 13845 (13345 + 500), got 12845
+E       assert 12845 == 13845
+E        +  where 12845 = int('12845')
+
+/tests/test_outputs.py:1109: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_discard_lines_with_fewer_than_4_fields
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_state_clamping_1m
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_markers_removed
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_mul_operation_semantics
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_target_side_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_timing
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_earliest_time
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_lexicographic_raw_line
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_overlapping_transactions_at_same_time
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_dependencies
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_epoch_decay_scenario
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_decay_applied_simultaneously_to_all_open_entities
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_spanning_epoch_boundary_with_decay
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sub_operation_with_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation_with_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_both_source_and_target_clamping_simultaneously
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_open_records_prefer_smallest_time
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_open_records_same_time_lexicographic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_clamping_before_subsequent_operations
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_processing_order_chronological
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_empty_fields_counted_after_normalization
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_normalization_preserves_special_characters
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_source_becomes_zero_when_transferring_all
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_add_operation_clamping_above_max
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_set_operation_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_does_not_affect_standalone_records
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_decay_does_not_affect_closed_entities
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_decay_does_not_affect_not_yet_opened_entities
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_repair_open_counter_increments_regardless_of_entity_order
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_determinism_bit_for_bit
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_reading_tests_directory
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_complex_normalization_multiple_pipes
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_normalization_with_trailing_whitespace_in_fields
+========================= 2 failed, 70 passed in 0.14s =========================

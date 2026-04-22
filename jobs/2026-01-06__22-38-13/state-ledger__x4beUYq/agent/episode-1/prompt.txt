@@ -1,0 +1,270 @@
+New Terminal Output:
+
+root@1836c818a0ef:/app# ls -la /app
+total 12
+drwxr-xr-x 1 root root 4096 Jan  6 16:58 .
+drwxr-xr-x 1 root root 4096 Jan  6 17:08 ..
+-rw-r--r-- 1 root root  990 Jan  6 16:58 ledger.log
+root@1836c818a0ef:/app# python3 - << 'PY'
+> import sys, os, math
+> from typing import List, Dict, Optional, Tuple
+>
+> LEDGER_PATH = '/app/ledger.log'
+ed o> OUTPUT_PATH = '/app/output.txt'
+>
+> class Record:
+     >     __slots__ = (
+>         'time','record_id','entity','op','txid','raw','malformed',
+>         # operands
+>         'val','target'
+>     )
+open_state[ent] = True
+                ever_opened[>     def __init__(self, time:int, record_id:str, entity:str, op:str, txid:Optional[str], raw:str):
+>         self.time = time
+>         self.record_id = record_id
+>         self.entity = entity
+  >         self.op = op
+>         self.txid = txid
+>         self.raw = raw
+>         self.malformed = False
+>         self.val = None  # int for numeric ops, or transfer amount desired
+>         self.target = None  # str for XFER/SYNC target
+t>
+>     def key_sort(self):
+>         return (self.time, self.entity, self.record_id)
+>
+> # Utilities
+> MAX_STATE = 1_000_000
+>
+> def clamp(v:int) -> int:
+>     if v < 0: return 0
+>     if v > MAX_STATE: return MAX_STATE
+>     return v
+>
+> def decay(v:int) -> int:
+>     # floor(v * 0.95)
+>     return (v * 95) // 100
+>
+ > # Parsing and normalization
+>
+> def normalize_line(raw: str) -> Optional[List[str]]:
+>     if raw is None: return None
+ >     line = raw.strip()
+>     if not line:
+_txids: set, coll>         return None
+>     # collapse repeated separators
+>     while '||' in line:
+>         line = line.replace('||', '|')
+ #>     parts = [p.strip() for p in line.split('|')]
+>     if len(parts) < 4:
+>         return None
+>     return parts
+>
+> VALID_OPS = set(['OPEN','ADD','SUB','MUL','SET','XFER','SYNC','ASSERT','CLOSE'])
+>
+>
+> def parse_record(parts: List[str], raw: str) -> Optional[Record]:
+>     # parts len >= 4
+>     try:
+>         t = int(parts[0])
+>     except Exception:
+>         return None
+>     record_id = parts[1]
+>     entity = parts[2]
+e>     opcol = parts[3]
+>     if ':' in opcol:
+>         op, txid = opcol.split(':',1)
+ >         op = op.strip().upper()
+>         txid = txid.strip()
+   >     else:
+r>         op = opcol.strip().upper()
+>         txid = None
+>     if op not in VALID_OPS:
+>         return None
+>     r = Record(t, record_id, entity, op, txid, raw)
+  >
+>     # operand structure validation
+   >     try:
+    >         if op == 'OPEN':
+>             if len(parts) != 4:
+ate.ge>                 r.malformed = True
+f o>         elif op == 'CLOSE':
+>             if len(parts) != 4:
+>                 r.malformed = True
+>         elif op in ('ADD','SUB','MUL','SET','ASSERT'):
+>             if len(parts) != 5:
+>                 r.malformed = True
+>             else:
+no>                 r.val = int(parts[4])
+    >         elif op == 'SYNC':
+>             if len(parts) != 5:
+   >                 r.malformed = True
+>             else:
+>                 r.target = parts[4]
+>         elif op == 'XFER':
+>             if len(parts) != 6:
+t i>                 r.malformed = True
+>             else:
+>                 r.target = parts[4]
+usl>                 r.val = int(parts[5])
+eat as>                 # Negative transfer makes no sense; mark malformed
+continue
+                   >                 if r.val is None or r.val < 0:
+>                     r.malformed = True
+>     except Exception:
+>         r.malformed = True
+>
+>     return r
+>
+> # R2 Duplicate resolution per record_id
+>
+> def choose_duplicate(cands: List[Record]) -> Record:
+>     # Prioritize OPEN ops
+>     opens = [c for c in cands if c.op == 'OPEN']
+>     use = opens if opens else cands
+>     # earliest time
+>     min_t = min(c.time for c in use)
+>     use2 = [c for c in use if c.time == min_t]
+>     if len(use2) == 1:
+>         return use2[0]
+ent>     # tie-breaker: raw lexicographically smaller
+>     best = min(use2, key=lambda c: c.raw)
+>     return best
+>
+> # R3 lifecycle detection for TX groups
+>
+> def lifecycle_flags(records: List[Record]) -> Dict[str, bool]:
+>     # returns per-record_id lifecycle ok flag
+>     # Track per-entity open status while scanning in global order
+>     flags: Dict[str, bool] = {}
+>     open_state: Dict[str, bool] = {}
+>     ever_opened: Dict[str, bool] = {}
+>     ever_closed: Dict[str, bool] = {}
+>
+>     for r in sorted(records, key=lambda x: (x.time, x.entity, x.record_id)):
+>         ent = r.entity
+>         is_open = open_state.get(ent, False)
+>         has_opened = ever_opened.get(ent, False)
+>         has_closed = ever_closed.get(ent, False)
+clamp(cur>         ok = True
+>         if r.op == 'OPEN':
+>             # Must be the first operation: only allowed if never opened and never closed and currently closed
+
+                        newv = clamp(cur * val)
+                    elif r.op == 'SET':
+                   >             if has_opened or has_closed or is_open:
+n>
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+simulation to remove logic-failing tx groups
+>     # Repeat until full pass completes without failure
+>     while True:
+>         sim = Simulator(remaining)
+>         failed_txid, outputs, states, open_state = sim.run(discarded_tx, collect_outputs=False)
+>         if failed_txid is None:
+>             break
+>         discarded_tx.add(failed_txid)
+>         remaining = [r for r in dedup if not (r.txid and r.txid in discarded_tx)]
+>
+>     # Now we have the set of valid tx groups = all tx groups minus discarded_tx
+>     # Apply R5 Missing OPEN: For any entity with no OPEN among remaining records, prepend repair-open-N at (earliest_op_time - 1)
+>     # Determine earliest and latest op times per entity among remaining records
+>     ent_has_open: Dict[str, bool] = {}
+>     ent_earliest_time: Dict[str, int] = {}
+>     ent_latest_time: Dict[str, int] = {}
+>     for r in remaining:
+>         ent_earliest_time[r.entity] = r.time if r.entity not in ent_earliest_time else min(ent_earliest_time[r.entity], r.time)
+>         ent_latest_time[r.entity] = r.time if r.entity not in ent_latest_time else max(ent_latest_time[r.entity], r.time)
+>         if r.op == 'OPEN':
+>             ent_has_open[r.entity] = True
+>     # Global repair-open counter
+>     repair_open_counter = 1
+>     repairs: List[Record] = []
+>     for ent, t0 in ent_earliest_time.items():
+>         if not ent_has_open.get(ent, False):
+>             rid = f'repair-open-{repair_open_counter}'
+>             repair_open_counter += 1
+>             rr = Record(t0 - 1, rid, ent, 'OPEN', None, rid)
+>             repairs.append(rr)
+>     # Add repairs to remaining
+>     final_records = remaining + repairs
+>
+>     # R7 Missing CLOSE: If an entity remains OPEN at end, append repair-close-{entity} at (last_op_time + 1)
+>     # To know which entities remain OPEN at end, we can determine from records: if any CLOSE is present.
+>     ent_has_close: Dict[str, bool] = {}
+>     for r in remaining:
+>         if r.op == 'CLOSE':
+>             ent_has_close[r.entity] = True
+>     # After adding OPEN repairs, ensure last op time known
+>     for r in repairs:
+>         ent_earliest_time.setdefault(r.entity, r.time)
+>         ent_latest_time[r.entity] = max(ent_latest_time.get(r.entity, r.time), r.time)
+>     for ent in ent_earliest_time.keys():
+>         if not ent_has_close.get(ent, False):
+>             close_rid = f'repair-close-{ent}'
+>             close_time = ent_latest_time[ent] + 1
+>             rr = Record(close_time, close_rid, ent, 'CLOSE', None, close_rid)
+>             final_records.append(rr)
+>
+>     # Final simulation to produce outputs
+>     final_sim = Simulator(final_records)
+>     failed_txid, outputs, states, open_state = final_sim.run(discarded_tx, collect_outputs=True)
+>     # Post-condition: There should be no new failures now, but if detected, exclude and rerun without further repairs (repairs unaffected by tx)
+>     while failed_txid is not None:
+>         discarded_tx.add(failed_txid)
+>         # Rebuild final_records without the failed group (repairs remain)
+>         final_records = [r for r in final_records if not (r.txid and r.txid in discarded_tx)]
+>         final_sim = Simulator(final_records)
+>         failed_txid, outputs, states, open_state = final_sim.run(discarded_tx, collect_outputs=True)
+>
+>     # Prepare and write output file, sorted by time, entity, record_id
+>     outputs.sort(key=lambda x: (x[0], x[2], x[1]))
+>     with open(OUTPUT_PATH, 'w', encoding='utf-8', newline='\n') as f:
+>         for t, rid, ent, op, operand in outputs:
+>             # Exclude ASSERT (not emitted by run), and ensure no txid markers (we always used op without txid)
+>             f.write(f"{t}|{rid}|{ent}|{op}|{operand}\n")
+>
+> if __name__ == '__main__':
+>     main()
+> PY
+root@1836c818a0ef:/app# python3 - << 'PY'
+> import json, sys
+> # Run the solver by importing it (already executed above), but make sure output exists
+> import os
+> if not os.path.exists('/app/output.txt'):
+>     print('No output produced', file=sys.stderr)
+>     sys.exit(1)
+> print('OK')
+> PY
+OK
+root@1836c818a0ef:/app# wc -l /app/output.txt
+28 /app/output.txt
+root@1836c818a0ef:/app# head -n 50 /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|10000
+110|r012|vault_c|SYNC|10000
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|2000
+200|r017|vault_a|SUB|1800
+200|r018|vault_b|SYNC|1800
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+401|repair-close-extra|extra|CLOSE|0
+600|r-norm-1|norm|OPEN|0
+610|r-norm-2|norm|ADD|5000
+611|repair-close-norm|norm|CLOSE|5000
+620|r-cap-1|cap|OPEN|0
+630|r-cap-2|cap|SET|1000000
+640|r-cap-3|cap|ADD|1000000
+650|r-cap-4|cap|SUB|0
+651|repair-close-cap|cap|CLOSE|0
+699|repair-open-1|missing|OPEN|0
+700|r-miss-1|missing|ADD|100
+701|repair-close-missing|missing|CLOSE|100
+root@1836c818a0ef:/app#

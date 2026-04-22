@@ -1,0 +1,24 @@
+Current terminal state:
+New Terminal Output:
+
+root@998fab91b7d9:/app# cat > /etc/cron.d/mysql-backup <<'EOF'
+> SHELL=/bin/bash
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+>
+> # m h  dom mon dow  user  command
+> 0 2 * * * root /usr/local/bin/mysql_backup.sh
+>
+> EOF
+root@998fab91b7d9:/app# chmod 0644 /etc/cron.d/mysql-backup
+root@998fab91b7d9:/app# ls -l /etc/cron.d/mysql-backup && sed -n '1,200p' /etc/cron.d/mysql-backup
+-rw-r--r-- 1 root root 164 Dec 24 18:42 /etc/cron.d/mysql-backup
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# m h  dom mon dow  user  command
+0 2 * * * root /usr/local/bin/mysql_backup.sh
+
+root@998fab91b7d9:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

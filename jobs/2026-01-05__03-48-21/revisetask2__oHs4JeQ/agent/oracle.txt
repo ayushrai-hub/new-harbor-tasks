@@ -1,0 +1,56 @@
+--- DIAGNOSTIC LOG START ---
+Shell: /solution/solve.sh
+BASH_VERSION: 5.2.15(1)-release
+Flags: hB
+TTY: not a tty
+no tty
+User: uid=1001(ciuser) gid=1001(ciuser) groups=1001(ciuser)
+PWD: /app
+PATH: /usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+--- Environment ---
+GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+HOME=/home/ciuser
+HOSTNAME=ff8b954192bd
+LS_COLORS=
+PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/app
+PYTHON_SHA256=16ede7bb7cdbfa895d11b0642fa0e523f291e6487194d53cf6d3b338c3a17ea2
+PYTHON_VERSION=3.13.11
+SHLVL=2
+TEST_DIR=/tests
+_=/usr/bin/env
+--- Process Tree (via /proc) ---
+1: sh -c sleep infinity 
+15: bash /solution/solve.sh 
+16: tee /logs/agent/oracle.txt 
+7: sleep infinity 
+8: bash -ic set -o pipefail; bash /solution/solve.sh 2>&1 | tee /logs/agent/oracle.txt 
+--- Mounts and Permissions ---
+/logs:
+total 8
+drwxrwxrwx 4 1001 1001 4096 Jan  4 22:02 .
+drwxr-xr-x 1    0    0 4096 Jan  4 22:18 ..
+drwxr-xr-x 2 1001 1001   64 Jan  4 22:18 agent
+drwxr-xr-x 2 1001 1001   64 Jan  4 22:18 verifier
+
+/logs/agent:
+total 8
+drwxr-xr-x 2 1001 1001   64 Jan  4 22:18 .
+drwxrwxrwx 4 1001 1001 4096 Jan  4 22:02 ..
+-rw-r--r-- 1 1001 1001  879 Jan  4 22:18 oracle.txt
+
+/tmp:
+total 8
+drwxrwxrwt 2 0 0 4096 Dec 29 00:00 .
+drwxr-xr-x 1 0 0 4096 Jan  4 22:18 ..
+147 138 0:45 /ayushrai/Downloads/snorkel-ai/jobs/2026-01-05__03-48-21/revisetask2__oHs4JeQ/agent /logs/agent rw,nosuid,nodev,relatime - fakeowner /run/host_mark/Users rw,fakeowner
+148 138 0:45 /ayushrai/Downloads/snorkel-ai/jobs/2026-01-05__03-48-21/revisetask2__oHs4JeQ/verifier /logs/verifier rw,nosuid,nodev,relatime - fakeowner /run/host_mark/Users rw,fakeowner
+--- File Descriptors ---
+total 0
+dr-x------ 2 ciuser ciuser  4 Jan  4 22:18 .
+dr-xr-xr-x 9 ciuser ciuser  0 Jan  4 22:18 ..
+lr-x------ 1 ciuser ciuser 64 Jan  4 22:18 0 -> pipe:[15799]
+l-wx------ 1 ciuser ciuser 64 Jan  4 22:18 1 -> pipe:[12170]
+l-wx------ 1 ciuser ciuser 64 Jan  4 22:18 2 -> pipe:[12170]
+lr-x------ 1 ciuser ciuser 64 Jan  4 22:18 3 -> /proc/41/fd
+--- DIAGNOSTIC LOG END ---

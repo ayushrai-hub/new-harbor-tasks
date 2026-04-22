@@ -1,0 +1,762 @@
+=== Test Environment ===
+Python 3.13.11
+pip 25.3 from /usr/local/lib/python3.13/site-packages/pip (python 3.13)
+=======================
+Installing test dependencies...
+Running linter...
+Running type checker...
+Success: no issues found in 1 source file
+Success: no issues found in 1 source file
+Running tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 44 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks FAILED [  2%]
+../tests/test_outputs.py::test_all_negative FAILED                       [  4%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored FAILED      [  6%]
+../tests/test_outputs.py::test_empty_file FAILED                         [  9%]
+../tests/test_outputs.py::test_large_numbers FAILED                      [ 11%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored FAILED      [ 13%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 15%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 18%]
+../tests/test_outputs.py::test_large_file FAILED                         [ 20%]
+../tests/test_outputs.py::test_max_int64 FAILED                          [ 22%]
+../tests/test_outputs.py::test_invalid_arguments FAILED                  [ 25%]
+../tests/test_outputs.py::test_unicode_characters FAILED                 [ 27%]
+../tests/test_outputs.py::test_carriage_returns FAILED                   [ 29%]
+../tests/test_outputs.py::test_very_long_line FAILED                     [ 31%]
+../tests/test_outputs.py::test_multiple_spaces FAILED                    [ 34%]
+../tests/test_outputs.py::test_leading_zeros FAILED                      [ 36%]
+../tests/test_outputs.py::test_empty_lines_at_start_and_end FAILED       [ 38%]
+../tests/test_outputs.py::test_single_number FAILED                      [ 40%]
+../tests/test_outputs.py::test_very_large_sum FAILED                     [ 43%]
+../tests/test_outputs.py::test_performance FAILED                        [ 45%]
+../tests/test_outputs.py::test_help_flag FAILED                          [ 47%]
+../tests/test_outputs.py::test_large_file_handling FAILED                [ 50%]
+../tests/test_outputs.py::test_mixed_line_endings FAILED                 [ 52%]
+../tests/test_outputs.py::test_unicode_whitespace FAILED                 [ 54%]
+../tests/test_outputs.py::test_file_with_bom FAILED                      [ 56%]
+../tests/test_outputs.py::test_symlink_handling FAILED                   [ 59%]
+../tests/test_outputs.py::test_file_descriptor_leak FAILED               [ 61%]
+../tests/test_outputs.py::test_memory_usage PASSED                       [ 63%]
+../tests/test_outputs.py::test_error_messages FAILED                     [ 65%]
+../tests/test_outputs.py::test_exact_error_messages FAILED               [ 68%]
+../tests/test_outputs.py::test_security_constraints FAILED               [ 70%]
+../tests/test_outputs.py::test_no_external_file_access FAILED            [ 72%]
+../tests/test_outputs.py::test_resource_limits FAILED                    [ 75%]
+../tests/test_outputs.py::test_signal_handling PASSED                    [ 77%]
+../tests/test_outputs.py::test_path_validation FAILED                    [ 79%]
+../tests/test_outputs.py::test_fuzzing_resilience FAILED                 [ 81%]
+../tests/test_outputs.py::test_deterministic_output FAILED               [ 84%]
+../tests/test_outputs.py::test_whitespace_tokenization FAILED            [ 86%]
+../tests/test_outputs.py::test_integer_parsing_edge_cases FAILED         [ 88%]
+../tests/test_outputs.py::test_10mb_file_limit FAILED                    [ 90%]
+../tests/test_outputs.py::test_constant_memory_usage SKIPPED (psutil...) [ 93%]
+../tests/test_outputs.py::test_no_network_access FAILED                  [ 95%]
+../tests/test_outputs.py::test_no_child_processes FAILED                 [ 97%]
+../tests/test_outputs.py::test_interrupt_handling FAILED                 [100%]/home/ciuser/.local/lib/python3.13/site-packages/coverage/control.py:957: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.13.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+=================================== FAILURES ===================================
+_______________ test_sums_integers_including_negative_and_blanks _______________
+
+    def test_sums_integers_including_negative_and_blanks() -> None:
+        """Sums signed integers; ignores blank lines."""
+        code, out, err = run_sum_cli("1\n 2\n\n-3\n")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:62: AssertionError
+______________________________ test_all_negative _______________________________
+
+    def test_all_negative() -> None:
+        """Handles all-negative files."""
+        code, out, err = run_sum_cli("-1\n-2\n-3\n-4\n-5\n")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:69: AssertionError
+______________________ test_whitespace_only_lines_ignored ______________________
+
+    def test_whitespace_only_lines_ignored() -> None:
+        """Whitespace-only lines are treated as blank and ignored."""
+        code, out, err = run_sum_cli("  \n\t\n5\n  \t  \n")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:76: AssertionError
+_______________________________ test_empty_file ________________________________
+
+    def test_empty_file() -> None:
+        """Empty file is valid input and sums to 0."""
+        code, out, err = run_sum_cli("")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:83: AssertionError
+______________________________ test_large_numbers ______________________________
+
+    def test_large_numbers() -> None:
+        """Supports large integers without truncation."""
+        large_num = str(2**50)
+        code, out, err = run_sum_cli(f"{large_num}\n-{large_num}\n5\n")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:91: AssertionError
+______________________ test_non_integer_lines_are_ignored ______________________
+
+    def test_non_integer_lines_are_ignored() -> None:
+        """Non-integer lines must be skipped (no crash)."""
+        code, out, err = run_sum_cli("1\nabc\n2\n12.5\n-3\n")
+>       assert code == 0, f"Unexpected error: {err}"
+E       AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:98: AssertionError
+_______________________________ test_large_file ________________________________
+
+    def test_large_file() -> None:
+        """Test with a large input file (but still within reasonable limits)."""
+        # Generate 10,000 random numbers between -1000 and 1000
+        numbers = [str(random.randint(-1000, 1000)) for _ in range(10000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+        duration = time.time() - start_time
+    
+>       assert code == 0, f"Failed to process large file: {err}"
+E       AssertionError: Failed to process large file: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:133: AssertionError
+________________________________ test_max_int64 ________________________________
+
+    def test_max_int64() -> None:
+        """Test with numbers at the edge of 64-bit signed integer range."""
+        max_int64 = 2**63 - 1
+        min_int64 = -2**63
+    
+        # Test max int64
+        code, out, err = run_sum_cli(f"{max_int64}\n0\n")
+>       assert code == 0, f"Failed with max int64: {err}"
+E       AssertionError: Failed with max int64: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:145: AssertionError
+____________________________ test_invalid_arguments ____________________________
+
+    def test_invalid_arguments() -> None:
+        """Test with invalid command-line arguments."""
+        # No arguments
+        proc = subprocess.run(
+            [sys.executable, "environment/app/sum_cli.py"],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        assert proc.returncode != 0, "Should fail with no arguments"
+>       assert "usage:" in proc.stderr.lower() or "error" in proc.stderr.lower()
+E       assert ('usage:' in "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [errno 2] no such file or directory\n" or 'error' in "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [errno 2] no such file or directory\n")
+E        +  where "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [errno 2] no such file or directory\n" = <built-in method lower of str object at 0xffff81caa3d0>()
+E        +    where <built-in method lower of str object at 0xffff81caa3d0> = "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n".lower
+E        +      where "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/usr/local/bin/python', 'environment/app/sum_cli.py'], returncode=2, stdout='', stderr="/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n").stderr
+E        +  and   "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [errno 2] no such file or directory\n" = <built-in method lower of str object at 0xffff81caa3d0>()
+E        +    where <built-in method lower of str object at 0xffff81caa3d0> = "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n".lower
+E        +      where "/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['/usr/local/bin/python', 'environment/app/sum_cli.py'], returncode=2, stdout='', stderr="/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n").stderr
+
+/tests/test_outputs.py:169: AssertionError
+___________________________ test_unicode_characters ____________________________
+
+    def test_unicode_characters() -> None:
+        """Test handling of Unicode characters in input."""
+        # Test with various Unicode characters
+        test_input = "1\n2\n3\n你好\n世界\n-6\n"
+        code, out, err = run_sum_cli(test_input)
+>       assert code == 0, f"Failed with Unicode input: {err}"
+E       AssertionError: Failed with Unicode input: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:186: AssertionError
+____________________________ test_carriage_returns _____________________________
+
+    def test_carriage_returns() -> None:
+        """Test handling of Windows-style line endings (CRLF)."""
+        code, out, err = run_sum_cli("1\r\n2\r\n3\r\n")
+>       assert code == 0, f"Failed with CRLF line endings: {err}"
+E       AssertionError: Failed with CRLF line endings: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:193: AssertionError
+_____________________________ test_very_long_line ______________________________
+
+    def test_very_long_line() -> None:
+        """Test handling of very long lines (up to 1MB)."""
+        # Create a very long line with a number at the end
+        long_line = " " * (1024 * 1024 - 3) + "123"
+        code, out, err = run_sum_cli(long_line)
+>       assert code == 0, f"Failed with very long line: {err}"
+E       AssertionError: Failed with very long line: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:202: AssertionError
+_____________________________ test_multiple_spaces _____________________________
+
+    def test_multiple_spaces() -> None:
+        """Test handling of multiple spaces around numbers."""
+        code, out, err = run_sum_cli("   1   \n   2   \n   3   \n")
+>       assert code == 0, f"Failed with multiple spaces: {err}"
+E       AssertionError: Failed with multiple spaces: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:209: AssertionError
+______________________________ test_leading_zeros ______________________________
+
+    def test_leading_zeros() -> None:
+        """Test handling of numbers with leading zeros."""
+        code, out, err = run_sum_cli("01\n002\n0003\n-04\n")
+>       assert code == 0, f"Failed with leading zeros: {err}"
+E       AssertionError: Failed with leading zeros: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:216: AssertionError
+______________________ test_empty_lines_at_start_and_end _______________________
+
+    def test_empty_lines_at_start_and_end() -> None:
+        """Test handling of empty lines at start and end of file."""
+        code, out, err = run_sum_cli("\n\n1\n2\n3\n\n")
+>       assert code == 0, f"Failed with empty lines: {err}"
+E       AssertionError: Failed with empty lines: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:223: AssertionError
+______________________________ test_single_number ______________________________
+
+    def test_single_number() -> None:
+        """Test with just a single number."""
+        code, out, err = run_sum_cli("42\n")
+>       assert code == 0, f"Failed with single number: {err}"
+E       AssertionError: Failed with single number: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:230: AssertionError
+_____________________________ test_very_large_sum ______________________________
+
+    def test_very_large_sum() -> None:
+        """Test with a very large sum that could overflow."""
+        large_num = 10**18
+        code, out, err = run_sum_cli(f"{large_num}\n{large_num}\n")
+>       assert code == 0, f"Failed with large sum: {err}"
+E       AssertionError: Failed with large sum: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:238: AssertionError
+_______________________________ test_performance _______________________________
+
+    def test_performance():
+        """Performance test with a large number of small numbers."""
+        import time
+    
+        # Generate 100,000 small numbers (reduced for realistic performance testing)
+        numbers = [str(i % 100 - 50) for i in range(100000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+        duration = time.time() - start_time
+    
+>       assert code == 0, f"Performance test failed: {err}"
+E       AssertionError: Performance test failed: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:255: AssertionError
+________________________________ test_help_flag ________________________________
+
+    def test_help_flag():
+        """Test that -h or --help shows usage information."""
+        for flag in ["-h", "--help"]:
+            proc = subprocess.run(
+                [sys.executable, "environment/app/sum_cli.py", flag],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+>           assert proc.returncode == 0, f"Help flag {flag} failed with code {proc.returncode}"
+E           AssertionError: Help flag -h failed with code 2
+E           assert 2 == 0
+E            +  where 2 = CompletedProcess(args=['/usr/local/bin/python', 'environment/app/sum_cli.py', '-h'], returncode=2, stdout='', stderr="/usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory\n").returncode
+
+/tests/test_outputs.py:269: AssertionError
+___________________________ test_large_file_handling ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_large_file_handling0')
+
+    def test_large_file_handling(tmp_path):
+        """Test handling of large files within 10MB limit"""
+        large_file = tmp_path / "large_file.txt"
+        # Create a file with ~500,000 numbers to stay under 10MB
+        num_lines = 500_000
+        expected_sum = sum(range(1, num_lines + 1))
+    
+        # Create a large but valid file (under 10MB limit)
+        with open(large_file, 'w') as f:
+            for i in range(1, num_lines + 1):
+                f.write(f"{i}\n")
+    
+        code, out, err = run_sum_cli("", file_path=str(large_file))
+>       assert code == 0, f"Failed to process large file: {err}"
+E       AssertionError: Failed to process large file: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:287: AssertionError
+___________________________ test_mixed_line_endings ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_mixed_line_endings0')
+
+    def test_mixed_line_endings(tmp_path):
+        """Test files with mixed line endings (CRLF and LF)"""
+        test_file = tmp_path / "mixed_endings.txt"
+        content = "1\r\n2\n3\r\n4\n5"
+        expected_sum = 15
+    
+        with open(test_file, 'wb') as f:
+            f.write(content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+>       assert code == 0, f"Failed with mixed line endings: {err}"
+E       AssertionError: Failed with mixed line endings: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:301: AssertionError
+___________________________ test_unicode_whitespace ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_unicode_whitespace0')
+
+    def test_unicode_whitespace(tmp_path):
+        """Test handling of various Unicode whitespace characters"""
+        test_file = tmp_path / "unicode_whitespace.txt"
+        # Different space characters: regular space, non-breaking space, thin space, figure space
+        content = "1\u00202\u00A03\u20094\u20075"
+        expected_sum = 15
+    
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+>       assert code == 0, f"Failed with Unicode whitespace: {err}"
+E       AssertionError: Failed with Unicode whitespace: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:316: AssertionError
+______________________________ test_file_with_bom ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom0')
+
+    def test_file_with_bom(tmp_path):
+        """Test handling of files with UTF-8 BOM"""
+        test_file = tmp_path / "bom_file.txt"
+        content = "1\n2\n3"
+        expected_sum = 6
+    
+        with open(test_file, 'wb') as f:
+            f.write(b'\xef\xbb\xbf' + content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+>       assert code == 0, f"Failed with BOM file: {err}"
+E       AssertionError: Failed with BOM file: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:330: AssertionError
+____________________________ test_symlink_handling _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_symlink_handling0')
+
+    def test_symlink_handling(tmp_path):
+        """Test handling of symlinks"""
+        import os
+    
+        real_file = tmp_path / "real_file.txt"
+        symlink = tmp_path / "symlink.txt"
+    
+        with open(real_file, 'w') as f:
+            f.write("1\n2\n3")
+    
+        try:
+            os.symlink(real_file, symlink)
+    
+            code, out, err = run_sum_cli("", file_path=str(symlink))
+>           assert code == 0, f"Failed with symlink: {err}"
+E           AssertionError: Failed with symlink: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:348: AssertionError
+__________________________ test_file_descriptor_leak ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_descriptor_leak0')
+
+    def test_file_descriptor_leak(tmp_path):
+        """Test for file descriptor leaks"""
+        import os
+        import resource
+    
+        # Skip on Windows
+        if os.name == 'nt':
+            pytest.skip("File descriptor test not supported on Windows")
+    
+        # Get current file descriptor limit
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    
+        # Create a test file
+        test_file = tmp_path / "leak_test.txt"
+        with open(test_file, 'w') as f:
+            f.write("1\n2\n3\n")
+    
+        # Get initial file descriptor count
+        initial_fds = len(os.listdir(f'/proc/{os.getpid()}/fd'))
+    
+        # Run the CLI multiple times
+        for _ in range(100):
+            code, out, err = run_sum_cli("", file_path=str(test_file))
+>           assert code == 0, f"Unexpected error: {err}"
+E           AssertionError: Unexpected error: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:379: AssertionError
+_____________________________ test_error_messages ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_error_messages0')
+
+    def test_error_messages(tmp_path):
+        """Test error message formatting"""
+        import os
+    
+        # Test missing file
+        non_existent = tmp_path / "nonexistent.txt"
+        code, out, err = run_sum_cli("", file_path=str(non_existent))
+>       assert code == 1, "Should return non-zero exit code for missing file"
+E       AssertionError: Should return non-zero exit code for missing file
+E       assert 2 == 1
+
+/tests/test_outputs.py:431: AssertionError
+__________________________ test_exact_error_messages ___________________________
+
+    def test_exact_error_messages():
+        """Test that error messages match exact instruction.md specifications."""
+        # Test missing file - should match exact format
+        code, out, err = run_sum_cli_on_missing_file()
+>       assert code == 1, f"Expected exit code 1, got {code}"
+E       AssertionError: Expected exit code 1, got 2
+E       assert 2 == 1
+
+/tests/test_outputs.py:474: AssertionError
+__________________________ test_security_constraints ___________________________
+
+    def test_security_constraints():
+        """Test that banned functions and modules are not used in the implementation."""
+        # Read the source code
+>       with open("environment/app/sum_cli.py", "r") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'environment/app/sum_cli.py'
+
+/tests/test_outputs.py:494: FileNotFoundError
+_________________________ test_no_external_file_access _________________________
+
+    def test_no_external_file_access():
+        """Test that the program doesn't access files outside the specified input file."""
+        import tempfile
+        import os
+    
+        # Create a test file
+        with tempfile.NamedTemporaryFile(mode='w', delete=False) as f:
+            f.write("1\n2\n3\n")
+            test_file = f.name
+    
+        try:
+            # Run the program and monitor file access (limited check)
+            code, out, err = run_sum_cli("", file_path=test_file)
+>           assert code == 0, f"Program failed: {err}"
+E           AssertionError: Program failed: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:562: AssertionError
+_____________________________ test_resource_limits _____________________________
+
+    def test_resource_limits():
+        """Test that program respects resource limits from instruction.md."""
+        # Test with a large file close to 10MB limit
+        large_content = "\n".join([str(i % 100 - 50) for i in range(500000)])  # ~5MB
+        expected_sum = sum(int(x) for x in large_content.split('\n') if x.strip())
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli(large_content)
+        duration = time.time() - start_time
+    
+>       assert code == 0, f"Failed with large input: {err}"
+E       AssertionError: Failed with large input: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:583: AssertionError
+_____________________________ test_path_validation _____________________________
+
+    def test_path_validation():
+        """Test that paths are properly validated to prevent directory traversal."""
+        # Test with relative paths
+        code, out, err = run_sum_cli("1\n2\n3\n", file_path="./test.txt")
+>       assert code == 0, f"Failed with relative path: {err}"
+E       AssertionError: Failed with relative path: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:614: AssertionError
+___________________________ test_fuzzing_resilience ____________________________
+
+    def test_fuzzing_resilience():
+        """Test resilience against various malformed inputs (fuzzing)."""
+        # Test with extremely long tokens
+        long_token = "1" * 1000000  # 1MB string
+        code, out, err = run_sum_cli(long_token)
+>       assert code == 0, f"Failed with long token: {err}"
+E       AssertionError: Failed with long token: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:630: AssertionError
+__________________________ test_deterministic_output ___________________________
+
+    def test_deterministic_output():
+        """Test that identical inputs produce identical outputs."""
+        test_input = "1\n2\n3\n-1\n-2\n-3\n"
+    
+        # Run multiple times and ensure identical results
+        results = []
+        for _ in range(5):
+            code, out, err = run_sum_cli(test_input)
+>           assert code == 0, f"Failed on run: {err}"
+E           AssertionError: Failed on run: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:654: AssertionError
+_________________________ test_whitespace_tokenization _________________________
+
+    def test_whitespace_tokenization():
+        """Test proper tokenization with various whitespace characters."""
+        # Test tabs, spaces, and mixed whitespace
+        test_cases = [
+            ("1\t2\t3", "SUM=6"),
+            ("1  2  3", "SUM=6"),
+            (" 1 \t 2 \n 3 ", "SUM=6"),
+            ("1\n\t2\n  3", "SUM=6"),
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+>           assert code == 0, f"Failed with whitespace input '{input_text}': {err}"
+E           AssertionError: Failed with whitespace input '1	2	3': /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:674: AssertionError
+_______________________ test_integer_parsing_edge_cases ________________________
+
+    def test_integer_parsing_edge_cases():
+        """Test edge cases in integer parsing."""
+        test_cases = [
+            ("0", "SUM=0"),  # Zero
+            ("+1", "SUM=0"),  # Plus sign (invalid, should be ignored)
+            ("-0", "SUM=0"),  # Negative zero
+            ("00123", "SUM=123"),  # Leading zeros
+            ("-00456", "SUM=-456"),  # Negative with leading zeros
+            ("123abc", "SUM=0"),  # Number with letters (invalid)
+            ("abc123", "SUM=0"),  # Letters with number (invalid)
+            ("12.34", "SUM=0"),  # Decimal (invalid)
+            ("1e10", "SUM=0"),  # Scientific notation (invalid)
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+>           assert code == 0, f"Failed with input '{input_text}': {err}"
+E           AssertionError: Failed with input '0': /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E             
+E           assert 2 == 0
+
+/tests/test_outputs.py:694: AssertionError
+_____________________________ test_10mb_file_limit _____________________________
+
+    def test_10mb_file_limit():
+        """Test handling of files up to the 10MB limit."""
+        # Create a file close to 10MB
+        # Approximate: 10MB / average line length ~ 500,000 lines
+        num_lines = 400000  # Should be under 10MB
+        numbers = [str(i % 200 - 100) for i in range(num_lines)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        large_input = "\n".join(numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli(large_input)
+        duration = time.time() - start_time
+    
+>       assert code == 0, f"Failed with large file: {err}"
+E       AssertionError: Failed with large file: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:712: AssertionError
+____________________________ test_no_network_access ____________________________
+
+    def test_no_network_access():
+        """Test that the program doesn't attempt network access."""
+        # This is difficult to test directly without system monitoring
+        # We can at least check that no network-related imports are used
+        # (covered by security_constraints test)
+    
+        # Run the program and ensure it completes without hanging
+        code, out, err = run_sum_cli("1\n2\n3\n")
+>       assert code == 0, f"Program failed: {err}"
+E       AssertionError: Program failed: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:749: AssertionError
+___________________________ test_no_child_processes ____________________________
+
+    def test_no_child_processes():
+        """Test that the program doesn't spawn child processes."""
+        import os
+    
+        if os.name == 'nt':
+            pytest.skip("Process monitoring not supported on Windows")
+    
+        # Get initial process count (simplified)
+        initial_children = len(os.listdir(f'/proc/{os.getpid()}/task'))
+    
+        code, out, err = run_sum_cli("1\n2\n3\n")
+    
+        # Get process count after execution
+        final_children = len(os.listdir(f'/proc/{os.getpid()}/task'))
+    
+>       assert code == 0, f"Program failed: {err}"
+E       AssertionError: Program failed: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:768: AssertionError
+___________________________ test_interrupt_handling ____________________________
+
+    def test_interrupt_handling():
+        """Test that the program handles keyboard interrupts gracefully."""
+        # This test would ideally send SIGINT during execution
+        # For now, we test that the program doesn't have infinite loops
+    
+        # Test with a reasonable input that should complete quickly
+        code, out, err = run_sum_cli("1\n" * 1000)  # 1000 lines
+>       assert code == 0, f"Program failed or hung: {err}"
+E       AssertionError: Program failed or hung: /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+
+/tests/test_outputs.py:779: AssertionError
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-op8jmbst'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-jxb1zpon'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      65     65     0%
+--------------------------------
+TOTAL           65     65     0%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks
+FAILED ../tests/test_outputs.py::test_all_negative - AssertionError: Unexpect...
+FAILED ../tests/test_outputs.py::test_whitespace_only_lines_ignored - Asserti...
+FAILED ../tests/test_outputs.py::test_empty_file - AssertionError: Unexpected...
+FAILED ../tests/test_outputs.py::test_large_numbers - AssertionError: Unexpec...
+FAILED ../tests/test_outputs.py::test_non_integer_lines_are_ignored - Asserti...
+FAILED ../tests/test_outputs.py::test_large_file - AssertionError: Failed to ...
+FAILED ../tests/test_outputs.py::test_max_int64 - AssertionError: Failed with...
+FAILED ../tests/test_outputs.py::test_invalid_arguments - assert ('usage:' in...
+FAILED ../tests/test_outputs.py::test_unicode_characters - AssertionError: Fa...
+FAILED ../tests/test_outputs.py::test_carriage_returns - AssertionError: Fail...
+FAILED ../tests/test_outputs.py::test_very_long_line - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_multiple_spaces - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_leading_zeros - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_empty_lines_at_start_and_end - Assertio...
+FAILED ../tests/test_outputs.py::test_single_number - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_very_large_sum - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_performance - AssertionError: Performan...
+FAILED ../tests/test_outputs.py::test_help_flag - AssertionError: Help flag -...
+FAILED ../tests/test_outputs.py::test_large_file_handling - AssertionError: F...
+FAILED ../tests/test_outputs.py::test_mixed_line_endings - AssertionError: Fa...
+FAILED ../tests/test_outputs.py::test_unicode_whitespace - AssertionError: Fa...
+FAILED ../tests/test_outputs.py::test_file_with_bom - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_symlink_handling - AssertionError: Fail...
+FAILED ../tests/test_outputs.py::test_file_descriptor_leak - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_error_messages - AssertionError: Should...
+FAILED ../tests/test_outputs.py::test_exact_error_messages - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_security_constraints - FileNotFoundErro...
+FAILED ../tests/test_outputs.py::test_no_external_file_access - AssertionErro...
+FAILED ../tests/test_outputs.py::test_resource_limits - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_path_validation - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_fuzzing_resilience - AssertionError: Fa...
+FAILED ../tests/test_outputs.py::test_deterministic_output - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_whitespace_tokenization - AssertionError: Failed with whitespace input '1	2	3': /usr/local/bin/python: can't open file '/app/environment/app/sum_cli.py': [Errno 2] No such file or directory
+FAILED ../tests/test_outputs.py::test_integer_parsing_edge_cases - AssertionE...
+FAILED ../tests/test_outputs.py::test_10mb_file_limit - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_no_network_access - AssertionError: Pro...
+FAILED ../tests/test_outputs.py::test_no_child_processes - AssertionError: Pr...
+FAILED ../tests/test_outputs.py::test_interrupt_handling - AssertionError: Pr...
+============= 39 failed, 4 passed, 1 skipped, 2 warnings in 12.15s =============
+Wrote JSON report to /logs/verifier/coverage/coverage.json
+Tests failed. Check logs for details.
+Pytest exit code: 1
+Coverage exit code: 2
+Performance test exit code: 1

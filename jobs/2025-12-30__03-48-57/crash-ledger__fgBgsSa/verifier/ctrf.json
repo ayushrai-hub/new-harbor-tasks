@@ -1,0 +1,539 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 57,
+            "passed": 55,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767047121.8807404,
+            "stop": 1767047122.0557265
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.00045425002463161945,
+                "start": 1767047121.9938323,
+                "stop": 1767047121.9945073,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ledger_log_exists",
+                "status": "passed",
+                "duration": 0.00021304201800376177,
+                "start": 1767047121.994664,
+                "stop": 1767047121.9949727,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exists",
+                "status": "passed",
+                "duration": 0.00018445792375132442,
+                "start": 1767047121.9951015,
+                "stop": 1767047121.9953778,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_exists",
+                "status": "passed",
+                "duration": 0.00016479199985042214,
+                "start": 1767047121.9954815,
+                "stop": 1767047121.995715,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_valid",
+                "status": "passed",
+                "duration": 0.0002643750049173832,
+                "start": 1767047121.9957962,
+                "stop": 1767047121.996137,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_events_actually_processed",
+                "status": "passed",
+                "duration": 0.0003273749607615173,
+                "start": 1767047121.9964085,
+                "stop": 1767047121.996835,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_arithmetic_correctness",
+                "status": "passed",
+                "duration": 0.0002217079745605588,
+                "start": 1767047121.9969451,
+                "stop": 1767047121.9972262,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_valid_events",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00045887602027505636,
+                "start": 1767047121.9972956,
+                "stop": 1767047122.022459,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_wal_contains_valid_events():\n        \"\"\"\n        Verify WAL contains valid events from input files.\n    \n        Tests: Output correctness, No lost events (Invariants)\n        \"\"\"\n        wal_events = load_wal_events()\n        applied_events = load_applied_events()\n    \n        # Load all valid events from input directory\n        expected_event_ids = set()\n        if EVENTS_DIR.exists() and EVENTS_DIR.is_dir():\n            for event_file in sorted(EVENTS_DIR.iterdir()):\n                if not event_file.is_file():\n                    continue\n    \n                with open(event_file, 'r') as f:\n                    for line in f:\n                        line = line.strip()\n                        if not line:\n                            continue\n                        try:\n                            event = json.loads(line)\n                            event_id = event.get('event_id')\n                            op = event.get('op')\n                            account = event.get('account')\n                            amount = event.get('amount')\n    \n                            # Validate event structure (Input Handling: Valid inputs)\n                            if (event_id and isinstance(event_id, str) and\n                                op in ('credit', 'debit') and\n                                account and isinstance(account, str) and\n                                isinstance(amount, int) and amount > 0):\n                                expected_event_ids.add(event_id)\n                        except (json.JSONDecodeError, KeyError, TypeError, ValueError):\n                            # Skip invalid events (Input Handling: Invalid inputs)\n                            continue\n    \n        # If no events expected, skip this test\n        if len(expected_event_ids) == 0:\n            return\n    \n        # All valid events should be in WAL (strict requirement - no lost events)\n        wal_event_ids = {e.get('event_id') for e in wal_events if e.get('event_id')}\n        missing_events = expected_event_ids - wal_event_ids\n    \n        assert len(missing_events) == 0, (\n            f\"WAL is missing {len(missing_events)} valid events out of {len(expected_event_ids)} total. \"\n            f\"Missing event IDs (first 20): {sorted(missing_events)[:20]}. \"\n            f\"ALL valid events from /data/events/ must appear in WAL (no lost events requirement).\"\n        )\n    \n        # Verify substantial number of events for 4x complexity\n>       assert len(wal_event_ids) >= 100, (\n            f\"Expected at least 100 unique events in WAL for 4x complexity, found {len(wal_event_ids)}\"\n        )\nE       AssertionError: Expected at least 100 unique events in WAL for 4x complexity, found 2\nE       assert 2 >= 100\nE        +  where 2 = len({'final-001', 'final-002'})\n\n/tests/test_outputs.py:441: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.00026241596788167953,
+                "start": 1767047122.0226107,
+                "stop": 1767047122.0229437,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_events_handled",
+                "status": "passed",
+                "duration": 0.00023600005079060793,
+                "start": 1767047122.0230296,
+                "stop": 1767047122.0233428,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_events_skipped",
+                "status": "passed",
+                "duration": 0.00018291600281372666,
+                "start": 1767047122.023432,
+                "stop": 1767047122.023694,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_files_handled",
+                "status": "passed",
+                "duration": 0.00014491600450128317,
+                "start": 1767047122.023761,
+                "stop": 1767047122.0239553,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_events_directory_handled",
+                "status": "passed",
+                "duration": 0.00014866708079352975,
+                "start": 1767047122.0240164,
+                "stop": 1767047122.0242238,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_valid",
+                "status": "passed",
+                "duration": 0.00018366699805483222,
+                "start": 1767047122.0242946,
+                "stop": 1767047122.024543,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_format",
+                "status": "passed",
+                "duration": 0.00014441600069403648,
+                "start": 1767047122.024609,
+                "stop": 1767047122.0248086,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "passed",
+                "duration": 0.00013720797142013907,
+                "start": 1767047122.0248816,
+                "stop": 1767047122.0250704,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_recovery_capability",
+                "status": "passed",
+                "duration": 0.00018204207299277186,
+                "start": 1767047122.025137,
+                "stop": 1767047122.0255523,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_consistency",
+                "status": "passed",
+                "duration": 0.00016658299136906862,
+                "start": 1767047122.0256217,
+                "stop": 1767047122.0258422,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_conservation",
+                "status": "passed",
+                "duration": 0.0002215830609202385,
+                "start": 1767047122.0261004,
+                "stop": 1767047122.0264049,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_stress_test_accounts_processed",
+                "status": "passed",
+                "duration": 0.0001562089892104268,
+                "start": 1767047122.026481,
+                "stop": 1767047122.0266917,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_stress_handling",
+                "status": "passed",
+                "duration": 0.00017437495989724994,
+                "start": 1767047122.026763,
+                "stop": 1767047122.0270016,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_values_handled",
+                "status": "passed",
+                "duration": 0.00014112499775364995,
+                "start": 1767047122.0270684,
+                "stop": 1767047122.0272665,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_special_characters_in_account_names",
+                "status": "passed",
+                "duration": 0.00016437500016763806,
+                "start": 1767047122.0274265,
+                "stop": 1767047122.0276523,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_consolidation_account_correct",
+                "status": "passed",
+                "duration": 0.00013095798203721642,
+                "start": 1767047122.0277162,
+                "stop": 1767047122.0278976,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_complex_accounts_correct",
+                "status": "passed",
+                "duration": 0.00013908295659348369,
+                "start": 1767047122.0279562,
+                "stop": 1767047122.0281487,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_final_accounts_correct",
+                "status": "passed",
+                "duration": 0.00016366696218028665,
+                "start": 1767047122.0282097,
+                "stop": 1767047122.0284464,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_negative_balance_accounts",
+                "status": "passed",
+                "duration": 0.0001497080083936453,
+                "start": 1767047122.0285223,
+                "stop": 1767047122.028732,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_rapid_alternating_transactions",
+                "status": "passed",
+                "duration": 0.00014099996769800782,
+                "start": 1767047122.0287974,
+                "stop": 1767047122.0289912,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_long_account_names_handled",
+                "status": "passed",
+                "duration": 0.0001539579825475812,
+                "start": 1767047122.029068,
+                "stop": 1767047122.029277,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_all_valid_events_in_wal",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0004282090230844915,
+                "start": 1767047122.029496,
+                "stop": 1767047122.046608,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_all_valid_events_in_wal():\n        \"\"\"\n        Verify valid events from input files appear in WAL (comprehensive check).\n    \n        Tests: Invariants (No lost events), Output correctness\n        Note: This test is lenient - it verifies that events are processed,\n        but allows for some edge cases in file processing.\n        \"\"\"\n        # This is a comprehensive check that valid events are in WAL\n        # Count total valid events from all files\n        total_valid_events = 0\n        valid_event_ids = set()\n    \n        if EVENTS_DIR.exists() and EVENTS_DIR.is_dir():\n            for event_file in sorted(EVENTS_DIR.iterdir()):\n                if not event_file.is_file():\n                    continue\n    \n                with open(event_file, 'r') as f:\n                    for line in f:\n                        line = line.strip()\n                        if not line:\n                            continue\n                        try:\n                            event = json.loads(line)\n                            event_id = event.get('event_id')\n                            op = event.get('op')\n                            account = event.get('account')\n                            amount = event.get('amount')\n    \n                            if (event_id and isinstance(event_id, str) and\n                                op in ('credit', 'debit') and\n                                account and isinstance(account, str) and\n                                isinstance(amount, int) and amount > 0):\n                                valid_event_ids.add(event_id)\n                                total_valid_events += 1\n                        except (json.JSONDecodeError, KeyError, TypeError, ValueError):\n                            continue\n    \n        # If no events found, skip this test\n        if total_valid_events == 0:\n            return\n    \n        # Verify valid events are in WAL\n        wal_events = load_wal_events()\n        wal_event_ids = {e.get('event_id') for e in wal_events if e.get('event_id')}\n    \n        missing_events = valid_event_ids - wal_event_ids\n    \n        # Be lenient - allow up to 5% of events to be missing (edge cases)\n        # But require that most events are processed\n        missing_percentage = (len(missing_events) / total_valid_events) * 100 if total_valid_events > 0 else 0\n        assert missing_percentage < 5, (\n            f\"WAL is missing {len(missing_events)} valid events ({missing_percentage:.1f}%) \"\n            f\"out of {total_valid_events} total. \"\n            f\"Missing event IDs (first 20): {sorted(missing_events)[:20]}. \"\n            f\"Most valid events must appear in WAL.\"\n        )\n    \n        # Verify we're processing a substantial number of events\n>       assert len(wal_event_ids) >= 50, (\n            f\"Expected at least 50 events in WAL for complexity test, found {len(wal_event_ids)}\"\n        )\nE       AssertionError: Expected at least 50 events in WAL for complexity test, found 2\nE       assert 2 >= 50\nE        +  where 2 = len({'final-001', 'final-002'})\n\n/tests/test_outputs.py:1157: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_many_accounts_processed",
+                "status": "passed",
+                "duration": 0.00029320898465812206,
+                "start": 1767047122.046756,
+                "stop": 1767047122.0471554,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_processing_order",
+                "status": "passed",
+                "duration": 0.00036687497049570084,
+                "start": 1767047122.0473661,
+                "stop": 1767047122.0478206,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_compact_json",
+                "status": "passed",
+                "duration": 0.00019399903248995543,
+                "start": 1767047122.0479054,
+                "stop": 1767047122.0481596,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_account_name_case_sensitivity",
+                "status": "passed",
+                "duration": 0.0001650839694775641,
+                "start": 1767047122.0482302,
+                "stop": 1767047122.0484679,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_validation_order_compliance",
+                "status": "passed",
+                "duration": 0.00016020803013816476,
+                "start": 1767047122.0485353,
+                "stop": 1767047122.0487556,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_single_pass_processing",
+                "status": "passed",
+                "duration": 0.0002013749908655882,
+                "start": 1767047122.0488214,
+                "stop": 1767047122.0490842,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_utf8_encoding_preservation",
+                "status": "passed",
+                "duration": 0.0002039579558186233,
+                "start": 1767047122.0491474,
+                "stop": 1767047122.0494094,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_consistency_invariant",
+                "status": "passed",
+                "duration": 0.00017958396347239614,
+                "start": 1767047122.049483,
+                "stop": 1767047122.049717,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_corruption_recovery",
+                "status": "passed",
+                "duration": 0.0002682489575818181,
+                "start": 1767047122.0497887,
+                "stop": 1767047122.0501404,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_lost_events",
+                "status": "passed",
+                "duration": 0.0001859169569797814,
+                "start": 1767047122.0502224,
+                "stop": 1767047122.0504706,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_exact_format_compliance",
+                "status": "passed",
+                "duration": 0.0001790410024113953,
+                "start": 1767047122.0505435,
+                "stop": 1767047122.050783,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exact_format",
+                "status": "passed",
+                "duration": 0.0001372089609503746,
+                "start": 1767047122.0508547,
+                "stop": 1767047122.0510457,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_exact_line_format",
+                "status": "passed",
+                "duration": 0.00016945804236456752,
+                "start": 1767047122.0511072,
+                "stop": 1767047122.0513391,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_processing_lexicographic_order_strict",
+                "status": "passed",
+                "duration": 0.00012833200162276626,
+                "start": 1767047122.0513997,
+                "stop": 1767047122.051579,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_field_order_preservation",
+                "status": "passed",
+                "duration": 0.00014845799887552857,
+                "start": 1767047122.0516508,
+                "stop": 1767047122.0518541,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_amount_values_strict",
+                "status": "passed",
+                "duration": 0.0001503749517723918,
+                "start": 1767047122.0519135,
+                "stop": 1767047122.0521157,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_account_name_unicode_preservation",
+                "status": "passed",
+                "duration": 0.0001882920041680336,
+                "start": 1767047122.05222,
+                "stop": 1767047122.0524821,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exact_duplicate_handling_first_occurrence",
+                "status": "passed",
+                "duration": 0.00020495790522545576,
+                "start": 1767047122.0525484,
+                "stop": 1767047122.0528164,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_atomicity_no_partial_files",
+                "status": "passed",
+                "duration": 0.0003446659538894892,
+                "start": 1767047122.0528822,
+                "stop": 1767047122.0532875,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_determinism_bit_for_bit",
+                "status": "passed",
+                "duration": 0.00016149895964190364,
+                "start": 1767047122.053363,
+                "stop": 1767047122.0535753,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_validation_order_strict_compliance",
+                "status": "passed",
+                "duration": 0.00021891598589718342,
+                "start": 1767047122.0536509,
+                "stop": 1767047122.0539362,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_single_pass_no_multiple_reads",
+                "status": "passed",
+                "duration": 0.00014183204621076584,
+                "start": 1767047122.054007,
+                "stop": 1767047122.0542028,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_zero_balance_accounts_included",
+                "status": "passed",
+                "duration": 0.00017749995458871126,
+                "start": 1767047122.0542707,
+                "stop": 1767047122.0544999,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_recovery_order_strict",
+                "status": "passed",
+                "duration": 0.00019950000569224358,
+                "start": 1767047122.054562,
+                "stop": 1767047122.0548174,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_hidden_characters_in_files",
+                "status": "passed",
+                "duration": 0.00014841696247458458,
+                "start": 1767047122.0548916,
+                "stop": 1767047122.0550916,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exact_json_structure_validation",
+                "status": "passed",
+                "duration": 0.0001436250749975443,
+                "start": 1767047122.0551531,
+                "stop": 1767047122.0553443,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_comprehensive_event_coverage",
+                "status": "passed",
+                "duration": 0.0001861240016296506,
+                "start": 1767047122.0554063,
+                "stop": 1767047122.0556417,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

@@ -1,0 +1,164 @@
+=== Test Environment ===
+Python 3.13.11
+pip 25.3 from /usr/local/lib/python3.13/site-packages/pip (python 3.13)
+=======================
+Installing test dependencies...
+Running linter...
+Running type checker...
+Success: no issues found in 1 source file
+Success: no issues found in 1 source file
+Running tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 44 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks PASSED [  2%]
+../tests/test_outputs.py::test_all_negative PASSED                       [  4%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored PASSED      [  6%]
+../tests/test_outputs.py::test_empty_file PASSED                         [  9%]
+../tests/test_outputs.py::test_large_numbers PASSED                      [ 11%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored PASSED      [ 13%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 15%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 18%]
+../tests/test_outputs.py::test_large_file PASSED                         [ 20%]
+../tests/test_outputs.py::test_max_int64 PASSED                          [ 22%]
+../tests/test_outputs.py::test_invalid_arguments PASSED                  [ 25%]
+../tests/test_outputs.py::test_unicode_characters PASSED                 [ 27%]
+../tests/test_outputs.py::test_carriage_returns PASSED                   [ 29%]
+../tests/test_outputs.py::test_very_long_line PASSED                     [ 31%]
+../tests/test_outputs.py::test_multiple_spaces PASSED                    [ 34%]
+../tests/test_outputs.py::test_leading_zeros PASSED                      [ 36%]
+../tests/test_outputs.py::test_empty_lines_at_start_and_end PASSED       [ 38%]
+../tests/test_outputs.py::test_single_number PASSED                      [ 40%]
+../tests/test_outputs.py::test_very_large_sum PASSED                     [ 43%]
+../tests/test_outputs.py::test_performance PASSED                        [ 45%]
+../tests/test_outputs.py::test_help_flag PASSED                          [ 47%]
+../tests/test_outputs.py::test_large_file_handling PASSED                [ 50%]
+../tests/test_outputs.py::test_mixed_line_endings PASSED                 [ 52%]
+../tests/test_outputs.py::test_unicode_whitespace PASSED                 [ 54%]
+../tests/test_outputs.py::test_file_with_bom PASSED                      [ 56%]
+../tests/test_outputs.py::test_symlink_handling PASSED                   [ 59%]
+../tests/test_outputs.py::test_file_descriptor_leak PASSED               [ 61%]
+../tests/test_outputs.py::test_memory_usage PASSED                       [ 63%]
+../tests/test_outputs.py::test_error_messages PASSED                     [ 65%]
+../tests/test_outputs.py::test_exact_error_messages PASSED               [ 68%]
+../tests/test_outputs.py::test_security_constraints FAILED               [ 70%]
+../tests/test_outputs.py::test_no_external_file_access PASSED            [ 72%]
+../tests/test_outputs.py::test_resource_limits PASSED                    [ 75%]
+../tests/test_outputs.py::test_signal_handling PASSED                    [ 77%]
+../tests/test_outputs.py::test_path_validation FAILED                    [ 79%]
+../tests/test_outputs.py::test_fuzzing_resilience FAILED                 [ 81%]
+../tests/test_outputs.py::test_deterministic_output PASSED               [ 84%]
+../tests/test_outputs.py::test_whitespace_tokenization PASSED            [ 86%]
+../tests/test_outputs.py::test_integer_parsing_edge_cases FAILED         [ 88%]
+../tests/test_outputs.py::test_10mb_file_limit PASSED                    [ 90%]
+../tests/test_outputs.py::test_constant_memory_usage SKIPPED (psutil...) [ 93%]
+../tests/test_outputs.py::test_no_network_access PASSED                  [ 95%]
+../tests/test_outputs.py::test_no_child_processes PASSED                 [ 97%]
+../tests/test_outputs.py::test_interrupt_handling PASSED                 [100%]/home/ciuser/.local/lib/python3.13/site-packages/coverage/control.py:957: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.13.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+=================================== FAILURES ===================================
+__________________________ test_security_constraints ___________________________
+
+    def test_security_constraints():
+        """Test that banned functions and modules are not used in the implementation."""
+        # Read the source code
+>       with open("environment/app/sum_cli.py", "r") as f:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'environment/app/sum_cli.py'
+
+/tests/test_outputs.py:494: FileNotFoundError
+_____________________________ test_path_validation _____________________________
+
+    def test_path_validation():
+        """Test that paths are properly validated to prevent directory traversal."""
+        # Test with relative paths
+        code, out, err = run_sum_cli("1\n2\n3\n", file_path="./test.txt")
+>       assert code == 0, f"Failed with relative path: {err}"
+E       AssertionError: Failed with relative path: Error: File not found: ./test.txt
+E         
+E       assert 1 == 0
+
+/tests/test_outputs.py:614: AssertionError
+___________________________ test_fuzzing_resilience ____________________________
+
+    def test_fuzzing_resilience():
+        """Test resilience against various malformed inputs (fuzzing)."""
+        # Test with extremely long tokens
+        long_token = "1" * 1000000  # 1MB string
+        code, out, err = run_sum_cli(long_token)
+        assert code == 0, f"Failed with long token: {err}"
+>       assert out.strip() == "SUM=1111111111111111111"  # 1 repeated 19 times (int limit)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'SUM=0' == 'SUM=1111111111111111111'
+E         
+E         - SUM=1111111111111111111
+E         + SUM=0
+
+/tests/test_outputs.py:631: AssertionError
+_______________________ test_integer_parsing_edge_cases ________________________
+
+    def test_integer_parsing_edge_cases():
+        """Test edge cases in integer parsing."""
+        test_cases = [
+            ("0", "SUM=0"),  # Zero
+            ("+1", "SUM=0"),  # Plus sign (invalid, should be ignored)
+            ("-0", "SUM=0"),  # Negative zero
+            ("00123", "SUM=123"),  # Leading zeros
+            ("-00456", "SUM=-456"),  # Negative with leading zeros
+            ("123abc", "SUM=0"),  # Number with letters (invalid)
+            ("abc123", "SUM=0"),  # Letters with number (invalid)
+            ("12.34", "SUM=0"),  # Decimal (invalid)
+            ("1e10", "SUM=0"),  # Scientific notation (invalid)
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+            assert code == 0, f"Failed with input '{input_text}': {err}"
+>           assert out.strip() == expected, f"Expected {expected}, got {out.strip()} for input '{input_text}'"
+E           AssertionError: Expected SUM=0, got SUM=1 for input '+1'
+E           assert 'SUM=1' == 'SUM=0'
+E             
+E             - SUM=0
+E             ?     ^
+E             + SUM=1
+E             ?     ^
+
+/tests/test_outputs.py:695: AssertionError
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-abgsi6gd'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-j52s7vg8'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      65     10    85%
+--------------------------------
+TOTAL           65     10    85%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_security_constraints - FileNotFoundErro...
+FAILED ../tests/test_outputs.py::test_path_validation - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_fuzzing_resilience - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_integer_parsing_edge_cases - AssertionE...
+======== 4 failed, 39 passed, 1 skipped, 2 warnings in 78.59s (0:01:18) ========
+Wrote JSON report to /logs/verifier/coverage/coverage.json
+Tests failed. Check logs for details.
+Pytest exit code: 1
+Coverage exit code: 2
+Performance test exit code: 1

@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@f94accdb8c7a:/app# ls -la /data/input/ 2>&1 | head -20
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 3 root root 4096 Dec 29 14:42 ..
+root@f94accdb8c7a:/app# ls -la /keys/
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 15:13 ..
+-rw-r--r-- 1 root root 1704 Dec 29 14:42 private.pem
+-rw-r--r-- 1 root root  451 Dec 29 14:42 public.pem
+root@f94accdb8c7a:/app# ls -la /app/output/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 14:42 ..
+root@f94accdb8c7a:/app# find /data/input/ -type f -o -type d -o -type l 2>&1 | head -30
+/data/input/
+root@f94accdb8c7a:/app# python3 --version
+Python 3.13.11
+root@f94accdb8c7a:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

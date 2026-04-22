@@ -1,0 +1,22 @@
+New Terminal Output:
+
+root@5cd52bf2bce1:/app# ls -la /data/events/
+total 12
+drwxr-xr-x 2 root root 4096 Dec 29 22:20 .
+drwxr-xr-x 3 root root 4096 Dec 29 22:20 ..
+-rw-r--r-- 1 root root  205 Dec 29 22:20 test.ndjson
+root@5cd52bf2bce1:/app# rm -rf /data/events/* /app/output/*
+root@5cd52bf2bce1:/app# cat > /data/events/events1.ndjson << 'EOF'
+> {"event_id":"evt-001","op":"credit","account":"Alice","amount":100}
+> {"event_id":"evt-002","op":"credit","account":"bob","amount":50}
+> {"event_id":"evt-003","op":"debit","account":"Alice","amount":30}
+> EOF
+root@5cd52bf2bce1:/app# cat > /data/events/events10.ndjson << 'EOF'
+> {"event_id":"evt-004","op":"credit","account":"alice","amount":200}
+> {"event_id":"evt-001","op":"credit","account":"Alice","amount":999}
+> EOF
+root@5cd52bf2bce1:/app# cat > /data/events/events2.ndjson << 'EOF'
+> {"event_id":"evt-005","op":"credit","account":"Charlie","amount":75}
+> EOF
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app#

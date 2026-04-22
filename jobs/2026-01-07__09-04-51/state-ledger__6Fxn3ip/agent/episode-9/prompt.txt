@@ -1,0 +1,7 @@
+New Terminal Output:
+
+root@3c20fb64fd12:/app# awk -F'|' 'NF!=5 {print "Invalid line " NR ": " $0}' /app/output.txt | head -5
+root@3c20fb64fd12:/app# awk -F'|' '{if($5=="") print "Empty operand at line " NR}' /app/output.txt
+root@3c20fb64fd12:/app# file /app/output.txt
+bash: file: command not found
+root@3c20fb64fd12:/app#

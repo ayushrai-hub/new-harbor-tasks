@@ -1,0 +1,85 @@
+{
+    "id": "5b28bc0c-3600-4ef2-9be9-0b6103baf701",
+    "task_name": "hello-world",
+    "trial_name": "hello-world__jgsLrWH",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-31__18-59-53/hello-world__jgsLrWH",
+    "task_id": {
+        "path": "harbor_tasks/hello-world"
+    },
+    "source": null,
+    "task_checksum": "9a8b213dcbfffe84255364907586f183d9ac99ce22c43a0ca7ba729702c1ad14",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/hello-world",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "hello-world__jgsLrWH",
+        "trials_dir": "jobs/2025-12-31__18-59-53",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "706faf51-a5a3-4f46-9800-eae903a8eb34"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "CancelledError",
+        "exception_message": "",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 367, in run\n    await self._run_verification()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 250, in _run_verification\n    await self._verify_with_retry()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 189, in async_wrapped\n    return await copy(fn, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 111, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 153, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/_utils.py\", line 99, in inner\n    return call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 400, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 114, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 268, in _verify_with_retry\n    self._result.verifier_result = await asyncio.wait_for(\n                                   ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/verifier/verifier.py\", line 93, in verify\n    result = await self._environment.exec(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 261, in exec\n    return await self._run_docker_compose_command(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker.py\", line 144, in _run_docker_compose_command\n    stdout_bytes, stderr_bytes = await process.communicate()\n                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/subprocess.py\", line 201, in communicate\n    stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/subprocess.py\", line 181, in _read_stream\n    output = await stream.read()\n             ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 706, in read\n    block = await self.read(self._limit)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 713, in read\n    await self._wait_for_data('read')\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/streams.py\", line 545, in _wait_for_data\n    await self._waiter\nasyncio.exceptions.CancelledError\n",
+        "occurred_at": "2025-12-31T18:59:59.199943"
+    },
+    "started_at": "2025-12-31T18:59:53.729675",
+    "finished_at": "2025-12-31T19:00:00.610151",
+    "environment_setup": {
+        "started_at": "2025-12-31T18:59:53.730377",
+        "finished_at": "2025-12-31T18:59:58.694256"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-31T18:59:58.694453",
+        "finished_at": "2025-12-31T18:59:58.694587"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-31T18:59:58.694630",
+        "finished_at": "2025-12-31T18:59:58.885877"
+    },
+    "verifier": {
+        "started_at": "2025-12-31T18:59:58.886136",
+        "finished_at": "2025-12-31T18:59:59.193075"
+    }
+}

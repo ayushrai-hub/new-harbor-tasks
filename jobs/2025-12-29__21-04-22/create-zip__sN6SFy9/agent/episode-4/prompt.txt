@@ -1,0 +1,30 @@
+New Terminal Output:
+
+root@6c2f1e1e2f3e:/app# cp /app/output/archive.zip /tmp/archive1.zip
+root@6c2f1e1e2f3e:/app# cp /app/output/manifest.json /tmp/manifest1.json
+root@6c2f1e1e2f3e:/app# python3 /app/build_archive.py
+Collecting paths from input directory...
+Found 0 entries
+Creating deterministic archive...
+Archive created: /app/output/archive.zip
+Generating manifest...
+Manifest created: /app/output/manifest.json
+Signing archive...
+Signature created: /app/output/archive.sig
+Verifying all outputs...
+Verification file created: /app/output/verification.json
+
+Done!
+root@6c2f1e1e2f3e:/app# diff /tmp/archive1.zip /app/output/archive.zip && echo 'Archive is deterministic!'
+Archive is deterministic!
+root@6c2f1e1e2f3e:/app# diff /tmp/manifest1.json /app/output/manifest.json && echo 'Manifest is deterministic!'
+Manifest is deterministic!
+root@6c2f1e1e2f3e:/app# cat /app/output/verification.json
+{
+  "all_hashes_valid": true,
+  "archive_integrity": true,
+  "manifest_consistency": true,
+  "signature_valid": true,
+  "verification_timestamp": "1980-01-01T00:00:00Z"
+}
+root@6c2f1e1e2f3e:/app#

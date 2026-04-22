@@ -1,0 +1,195 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 32 items
+
+../tests/test_outputs.py .......F..........FF.FFF.FF.....                [100%]
+
+=================================== FAILURES ===================================
+_________________ TestOutputFormat.test_operands_are_integers __________________
+
+self = <test_outputs.TestOutputFormat object at 0xffffb233b9b0>
+
+    def test_operands_are_integers(self):
+        """Operand values must be integers."""
+        for rec in parse_all(get_output()):
+            if rec is None:
+                continue
+>           assert rec["operand"].lstrip("-").isdigit(), f"Invalid operand: {rec['operand']}"
+E           AssertionError: Invalid operand: vault_a
+E           assert False
+E            +  where False = <built-in method isdigit of str object at 0xffffb28499e0>()
+E            +    where <built-in method isdigit of str object at 0xffffb28499e0> = 'vault_a'.isdigit
+E            +      where 'vault_a' = <built-in method lstrip of str object at 0xffffb28499e0>('-')
+E            +        where <built-in method lstrip of str object at 0xffffb28499e0> = 'vault_a'.lstrip
+
+/tests/test_outputs.py:104: AssertionError
+_________________ TestStateValidity.test_state_never_negative __________________
+
+self = <test_outputs.TestStateValidity object at 0xffffb2290190>
+
+    def test_state_never_negative(self):
+        """State must never go below 0."""
+        states = {}
+        for r in parse_all(get_output()):
+            if r is None:
+                continue
+            ent = r["entity"]
+            op = r["operation"]
+>           operand = int(r["operand"])
+                      ^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'vault_a'
+
+/tests/test_outputs.py:232: ValueError
+________________ TestStateValidity.test_state_never_exceeds_max ________________
+
+self = <test_outputs.TestStateValidity object at 0xffffb22902d0>
+
+    def test_state_never_exceeds_max(self):
+        """State must never exceed 1,000,000."""
+        states = {}
+        for r in parse_all(get_output()):
+            if r is None:
+                continue
+            ent = r["entity"]
+            op = r["operation"]
+>           operand = int(r["operand"])
+                      ^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'vault_a'
+
+/tests/test_outputs.py:256: ValueError
+________________ TestSpecificScenarios.test_epoch_decay_and_add ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffffb2290690>
+
+    def test_epoch_decay_and_add(self):
+        """I3: Epoch Decay (5%) every T=100 happens BEFORE records at T=100."""
+        # T=90: vault_a SET 10000
+        # T=100: Decay -> 10000 * 0.95 = 9500
+        # T=100: ADD 500 -> 10000
+        # T=110: vault_c SYNC vault_a -> 10000
+        recs = parse_all(get_output())
+        # Check vault_a at T=100
+        a_100 = [r for r in recs if r["entity"] == "vault_a" and r["time"] == "100"][0]
+>       assert int(a_100["operand"]) == 10000, f"Vault_a should be 10000 after decay+ADD, got {a_100['operand']}"
+E       AssertionError: Vault_a should be 10000 after decay+ADD, got 500
+E       assert 500 == 10000
+E        +  where 500 = int('500')
+
+/tests/test_outputs.py:327: AssertionError
+____________ TestSpecificScenarios.test_transaction_rollback_logic _____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffffb2290550>
+
+    def test_transaction_rollback_logic(self):
+        """I2: TX Group tx_f1 should fail and rollback, leaving vault_b at 500."""
+        # T=30: tx_v1 (Valid) -> vault_b = 500
+        # T=40: tx_f1 (Fails Assertion) -> vault_b XFER vault_c 100, vault_c ASSERT 999
+        # Result: tx_f1 discarded.
+        # T=50: ASSERT 500 (No output, but validation of simulation)
+        # We check vault_b before T=100 decay.
+        recs = parse_all(get_output())
+        ids = {r["record_id"] for r in recs if r}
+        assert "r007" not in ids, "r007 should be rolled back"
+        assert "r008" not in ids, "r008 should be rolled back"
+    
+        # Check vault_b state at next operation
+        # T=150: tx_v2 members... but wait, let's look at T=100 decay
+        # b was 500. T=100 Decay -> 500 * 0.95 = 475.
+        # T=150: tx_v2 starts. r015 (SYNC vault_a) -> vault_a is 2000.
+        # So b becomes 2000.
+        # Let's find r015.
+        r015 = [r for r in recs if r["record_id"] == "r015"][0]
+>       assert int(r015["operand"]) == 2000
+               ^^^^^^^^^^^^^^^^^^^^
+E       ValueError: invalid literal for int() with base 10: 'vault_a'
+
+/tests/test_outputs.py:348: ValueError
+__________________ TestSpecificScenarios.test_sync_operation ___________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffffb1f3cb00>
+
+    def test_sync_operation(self):
+        """SYNC must copy state from target."""
+        # T=110: r012 (vault_c SYNC vault_a)
+        # vault_a was 10000.
+        recs = parse_all(get_output())
+        r012 = [r for r in recs if r["record_id"] == "r012"][0]
+>       assert int(r012["operand"]) == 10000
+               ^^^^^^^^^^^^^^^^^^^^
+E       ValueError: invalid literal for int() with base 10: 'vault_a'
+
+/tests/test_outputs.py:356: ValueError
+_______________ TestSpecificScenarios.test_multi_entity_tx_group _______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffffb22df2f0>
+
+    def test_multi_entity_tx_group(self):
+        """Transactions across entities must atomic."""
+        # tx_v2: a SET 2000, b SYNC a, b ASSERT 2000
+        recs = parse_all(get_output())
+        v2_recs = [r for r in recs if r["record_id"] in ("r014", "r015")]
+        assert len(v2_recs) == 2
+        for r in v2_recs:
+>           assert int(r["operand"]) == 2000
+                   ^^^^^^^^^^^^^^^^^
+E           ValueError: invalid literal for int() with base 10: 'vault_a'
+
+/tests/test_outputs.py:373: ValueError
+_______________ TestSpecificScenarios.test_global_decay_at_t200 ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffffb233bbd0>
+
+    def test_global_decay_at_t200(self):
+        """Decay at T=200."""
+        # T=150: vault_a = 2000, vault_b = 2000
+        # T=200: Decay -> 2000 * 0.95 = 1900
+        # T=200: r017 (vault_a SUB 100) -> 1800
+        # T=200: r018 (vault_b SYNC vault_a) -> 1800
+        recs = parse_all(get_output())
+        r017 = [r for r in recs if r["record_id"] == "r017"][0]
+>       assert int(r017["operand"]) == 1800
+E       AssertionError: assert 100 == 1800
+E        +  where 100 = int('100')
+
+/tests/test_outputs.py:383: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+FAILED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+FAILED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+FAILED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+========================= 8 failed, 24 passed in 0.24s =========================
+Tests failed with status 1

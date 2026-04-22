@@ -1,0 +1,8 @@
+New Terminal Output:
+
+root@3c20fb64fd12:/app# grep 'ASSERT' /app/output.txt
+root@3c20fb64fd12:/app# grep ':' /app/output.txt | head -5
+root@3c20fb64fd12:/app# awk -F'|' '{print $1}' /app/output.txt | awk 'NR>1 && $1<prev {print "Out of order: line " NR} {prev=$1}'
+root@3c20fb64fd12:/app# hexdump -C /app/output.txt | head -20
+bash: hexdump: command not found
+root@3c20fb64fd12:/app#

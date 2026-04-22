@@ -1,0 +1,39 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# ls -la /var/lib/mock-mysql/
+total 16
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 .
+drwxr-xr-x 1 root root 4096 Dec 24 18:00 ..
+-rw-r--r-- 1 root root  368 Dec 24 09:48 sample.sql
+root@fd4bcc41208d:/app# cat /var/lib/mock-mysql/sample.sql
+-- MySQL Mock Database Dump
+-- Server version: 8.0.0-mock
+
+CREATE DATABASE IF NOT EXISTS testdb;
+USE testdb;
+
+CREATE TABLE users (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users VALUES (1, 'Alice', '2024-01-01 00:00:00');
+INSERT INTO users VALUES (2, 'Bob', '2024-01-02 00:00:00');
+
+-- Dump completed
+root@fd4bcc41208d:/app# echo "Testing current script..."
+Testing current script...
+root@fd4bcc41208d:/app# /usr/local/bin/mysql_backup.sh
+/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail
+root@fd4bcc41208d:/app# echo "Exit code: $?"
+Exit code: 2
+root@fd4bcc41208d:/app# ls -la /backups/mysql/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 .
+drwxr-xr-x 3 root root 4096 Dec 24 09:48 ..
+root@fd4bcc41208d:/app# ls -la /var/log/mysql-backup/
+total 12
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 .
+drwxr-xr-x 1 root root 4096 Dec 24 09:48 ..
+root@fd4bcc41208d:/app#

@@ -1,0 +1,21 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# ls -la /etc/cron.d/mysql-backup
+-rw-r--r-- 1 root root 162 Dec 23 20:08 /etc/cron.d/mysql-backup
+root@fd4bcc41208d:/app# echo "Testing in minimal cron-like environment..."
+Testing in minimal cron-like environment...
+root@fd4bcc41208d:/app# env -i PATH=/usr/bin:/bin HOME=/root /usr/local/bin/mysql_backup.sh
+root@fd4bcc41208d:/app# echo "Exit code: $?"
+Exit code: 0
+root@fd4bcc41208d:/app# ls -la /backups/mysql/ | tail -3
+-rw-r--r-- 1 root root  267 Dec 24 18:01 backup_20251224_180141_594509251.sql.gz
+-rw-r--r-- 1 root root  267 Dec 24 18:01 backup_20251224_180158_550644050.sql.gz
+-rw-r--r-- 1 root root  267 Dec 24 18:02 backup_20251224_180214_250572460.sql.gz
+root@fd4bcc41208d:/app# echo "Testing concurrent execution locking..."
+Testing concurrent execution locking...
+root@fd4bcc41208d:/app# (/usr/local/bin/mysql_backup.sh & sleep 0.1 && /usr/local/bin/mysql_backup.sh) 2>&1 | grep -E '(Starting|completed|flock)' || echo "Lock
+ test completed"
+Lock test completed
+root@fd4bcc41208d:/app# ls -la /backups/mysql/ | wc -l
+8
+root@fd4bcc41208d:/app#

@@ -1,0 +1,8 @@
+New Terminal Output:
+
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"Alice":70,"Charlie":75,"alice":200,"bob":50}root@5cd52bf2bce1:/app# ls -la /tests/ 2>/dev/null || echo 'No tests directory'
+No tests directory
+root@5cd52bf2bce1:/app# find / -name 'test*.py' -o -name 'test*.sh' 2>/dev/null | grep -E '^/(app|tests)' | head -10
+

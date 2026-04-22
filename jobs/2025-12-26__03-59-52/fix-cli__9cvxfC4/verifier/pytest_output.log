@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 29 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks PASSED [  3%]
+../tests/test_outputs.py::test_all_negative PASSED                       [  6%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored PASSED      [ 10%]
+../tests/test_outputs.py::test_empty_file PASSED                         [ 13%]
+../tests/test_outputs.py::test_large_numbers PASSED                      [ 17%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored PASSED      [ 20%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 24%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 27%]
+../tests/test_outputs.py::test_large_file PASSED                         [ 31%]
+../tests/test_outputs.py::test_max_int64 PASSED                          [ 34%]
+../tests/test_outputs.py::test_invalid_arguments PASSED                  [ 37%]
+../tests/test_outputs.py::test_unicode_characters PASSED                 [ 41%]
+../tests/test_outputs.py::test_carriage_returns PASSED                   [ 44%]
+../tests/test_outputs.py::test_very_long_line PASSED                     [ 48%]
+../tests/test_outputs.py::test_multiple_spaces PASSED                    [ 51%]
+../tests/test_outputs.py::test_leading_zeros PASSED                      [ 55%]
+../tests/test_outputs.py::test_empty_lines_at_start_and_end PASSED       [ 58%]
+../tests/test_outputs.py::test_single_number PASSED                      [ 62%]
+../tests/test_outputs.py::test_very_large_sum PASSED                     [ 65%]
+../tests/test_outputs.py::test_performance PASSED                        [ 68%]
+../tests/test_outputs.py::test_help_flag PASSED                          [ 72%]
+../tests/test_outputs.py::test_large_file_handling PASSED                [ 75%]
+../tests/test_outputs.py::test_mixed_line_endings PASSED                 [ 79%]
+../tests/test_outputs.py::test_unicode_whitespace PASSED                 [ 82%]
+../tests/test_outputs.py::test_file_with_bom PASSED                      [ 86%]
+../tests/test_outputs.py::test_symlink_handling PASSED                   [ 89%]
+../tests/test_outputs.py::test_file_descriptor_leak PASSED               [ 93%]
+../tests/test_outputs.py::test_memory_usage PASSED                       [ 96%]
+../tests/test_outputs.py::test_error_messages PASSED                     [100%]/home/ciuser/.local/lib/python3.13/site-packages/coverage/control.py:957: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.13.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-31syu5b1'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      66     10    85%
+--------------------------------
+TOTAL           66     10    85%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+======================== 29 passed, 1 warning in 44.88s ========================

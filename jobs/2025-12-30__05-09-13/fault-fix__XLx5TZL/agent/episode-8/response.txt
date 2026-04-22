@@ -1,0 +1,27 @@
+{
+  "analysis": "Perfect! Crash recovery is working: 1) Detected truncated WAL record ('Truncated checksum in WAL, ignoring rest'), 2) Recovered from snapshot 2, 3) Continued processing commands correctly. The system handled the simulated crash gracefully. Let me verify the recovered state.",
+  "plan": "I'll verify: 1) Final state after recovery, 2) That snapshot 3 was recreated correctly, 3) CURRENT pointer is updated, 4) All commands are properly tracked. Then I'll test one more edge case - empty command directory.",
+  "commands": [
+    {
+      "keystrokes": "cat /app/output/CURRENT\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat /app/output/snapshots/3/state.json\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat /app/output/applied.idx\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "rm -rf /data/commands/* /app/output/*\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "python3 /app/state_machine.py 2>&1\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": false
+}

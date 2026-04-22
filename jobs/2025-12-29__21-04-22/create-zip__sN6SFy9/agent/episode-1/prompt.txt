@@ -1,0 +1,47 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+- Extra text detected after JSON object
+
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+root@6c2f1e1e2f3e:/app# ls -la
+total 12
+drwxr-xr-x 1 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 15:34 ..
+drwxr-xr-x 2 root root 4096 Dec 29 14:42 output
+root@6c2f1e1e2f3e:/app# ls -la /data/input/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 3 root root 4096 Dec 29 14:42 ..
+root@6c2f1e1e2f3e:/app# find /data/input/ -type f -o -type d -o -type l
+/data/input/
+root@6c2f1e1e2f3e:/app# ls -la /keys/
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 15:34 ..
+-rw-r--r-- 1 root root 1704 Dec 29 14:42 private.pem
+-rw-r--r-- 1 root root  451 Dec 29 14:42 public.pem
+root@6c2f1e1e2f3e:/app# ls -la /app/output/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 29 14:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 14:42 ..
+root@6c2f1e1e2f3e:/app# python3 --version
+Python 3.13.11
+root@6c2f1e1e2f3e:/app# python3 -c "import cryptography; print('cryptography available')"
+cryptography available
+root@6c2f1e1e2f3e:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+

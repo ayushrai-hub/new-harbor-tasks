@@ -1,0 +1,116 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 8 items
+
+../tests/test_outputs.py .FFFFFF.                                        [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_cron_creates_backup ___________________________
+
+    def test_cron_creates_backup():
+        cleanup()
+        before = set(BACKUP_DIR.glob("*.sql.gz"))
+    
+        result = run_cron_job()
+>       assert result.returncode == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=2, stdout='', stderr='/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail\n').returncode
+
+/tests/test_outputs.py:62: AssertionError
+__________________________ test_backup_is_valid_gzip ___________________________
+
+    def test_backup_is_valid_gzip():
+        cleanup()
+        result = run_cron_job()
+>       assert result.returncode == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=2, stdout='', stderr='/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail\n').returncode
+
+/tests/test_outputs.py:83: AssertionError
+_______________________ test_logs_created_and_meaningful _______________________
+
+    def test_logs_created_and_meaningful():
+        cleanup()
+        run_cron_job()
+    
+        logs = list(LOG_DIR.glob("*.log"))
+>       assert len(logs) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:102: AssertionError
+____________________ test_multiple_runs_create_unique_files ____________________
+
+    def test_multiple_runs_create_unique_files():
+        cleanup()
+    
+        for _ in range(3):
+            run_cron_job()
+    
+        backups = list(BACKUP_DIR.glob("*.sql.gz"))
+        names = [b.name for b in backups]
+    
+>       assert len(backups) == 3
+E       assert 0 == 3
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:122: AssertionError
+_____________________ test_locking_allows_only_one_backup ______________________
+
+    def test_locking_allows_only_one_backup():
+        cleanup()
+        before = set(BACKUP_DIR.glob("*.sql.gz"))
+    
+        p1 = subprocess.Popen(["/usr/local/bin/mysql_backup.sh"])
+        time.sleep(0.05)
+        p2 = subprocess.Popen(["/usr/local/bin/mysql_backup.sh"])
+    
+        p1.wait(timeout=20)
+        p2.wait(timeout=20)
+    
+        after = set(BACKUP_DIR.glob("*.sql.gz"))
+        created = after - before
+    
+        # EXACTLY ONE proves locking
+>       assert len(created) == 1
+E       assert 0 == 1
+E        +  where 0 = len(set())
+
+/tests/test_outputs.py:145: AssertionError
+----------------------------- Captured stderr call -----------------------------
+/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail
+/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail
+_________________ test_failure_is_logged_and_no_backup_created _________________
+
+    def test_failure_is_logged_and_no_backup_created():
+        cleanup()
+    
+        # Temporarily break mysqldump input
+        backup_sql = MOCK_SQL.with_suffix(".bak")
+        MOCK_SQL.rename(backup_sql)
+    
+        try:
+            run_cron_job()
+    
+            backups = list(BACKUP_DIR.glob("*.sql.gz"))
+            assert backups == []
+    
+            logs = list(LOG_DIR.glob("*.log"))
+>           assert any("error" in l.read_text().lower() for l in logs)
+E           assert False
+E            +  where False = any(<generator object test_failure_is_logged_and_no_backup_created.<locals>.<genexpr> at 0xffff8700ca00>)
+
+/tests/test_outputs.py:166: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_cron_file_configuration
+FAILED ../tests/test_outputs.py::test_cron_creates_backup - AssertionError: a...
+FAILED ../tests/test_outputs.py::test_backup_is_valid_gzip - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_logs_created_and_meaningful - assert 0 ...
+FAILED ../tests/test_outputs.py::test_multiple_runs_create_unique_files - ass...
+FAILED ../tests/test_outputs.py::test_locking_allows_only_one_backup - assert...
+FAILED ../tests/test_outputs.py::test_failure_is_logged_and_no_backup_created
+========================= 6 failed, 2 passed in 0.23s ==========================

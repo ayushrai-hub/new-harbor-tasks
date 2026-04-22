@@ -1,0 +1,279 @@
+New Terminal Output:
+
+root@c8af1859f873:/app# python3 - << 'PY'
+> import sys, math, itertools
+> from collections import defaultdict
+>
+> class Record:
+>     __slots__ = ("time","record_id","entity","op","txid","operand","raw")
+>     def __init__(self, time, record_id, entity, op, txid, operand, raw):
+>         self.time = time
+>         self.record_id = record_id
+>         self.entity = entity
+>         self.op = op
+>         self.txid = txid
+>         self.operand = operand
+>         self.raw = raw
+>     def key(self):
+>         return (self.time, self.entity, self.record_id)
+>
+> # R1 Normalize and collect
+> norm_lines = []
+> with open('/app/ledger.log','r', encoding='utf-8', errors='replace') as f:
+>     for line in f:
+>         raw = line.rstrip('\n')
+>         s = raw.strip()
+>         if not s:
+>             continue
+>         while '||' in s:
+>             s = s.replace('||','|')
+>         parts = s.split('|', 4)
+>         if len(parts) < 4:
+>             continue
+>         try:
+>             t = int(parts[0].strip())
+>         except Exception:
+>             norm_lines.append((None, parts[1].strip() if len(parts)>1 else '', None, s))
+>             continue
+>         record_id = parts[1].strip()
+>         entity = parts[2].strip() if len(parts)>2 else ''
+>         opfield = parts[3].strip() if len(parts)>3 else ''
+>         operand = parts[4].strip() if len(parts) >=5 else ''
+>         norm_lines.append((t, record_id, (entity, opfield, operand), s))
+>
+> # R2 Deduplicate by record_id
+> from collections import defaultdict as dd
+> by_rid = dd(list)
+> for entry in norm_lines:
+>     by_rid[entry[1]].append(entry)
+>
+> def is_open_op(opfield):
+  >     return (opfield or '').split(':',1)[0].strip().upper() == 'OPEN'
+>
+> kept_lines = []
+> for rid, entries in by_rid.items():
+>     def sort_key(e):
+>         t, _rid, payload, s = e
+>         opf = payload[1] if payload is not None else None
+>         return (
+>             0 if (opf is not None and is_open_op(opf)) else 1,
+     exp = int((r.operand or >             t if t is not None else 10**18,
+'').strip())
+                        except >             s
+>         )
+>     kept_lines.append(sorted(entries, key=sort_key)[0])
+>
+> # Parse into Record, track malformed txids
+ balances.get(r.entity,0> records = []
+> malformed_by_txid = set()
+> for t, rid, payload, s in kept_lines:
+>     if payload is None or t is None:
+':
+    >         parts = s.split('|', 4)
+ >         opfield = parts[3].strip() if len(parts) >=4 else ''
+      try: x = int>         txid = None
+>         if ':' in opfield:
+>             txid = (opfield.split(':',1)[1] or '').strip() or None
+>         if txid:
+>             malformed_by_txid.add(txid)
+>         continue
+>     entity, opfield, operand = payload
+>     txid = None
+>     op = opfield
+>     if ':' in opfield:
+>         op, txid = opfield.split(':',1)
+>         op = op.strip()
+>         txid = txid.strip() or None
+>     opu = op.strip().upper()
+>     if not rid or not entity or not opu:
+>         if txid:
+>             malformed_by_txid.add(txid)
+>         continue
+>     records.append(Record(t, rid, entity, opu, txid, operand, s))
+>
+> records.sort(key=lambda r: (r.time, r.entity, r.record_id))
+>
+> # Build TX groups
+> from collections import defaultdict as dd2
+> tx_groups = dd2(list)
+> for r in records:
+>     if r.txid:
+>         tx_groups[r.txid].append(r)
+>
+> # R3 Preliminary lifecycle scan to mark invalid TX groups
+> invalid_txids = set(malformed_by_txid)
+    if collect_output:
+    > state_by_entity = {}
+> for r in records:
+>     st = state_by_entity.get(r.entity, 'never')
+>     viol = False
+>     if r.op == 'OPEN':
+>         if st == 'never':
+>             state_by_entity[r.entity] = 'open'
+>         else:
+>             viol = True
+   >     elif r.op == 'CLOSE':
+y]>         if st == 'open':
+>             state_by_entity[r.entity] = 'closed'
+>         else:
+>             viol = True
+>     else:
+>         if st != 'open':
+>             viol = True
+>     if viol and r.txid:
+>         invalid_txids.add(r.txid)
+           target = (r.operand or>
+> records_r3 = [r for r in records if not (r.txid and r.txid in invalid_txids)]
+>
+> MAXV = 1_000_000
+>
+> def decay_all(open_states, balances):
+>     for e, st in list(open_states.items()):
+>         if st == 'open':
+>             balances[e] = int(math.floor(balances.get(e,0) * 0.95))
+>
+> def run_pass(recs, excluded_txids, collect_output=False):
+>     balances = defaultdict(int)
+>     open_states = defaultdict(lambda: 'never')
+>     outputs = []
+>     recs_sorted = sorted([r for r in recs if not (r.txid and r.txid in excluded_txids)], key=lambda r:(r.time, r.entity, r.record_id))
+(amt.strip())
+                    >     recs_by_time = {t:list(g) for t,g in itertools.groupby(recs_sorted, key=lambda r: r.time)}
+>     new_excluded = set()
+>     for t in sorted(recs_by_time.keys()):
+>         if t % 100 == 0:
+>             decay_all(open_states, balances)
+>         for r in recs_by_time[t]:
+>             st
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+r.operand:
+>                         if r.txid: new_excluded.add(r.txid)
+>                         continue
+>                     target, amt = r.operand.split('|',1)
+>                     target = target.strip()
+>                     try: x = int(amt.strip())
+>                     except Exception:
+>                         if r.txid: new_excluded.add(r.txid)
+>                         continue
+>                     if open_states.get(target,'never') != 'open':
+>                         # non-tx: ignore
+>                         continue
+>                     src_bal = balances.get(r.entity,0)
+>                     tgt_bal = balances.get(target,0)
+>                     t_amt = max(0, min(x, src_bal))
+>                     cap = MAXV - tgt_bal
+>                     actual = max(0, min(t_amt, cap))
+>                     balances[r.entity] = src_bal - actual
+>                     balances[target] = tgt_bal + actual
+>                     if collect_output:
+>                         outputs.append((r.time, r.entity, r.record_id, 'XFER', str(actual)))
+>                 else:
+>                     if r.txid:
+>                         new_excluded.add(r.txid)
+>                     else:
+>                         # unknown non-tx op: ignore
+>                         pass
+>     return new_excluded, outputs
+>
+> # Iteratively exclude failing TXIDs
+> excluded_txids = set(invalid_txids)
+> while True:
+>     newly, _ = run_pass(records_r3, excluded_txids, collect_output=False)
+>     newly -= excluded_txids
+>     if not newly:
+>         break
+>     excluded_txids |= newly
+>
+> # Keep records after excluding TX groups
+> kept_after_tx = [r for r in records_r3 if not (r.txid and r.txid in excluded_txids)]
+>
+> # R5: add repair OPENs for entities involved without OPEN
+> from math import inf
+>
+> def involvement_times(recs):
+>     earliest = {}
+>     for r in recs:
+>         t = r.time
+>         earliest[r.entity] = min(earliest.get(r.entity, inf), t)
+>         if r.op == 'XFER':
+>             target = (r.operand.split('|',1)[0].strip() if r.operand else '')
+>             if target:
+>                 earliest[target] = min(earliest.get(target, inf), t)
+>         elif r.op == 'SYNC':
+>             target = (r.operand or '').strip()
+>             if target:
+>                 earliest[target] = min(earliest.get(target, inf), t)
+>     return earliest
+>
+> has_open = defaultdict(bool)
+> for r in kept_after_tx:
+>     if r.op == 'OPEN':
+>         has_open[r.entity] = True
+>
+> inv = involvement_times(kept_after_tx)
+> repair_open_records = []
+> repair_counter = 1
+> for ent, t in inv.items():
+>     if t != float('inf') and not has_open.get(ent, False):
+>         rid = f"repair-open-{repair_counter}"
+>         repair_counter += 1
+>         repair_open_records.append(Record(t-1, rid, ent, 'OPEN', None, '', f"{t-1}|{rid}|{ent}|OPEN|"))
+>         has_open[ent] = True
+>
+> kept_plus_repairs = kept_after_tx + repair_open_records
+> kept_plus_repairs.sort(key=lambda r:(r.time, r.entity, r.record_id))
+>
+> # R7: add repair CLOSEs for entities left open
+> open_state = defaultdict(lambda:'never')
+> last_time = max([r.time for r in kept_plus_repairs] or [0])
+> for r in kept_plus_repairs:
+>     st = open_state[r.entity]
+>     if r.op == 'OPEN' and st == 'never':
+>         open_state[r.entity] = 'open'
+>     elif r.op == 'CLOSE' and st == 'open':
+>         open_state[r.entity] = 'closed'
+>
+> repair_close_records = []
+> for ent, st in open_state.items():
+>     if st == 'open':
+>         rid = f"repair-close-{ent}"
+>         repair_close_records.append(Record(last_time+1, rid, ent, 'CLOSE', None, '', f"{last_time+1}|{rid}|{ent}|CLOSE|"))
+>
+> final_records = kept_plus_repairs + repair_close_records
+> final_records.sort(key=lambda r:(r.time, r.entity, r.record_id))
+>
+> # Final pass to collect outputs
+> _, outputs = run_pass(final_records, excluded_txids=set(), collect_output=True)
+>
+> with open('/app/output.txt','w', encoding='utf-8') as out:
+>     for t, ent, rid, op, operand in sorted(outputs, key=lambda x:(x[0], x[1], x[2])):
+>         out.write(f"{t}|{rid}|{ent}|{op}|{operand}\n")
+>
+> print("TX groups discarded:", len(excluded_txids))
+> print("Repairs added: opens=", len(repair_open_records), "closes=", len(repair_close_records))
+> print("Output written to /app/output.txt")
+> PY
+TX groups discarded: 3
+Repairs added: opens= 0 closes= 1
+Output written to /app/output.txt
+root@c8af1859f873:/app# sed -n '1,120p' /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|500
+110|r012|vault_c|SYNC|vault_a
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|vault_a
+200|r017|vault_a|SUB|100
+200|r018|vault_b|SYNC|vault_a
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+401|repair-close-extra|extra|CLOSE|0
+root@c8af1859f873:/app# wc -l /app/output.txt
+17 /app/output.txt
+root@c8af1859f873:/app#

@@ -1,0 +1,243 @@
+New Terminal Output:
+
+root@23225b6c95e6:/app# cat > /app/det_archive.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import stat
+> import json
+> import time
+> import binascii
+> import hashlib
+> import unicodedata
+> import zipfile
+> from pathlib import Path
+> from typing import List, Dict, Any, Tuple
+> from cryptography.hazmat.primitives import hashes
+> from cryptography.hazmat.primitives.asymmetric import padding
+> from cryptography.hazmat.primitives.serialization import load_pem_private_key, load_pem_public_key
+> from cryptography.hazmat.primitives.asymmetric import utils as asym_utils
+>
+> INPUT_ROOT = "/data/input"
+> OUTPUT_DIR = "/app/output"
+> ARCHIVE_PATH = os.path.join(OUTPUT_DIR, "archive.zip")
+> MANIFEST_PATH = os.path.join(OUTPUT_DIR, "manifest.json")
+ss_type = zipfile.ZIP_STORED
+  > SIG_PATH = os.path.join(OUTPUT_DIR, "archive.sig")
+> VERIFICATION_PATH = os.path.join(OUTPUT_DIR, "verification.json")
+    > PRIV_KEY_PATH = "/keys/private.pem"
+> PUB_KEY_PATH = "/keys/public.pem"
+>
+t> EPOCH_DT = (1980, 1, 1, 0, 0, 0)
+>
+f> class Entry:
+>     def __init__(self, rel_path: str, abs_path: str, typ: str):
+>         self.rel_path = rel_path
+enco>         self.abs_path = abs_path
+>         self.type = typ  # 'file' | 'directory' | 'symlink'
+>         self.size = 0
+>         self.sha256 = None
+>         self.crc32 = None
+>         self.duplicate_of = None
+>         self.symlink_target = None
+>         self.symlink_target_type = None
+  >         self.symlink_target_resolved = ""
+>
+> def nfc_norm(s: str) -> str:
+            >     return unicodedata.normalize('NFC', s)
+>
+> def to_posix_rel(path: str) -> str:
+>     p = Path(path)
+>     parts = []
+ with open(e.ab>     for part in p.parts:
+>         if part == ".":
+>             continue
+             >         if part == "..":
+fo(ar>             continue
+>         parts.append(nfc_norm(part))
+>     return "/".join(parts)
+     zi.co>
+> def rel_from_root(abs_path: str, root: str) -> str:
+>     rel = os.path.relpath(abs_path, root)
+>     if rel == ".":
+>         return ""
+>     rel = rel.replace("\\", "/")
+>     return to_posix_rel(rel)
+>
+> def scan_entries(root: str) -> List[Entry]:
+>     entries: List[Entry] = []
+[arc>     def recurse(cur_abs: str):
+>         items = []
+
+
+def compute_archi>         with os.scandir(cur_abs) as it:
+>             for de in it:
+>                 name = nfc_norm(de.name)
+ >                 items.append((name, de))
+r>         items.sort(key=lambda t: t[0].encode('utf-8'))
+        >         for name, de in items:
+>             abs_path = os.path.join(cur_abs, de.name)
+>             rel = rel_from_root(abs_path, root)
+>             try:
+>                 st = os.lstat(abs_path)
+>             except FileNotFoundError:
+>                 continue
+>             if stat.S_ISLNK(st.st_mode):
+>                 e = Entry(rel, abs_path, 'symlink')
+>                 try:
+>                     target = os.readlink(abs_path)
+>                 except OSError:
+= "":
+       >                     target = ''
+>                 e.symlink_target = target
+>                 if target.startswith('/'):
+>                     e.symlink_target_type = 'absolute'
+>                     e.symlink_target_resolved = ""
+>                 else:
+>                     target_abs = os.path.normpath(os.path.join(os.path.dirname(abs_path), target))
+>                     if os.path.exists(target_abs):
+>                         e.symlink_target_type = 'relative'
+>                         e.symlink_target_resolved = os.path.realpath(target_abs)
+>                     else:
+>                         e.symlink_target_type = 'broken'
+>                         e.symlink_target_resolved = ""
+>                 entries.append(e)
+>             elif stat.S_ISDIR(st.st_mode):
+>                 e = Entry(rel, abs_path, 'directory')
+>                 entries.append(e)
+>                 recurse(abs_path)
+e.crc3>             elif stat.S_ISREG(st.st_mode):
+>                 e = Entry(rel, abs_path, 'file')
+>                 with open(abs_path, 'rb') as f:
+>                     data = f.read()
+>                 e.size = len(data)
+>                 e.sha256 = hashlib.sha256(data).hexdigest()
+>                 e.crc32 = format(binascii.crc32(data) & 0xffffffff, '08x')
+>                 entries.append(e)
+ >             else:
+>                 pass
+>     recurse(root)
+>     entries.sort(key=lambda e: e.rel_path.encode('utf-8'))
+>     return entries
+>
+ > def build_zip(root: str, entries: List[Entry], out_zip: str) -> Dict[str, zipfile.ZipInfo]:
+           o["t>     os.makedirs(os.path.dirname(out_zip), exist_ok=True)
+>     if os.path.exists(out_zip):
+>         os.remove(out_zip)
+>     zinfo_map: Dict[str, zipfile.ZipInfo] = {}
+>     with zipfile.ZipFile(out_zip, mode='w', compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
+>         zf.comment = b''
+      paths_arr.append(o)
+    paths_arr.s>         for e in entries:
+>             if e.rel_path == "":
+>              
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+endswith('/') else zi.filename
+>                     zip_paths.append(name)
+>                     mode = (zi.external_attr >> 16) & 0o170000
+>                     if zi.filename.endswith('/') or mode == stat.S_IFDIR:
+>                         dirs += 1
+>                     elif mode == stat.S_IFLNK:
+>                         syms += 1
+>                     else:
+>                         files += 1
+>                         total_size_files += zi.file_size
+>                 zip_paths_set = set(zip_paths)
+>             mpaths = manifest.get('paths', [])
+>             m_set = set(p['path'] for p in mpaths)
+>             paths_match = (zip_paths_set == m_set)
+>             counts_match = (
+>                 manifest.get('total_files') == files and
+>                 manifest.get('total_directories') == dirs and
+>                 manifest.get('total_symlinks') == syms and
+>                 manifest.get('total_size') == total_size_files
+>             )
+>             manifest_consistency = paths_match and counts_match
+>         else:
+>             manifest_consistency = False
+>     except Exception:
+>         manifest_consistency = False
+>     try:
+>         with open(manifest_path, 'r', encoding='utf-8') as f:
+>             manifest = json.load(f)
+>         man_by_path = {p['path']: p for p in manifest.get('paths', [])}
+>         ok = True
+>         with zipfile.ZipFile(archive_path, 'r') as zf:
+>             for zi in zf.infolist():
+>                 path = zi.filename[:-1] if zi.filename.endswith('/') else zi.filename
+>                 mpo = man_by_path.get(path)
+>                 if mpo is None:
+>                     ok = False
+>                     break
+>                 mode = (zi.external_attr >> 16) & 0o170000
+>                 if zi.filename.endswith('/') or mode == stat.S_IFDIR:
+>                     if mpo.get('type') != 'directory' or mpo.get('size') != 0:
+>                         ok = False
+>                         break
+>                 elif mode == stat.S_IFLNK:
+>                     if mpo.get('type') != 'symlink':
+>                         ok = False
+>                         break
+>                 else:
+>                     data = zf.read(zi)
+>                     sha = hashlib.sha256(data).hexdigest()
+>                     crc = format(binascii.crc32(data) & 0xffffffff, '08x')
+>                     if not (
+>                         mpo.get('type') == 'file' and
+>                         mpo.get('sha256') == sha and
+>                         mpo.get('crc32') == crc and
+>                         mpo.get('size') == len(data) and
+>                         mpo.get('compressed_size') == zi.compress_size
+>                     ):
+>                         ok = False
+>                         break
+>         all_hashes_valid = ok
+>     except Exception:
+>         all_hashes_valid = False
+>     return {
+>         "signature_valid": bool(signature_valid),
+>         "archive_integrity": bool(archive_integrity),
+>         "manifest_consistency": bool(manifest_consistency),
+>         "all_hashes_valid": bool(all_hashes_valid),
+>         "verification_timestamp": "1980-01-01T00:00:00Z",
+>     }
+>
+> def write_json(path: str, obj: Dict[str, Any]):
+>     write_json_deterministic(path, obj)
+>
+> def main():
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>     entries = scan_entries(INPUT_ROOT)
+>     build_zip(INPUT_ROOT, entries, ARCHIVE_PATH)
+>     arch_sha, arch_crc32, arch_size = compute_archive_hash_crc_size(ARCHIVE_PATH)
+>     manifest = create_manifest(entries, arch_sha, arch_crc32, arch_size)
+>     write_json_deterministic(MANIFEST_PATH, manifest)
+>     sign_archive(ARCHIVE_PATH, PRIV_KEY_PATH, SIG_PATH)
+>     verification = verify_all(ARCHIVE_PATH, MANIFEST_PATH, SIG_PATH, PUB_KEY_PATH)
+>     write_json_deterministic(VERIFICATION_PATH, verification)
+>
+> if __name__ == '__main__':
+>     main()
+> PY
+root@23225b6c95e6:/app# python3 /app/det_archive.py
+root@23225b6c95e6:/app# ls -l /app/output
+total 16
+-rw-r--r-- 1 root root 256 Dec 29 15:32 archive.sig
+-rw-r--r-- 1 root root  22 Dec 29 15:32 archive.zip
+-rw-r--r-- 1 root root 248 Dec 29 15:32 manifest.json
+-rw-r--r-- 1 root root 171 Dec 29 15:32 verification.json
+root@23225b6c95e6:/app# unzip -l /app/output/archive.zip | sed -n '1,50p'
+warning [/app/output/archive.zip]:  zipfile is empty
+Archive:  /app/output/archive.zip
+root@23225b6c95e6:/app# python3 - << 'PY'
+> import json, os, sys
+> for p in ["/app/output/manifest.json", "/app/output/verification.json"]:
+>     with open(p, 'r', encoding='utf-8') as f:
+>         obj = json.load(f)
+>     print(p, 'keys', sorted(obj.keys())[:5], '...')
+> print('sig size', os.path.getsize('/app/output/archive.sig'))
+> PY
+/app/output/manifest.json keys ['archive_crc32', 'archive_hash', 'compressed_size', 'paths', 'total_directories'] ...
+/app/output/verification.json keys ['all_hashes_valid', 'archive_integrity', 'manifest_consistency', 'signature_valid', 'verification_timestamp'] ...
+sig size 256
+root@23225b6c95e6:/app#

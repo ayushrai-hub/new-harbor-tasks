@@ -1,0 +1,23 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# ls -la /app/output/
+total 16
+drwxr-xr-x 3 root root 4096 Dec 29 23:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 23:40 ..
+-rw-r--r-- 1 root root    2 Dec 29 23:42 CURRENT
+-rw-r--r-- 1 root root    0 Dec 29 23:42 commands.wal
+drwxr-xr-x 3 root root 4096 Dec 29 23:42 snapshots
+root@6cf2f3977c7c:/app# cat /app/output/CURRENT 2>&1
+1
+root@6cf2f3977c7c:/app# ls -la /app/output/snapshots/ 2>&1
+total 12
+drwxr-xr-x 3 root root 4096 Dec 29 23:42 .
+drwxr-xr-x 3 root root 4096 Dec 29 23:42 ..
+drwxr-xr-x 2 root root 4096 Dec 29 23:42 1
+root@6cf2f3977c7c:/app# cat /app/output/snapshots/1/state.json 2>&1
+{}root@6cf2f3977c7c:/app# rmdir /data/commands
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1
+Error: /data/commands does not exist
+root@6cf2f3977c7c:/app# echo $?
+1
+root@6cf2f3977c7c:/app#

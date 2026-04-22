@@ -1,0 +1,129 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 49 items
+
+../tests/test_outputs.py ..............................................F [ 95%]
+..                                                                       [100%]
+
+=================================== FAILURES ===================================
+_________________ TestConstraints.test_determinism_bit_for_bit _________________
+
+self = <test_outputs.TestConstraints object at 0xffff8b148690>
+
+    def test_determinism_bit_for_bit(self):
+        """Requirement: Identical input must produce bit-for-bit identical output across multiple runs.
+    
+        This test verifies deterministic patterns in the output:
+        1. No non-deterministic elements (timestamps, random values, etc.)
+        2. Strict ordering (already tested in test_no_randomness_in_output)
+        3. Consistent field formats
+    
+        NOTE: True bit-for-bit determinism requires running the solution twice and comparing
+        outputs byte-for-byte. This test verifies deterministic patterns as a proxy.
+        Full determinism testing would require test infrastructure to run the solution multiple times.
+        """
+        output = get_output()
+        output_bytes = OUTPUT_FILE.read_bytes()
+    
+        # Check 1: No obvious non-deterministic patterns
+        # Check for timestamps (common non-deterministic patterns)
+        import re
+        # Look for timestamp-like patterns (e.g., Unix timestamps, ISO dates)
+        timestamp_patterns = [
+            r'\d{10,}',  # Unix timestamp (10+ digits)
+            r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}',  # ISO 8601
+            r'\d{4}/\d{2}/\d{2}',  # Date format
+        ]
+    
+        # Parse output to check fields
+        records = parse_all(output)
+        for r in records:
+            if r is None:
+                continue
+            # Check that time field is deterministic (should be from input or calculated deterministically)
+            # Time should be an integer, not a timestamp
+            time_str = r["time"]
+            assert time_str.isdigit() or (time_str.startswith("-") and time_str[1:].isdigit()), \
+                f"Time field should be an integer (deterministic), got: {time_str}"
+    
+            # Check that record_id doesn't contain random elements
+            record_id = r["record_id"]
+            # Record IDs should be deterministic (from input or synthetic with predictable format)
+            # Synthetic repair records have predictable format: repair-open-N, repair-close-{entity}
+            if record_id.startswith("repair-"):
+                # Verify format is deterministic
+                if record_id.startswith("repair-open-"):
+                    # Should be repair-open-N where N is a number
+                    parts = record_id.split("-")
+                    assert len(parts) == 3 and parts[2].isdigit(), \
+                        f"repair-open record_id should be 'repair-open-N', got: {record_id}"
+                elif record_id.startswith("repair-close-"):
+                    # Should be repair-close-{entity} where entity is deterministic
+                    parts = record_id.split("-", 2)
+                    assert len(parts) == 3, \
+                        f"repair-close record_id should be 'repair-close-{{entity}}', got: {record_id}"
+    
+        # Check 2: Verify output encoding is consistent (UTF-8)
+        try:
+>           output.decode('utf-8')
+            ^^^^^^^^^^^^^
+E           AttributeError: 'str' object has no attribute 'decode'. Did you mean: 'encode'?
+
+/tests/test_outputs.py:1117: AttributeError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_discard_lines_with_fewer_than_4_fields
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_state_clamping_1m
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_markers_removed
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_mul_operation_semantics
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_target_side_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_timing
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_earliest_time
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_lexicographic_raw_line
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_reading_tests_directory
+FAILED ../tests/test_outputs.py::TestConstraints::test_determinism_bit_for_bit
+========================= 1 failed, 48 passed in 0.15s =========================

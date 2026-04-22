@@ -1,0 +1,14 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+- Extra text detected after JSON object
+
+New Terminal Output:
+
+root@002d808f2f75:/app# od -An -tc /etc/cron.d/mysql-backup | tail -2
+   h       >   /   d   e   v   /   n   u   l   l       2   >   &
+   1  \n
+root@002d808f2f75:/app# wc -l /etc/cron.d/mysql-backup
+5 /etc/cron.d/mysql-backup
+root@002d808f2f75:/app# tail -c 1 /etc/cron.d/mysql-backup | od -An -tc
+  \n
+root@002d808f2f75:/app#

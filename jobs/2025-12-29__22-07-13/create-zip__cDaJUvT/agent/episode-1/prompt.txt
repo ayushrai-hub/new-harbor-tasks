@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+root@32161feb0f11:/app# python3 /app/build_archive.py
+python3: can't open file '/app/build_archive.py': [Errno 2] No such file or directory
+root@32161feb0f11:/app# ls -l /app/output
+total 0
+root@32161feb0f11:/app# python3 - << 'PY'
+> import json, os, hashlib, binascii
+> from pathlib import Path
+> out = Path('/app/output')
+> for p in ['archive.zip','manifest.json','archive.sig','verification.json']:
+>     q = out/p
+>     print(p, 'exists' if q.exists() else 'missing', 'size', q.stat().st_size if q.exists() else -1)
+> if (out/'archive.zip').exists():
+>     data = (out/'archive.zip').read_bytes()
+>     print('archive.zip sha256', hashlib.sha256(data).hexdigest())
+>     print('archive.zip crc32', f"{(binascii.crc32(data)&0xffffffff):08x}")
+> PY
+archive.zip missing size -1
+manifest.json missing size -1
+archive.sig missing size -1
+verification.json missing size -1
+root@32161feb0f11:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

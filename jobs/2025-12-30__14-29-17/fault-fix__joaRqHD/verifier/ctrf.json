@@ -1,0 +1,512 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 54,
+            "passed": 52,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767085178.2567344,
+            "stop": 1767085178.423751
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.0005730420234613121,
+                "start": 1767085178.3578265,
+                "stop": 1767085178.3586266,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_file_exists",
+                "status": "passed",
+                "duration": 0.00030220806365832686,
+                "start": 1767085178.3588102,
+                "stop": 1767085178.3592308,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshots_directory_exists",
+                "status": "passed",
+                "duration": 0.00014549895422533154,
+                "start": 1767085178.3593285,
+                "stop": 1767085178.3595357,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_file_exists",
+                "status": "passed",
+                "duration": 0.0002245419891551137,
+                "start": 1767085178.3596137,
+                "stop": 1767085178.3599,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_exists",
+                "status": "passed",
+                "duration": 0.00013370899250730872,
+                "start": 1767085178.3599844,
+                "stop": 1767085178.3601696,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_commands_actually_processed",
+                "status": "passed",
+                "duration": 0.00012312503531575203,
+                "start": 1767085178.3602357,
+                "stop": 1767085178.3604105,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_correctness",
+                "status": "passed",
+                "duration": 0.0002238340093754232,
+                "start": 1767085178.3604693,
+                "stop": 1767085178.360749,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_valid_commands",
+                "status": "passed",
+                "duration": 0.00017025001579895616,
+                "start": 1767085178.3608246,
+                "stop": 1767085178.361047,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.0001455830642953515,
+                "start": 1767085178.3611057,
+                "stop": 1767085178.3613038,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_commands_handled",
+                "status": "passed",
+                "duration": 0.00012733391486108303,
+                "start": 1767085178.3613634,
+                "stop": 1767085178.3615391,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_versions_monotonic",
+                "status": "passed",
+                "duration": 0.00012558401795104146,
+                "start": 1767085178.3615963,
+                "stop": 1767085178.3617709,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_versions_gap_free",
+                "status": "passed",
+                "duration": 0.0001240830752067268,
+                "start": 1767085178.361827,
+                "stop": 1767085178.361999,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_points_to_valid_snapshot",
+                "status": "passed",
+                "duration": 0.0001718329731374979,
+                "start": 1767085178.3621576,
+                "stop": 1767085178.3623815,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_points_to_highest_snapshot",
+                "status": "passed",
+                "duration": 0.00014108396135270596,
+                "start": 1767085178.3624523,
+                "stop": 1767085178.3626435,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_append_only",
+                "status": "passed",
+                "duration": 0.0001700000138953328,
+                "start": 1767085178.3627005,
+                "stop": 1767085178.3629413,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_replay_info",
+                "status": "passed",
+                "duration": 0.0001470819697715342,
+                "start": 1767085178.3630376,
+                "stop": 1767085178.36324,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_no_false_positives",
+                "status": "passed",
+                "duration": 0.0001395419822074473,
+                "start": 1767085178.3633053,
+                "stop": 1767085178.3634944,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_index_no_false_negatives",
+                "status": "passed",
+                "duration": 0.0001360829919576645,
+                "start": 1767085178.3635542,
+                "stop": 1767085178.3637412,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_input_handling",
+                "status": "passed",
+                "duration": 0.00021474994719028473,
+                "start": 1767085178.3637989,
+                "stop": 1767085178.3640642,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_json_handling",
+                "status": "passed",
+                "duration": 0.000183790922164917,
+                "start": 1767085178.3641708,
+                "stop": 1767085178.364419,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_fields_handling",
+                "status": "passed",
+                "duration": 0.00013662496348842978,
+                "start": 1767085178.364497,
+                "stop": 1767085178.364687,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_determinism",
+                "status": "passed",
+                "duration": 0.00013212504563853145,
+                "start": 1767085178.3647501,
+                "stop": 1767085178.3649342,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_lock_files",
+                "status": "passed",
+                "duration": 0.0006578760803677142,
+                "start": 1767085178.3649955,
+                "stop": 1767085178.365713,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_database_files",
+                "status": "passed",
+                "duration": 0.00048449996393173933,
+                "start": 1767085178.36578,
+                "stop": 1767085178.3663256,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_completeness",
+                "status": "passed",
+                "duration": 0.00016741699073463678,
+                "start": 1767085178.3663898,
+                "stop": 1767085178.3666086,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_never_points_to_incomplete_snapshot",
+                "status": "passed",
+                "duration": 0.00016762595623731613,
+                "start": 1767085178.3666706,
+                "stop": 1767085178.3668969,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_detects_truncated_records",
+                "status": "passed",
+                "duration": 0.00013216596562415361,
+                "start": 1767085178.3669558,
+                "stop": 1767085178.367158,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_supports_recovery",
+                "status": "passed",
+                "duration": 0.00013262301217764616,
+                "start": 1767085178.3672233,
+                "stop": 1767085178.3674064,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_snapshot_atomic_publication",
+                "status": "passed",
+                "duration": 0.00021804001880809665,
+                "start": 1767085178.3674629,
+                "stop": 1767085178.3677394,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_current_atomic_update",
+                "status": "passed",
+                "duration": 0.00014224904589354992,
+                "start": 1767085178.3678033,
+                "stop": 1767085178.3680036,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_atomic_append",
+                "status": "passed",
+                "duration": 0.00015670794527977705,
+                "start": 1767085178.3680694,
+                "stop": 1767085178.3682828,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_commands_directory_exit_code",
+                "status": "passed",
+                "duration": 0.0001265000319108367,
+                "start": 1767085178.3683434,
+                "stop": 1767085178.368519,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_unreadable_files",
+                "status": "passed",
+                "duration": 0.00014254299458116293,
+                "start": 1767085178.368576,
+                "stop": 1767085178.3687723,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_invalid_utf8",
+                "status": "passed",
+                "duration": 0.00012408301699906588,
+                "start": 1767085178.3688285,
+                "stop": 1767085178.369004,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_bit_for_bit_determinism",
+                "status": "passed",
+                "duration": 0.0001328759826719761,
+                "start": 1767085178.3690696,
+                "stop": 1767085178.3692508,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_deterministic_format",
+                "status": "passed",
+                "duration": 0.00014304096112027764,
+                "start": 1767085178.3693104,
+                "stop": 1767085178.3695102,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_from_wal",
+                "status": "passed",
+                "duration": 0.00018366798758506775,
+                "start": 1767085178.3695693,
+                "stop": 1767085178.3698113,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_ignores_incomplete_wal_records",
+                "status": "passed",
+                "duration": 0.00013349996879696846,
+                "start": 1767085178.3698728,
+                "stop": 1767085178.370076,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_recovery_protocol_completeness",
+                "status": "passed",
+                "duration": 0.00019329198403283954,
+                "start": 1767085178.370133,
+                "stop": 1767085178.3703828,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_lock_free_concurrency_guarantees",
+                "status": "passed",
+                "duration": 0.000139417068567127,
+                "start": 1767085178.370441,
+                "stop": 1767085178.370637,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_modification_of_input_files",
+                "status": "passed",
+                "duration": 0.0001247500185854733,
+                "start": 1767085178.370693,
+                "stop": 1767085178.3708756,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_extra_files_outside_output",
+                "status": "passed",
+                "duration": 0.00020587595645338297,
+                "start": 1767085178.370934,
+                "stop": 1767085178.3712063,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_file_lock_usage",
+                "status": "passed",
+                "duration": 0.0004887499962933362,
+                "start": 1767085178.3712728,
+                "stop": 1767085178.3718262,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_has_length_prefixing",
+                "status": "passed",
+                "duration": 0.00014775095041841269,
+                "start": 1767085178.3718932,
+                "stop": 1767085178.3720949,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_has_checksumming",
+                "status": "passed",
+                "duration": 0.00013395905261859298,
+                "start": 1767085178.3721519,
+                "stop": 1767085178.372403,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_truncation_detection_direct",
+                "status": "passed",
+                "duration": 0.0001467919209972024,
+                "start": 1767085178.372468,
+                "stop": 1767085178.3726718,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_during_wal_append_simulation",
+                "status": "passed",
+                "duration": 0.00012316700303927064,
+                "start": 1767085178.3727343,
+                "stop": 1767085178.372914,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_during_snapshot_creation_simulation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0015453340020030737,
+                "start": 1767085178.3729744,
+                "stop": 1767085178.4086895,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "version = 2\n\n    def load_snapshot(version: int) -> Optional[Dict[str, int]]:\n        \"\"\"\n        Load snapshot at given version.\n    \n        Args:\n            version: Snapshot version number\n    \n        Returns:\n            dict: Key-value mapping from snapshot, or None if snapshot doesn't exist\n    \n        Raises:\n            AssertionError: If snapshot exists but is invalid\n        \"\"\"\n        snapshot_dir = SNAPSHOTS_DIR / str(version)\n        if not snapshot_dir.exists():\n            return None\n    \n        assert snapshot_dir.is_dir(), (\n            f\"Snapshot path {snapshot_dir} exists but is not a directory\"\n        )\n    \n        # Look for state file (implementation may vary - check common names)\n        possible_names = [\"state.json\", \"snapshot.json\", \"data.json\", \"state\", \"snapshot\"]\n        state_file = None\n    \n        for name in possible_names:\n            candidate = snapshot_dir / name\n            if candidate.exists() and candidate.is_file():\n                state_file = candidate\n                break\n    \n        # If no standard name found, look for any JSON file\n        if state_file is None:\n            json_files = list(snapshot_dir.glob(\"*.json\"))\n            if json_files:\n                state_file = json_files[0]\n    \n        if state_file is None:\n            # Snapshot directory exists but no state file found\n            return None\n    \n        try:\n            content = state_file.read_text(encoding='utf-8')\n>           state = json.loads(content)\n                    ^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:144: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/json/__init__.py:352: in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/json/decoder.py:345: in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <json.decoder.JSONDecoder object at 0xffffa897c6e0>\ns = '{\"key1\": 10, \"key2\": 20, \"key3\":', idx = 0\n\n    def raw_decode(self, s, idx=0):\n        \"\"\"Decode a JSON document from ``s`` (a ``str`` beginning with\n        a JSON document) and return a 2-tuple of the Python\n        representation and the index in ``s`` where the document ended.\n    \n        This can be used to decode a JSON document from a string that may\n        have extraneous data at the end.\n    \n        \"\"\"\n        try:\n            obj, end = self.scan_once(s, idx)\n        except StopIteration as err:\n>           raise JSONDecodeError(\"Expecting value\", s, err.value) from None\nE           json.decoder.JSONDecodeError: Expecting value: line 1 column 33 (char 32)\n\n/usr/local/lib/python3.13/json/decoder.py:363: JSONDecodeError\n\nDuring handling of the above exception, another exception occurred:\n\n    def test_crash_during_snapshot_creation_simulation():\n        \"\"\"\n        DIRECTLY simulate crash during snapshot creation.\n    \n        Tests: Crash Consistency, Requirement 9, Requirement 10\n        Requirement 9: System may crash during snapshot construction\n        Requirement 10 Step 3: Discard unpublished or incomplete snapshots\n    \n        This test ACTUALLY creates incomplete snapshots to simulate crash.\n        \"\"\"\n        if not SNAPSHOTS_DIR.exists():\n            return\n    \n        versions = get_all_snapshot_versions()\n        if len(versions) == 0:\n            return\n    \n        # Create an incomplete snapshot (simulate crash during creation)\n        # This test verifies that incomplete snapshots are detectable and not used\n        max_version = max(versions)\n        incomplete_version = max_version + 1\n    \n        incomplete_snapshot_dir = SNAPSHOTS_DIR / str(incomplete_version)\n    \n        # Only create incomplete snapshot if directory doesn't exist (don't interfere with existing)\n        if not incomplete_snapshot_dir.exists():\n            incomplete_snapshot_dir.mkdir(exist_ok=True)\n    \n            # Create incomplete snapshot file (partial write)\n            incomplete_file = incomplete_snapshot_dir / \"state.json\"\n            incomplete_file.write_text('{\"key1\": 10, \"key2\": 20, \"key3\":')  # Incomplete JSON\n    \n            try:\n                # Verify incomplete snapshot is not used\n                current_version = load_current_snapshot_version()\n    \n                # CURRENT should not point to incomplete snapshot\n                assert current_version != incomplete_version, (\n                    f\"Crash simulation: CURRENT points to incomplete snapshot {incomplete_version}. \"\n                    f\"Requirement 10 Step 3: Must discard unpublished or incomplete snapshots.\"\n                )\n    \n                # Incomplete snapshot should not be loadable\n>               incomplete_state = load_snapshot(incomplete_version)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:2346: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nversion = 2\n\n    def load_snapshot(version: int) -> Optional[Dict[str, int]]:\n        \"\"\"\n        Load snapshot at given version.\n    \n        Args:\n            version: Snapshot version number\n    \n        Returns:\n            dict: Key-value mapping from snapshot, or None if snapshot doesn't exist\n    \n        Raises:\n            AssertionError: If snapshot exists but is invalid\n        \"\"\"\n        snapshot_dir = SNAPSHOTS_DIR / str(version)\n        if not snapshot_dir.exists():\n            return None\n    \n        assert snapshot_dir.is_dir(), (\n            f\"Snapshot path {snapshot_dir} exists but is not a directory\"\n        )\n    \n        # Look for state file (implementation may vary - check common names)\n        possible_names = [\"state.json\", \"snapshot.json\", \"data.json\", \"state\", \"snapshot\"]\n        state_file = None\n    \n        for name in possible_names:\n            candidate = snapshot_dir / name\n            if candidate.exists() and candidate.is_file():\n                state_file = candidate\n                break\n    \n        # If no standard name found, look for any JSON file\n        if state_file is None:\n            json_files = list(snapshot_dir.glob(\"*.json\"))\n            if json_files:\n                state_file = json_files[0]\n    \n        if state_file is None:\n            # Snapshot directory exists but no state file found\n            return None\n    \n        try:\n            content = state_file.read_text(encoding='utf-8')\n            state = json.loads(content)\n    \n            assert isinstance(state, dict), (\n                f\"Snapshot state must be a JSON object (dict), got {type(state)}\"\n            )\n    \n            # Verify all values are integers\n            for key, value in state.items():\n                assert isinstance(key, str), (\n                    f\"Snapshot keys must be strings, got {type(key)} for key: {repr(key)}\"\n                )\n                assert isinstance(value, int), (\n                    f\"Snapshot values must be integers, got {type(value)} for key '{key}': {repr(value)}\"\n                )\n    \n            return state\n        except json.JSONDecodeError as e:\n>           assert False, (\n                f\"Snapshot file {state_file} contains invalid JSON: {e}\"\n            )\nE           AssertionError: Snapshot file /app/output/snapshots/2/state.json contains invalid JSON: Expecting value: line 1 column 33 (char 32)\nE           assert False\n\n/tests/test_outputs.py:161: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_handles_invalid_utf8_files_direct",
+                "status": "passed",
+                "duration": 0.00017208297504112124,
+                "start": 1767085178.4088166,
+                "stop": 1767085178.4090624,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_handles_unreadable_files_direct",
+                "status": "passed",
+                "duration": 0.0001287509803660214,
+                "start": 1767085178.4091344,
+                "stop": 1767085178.4093127,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_commands_directory_exit_code_direct",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0002909590839408338,
+                "start": 1767085178.409378,
+                "stop": 1767085178.4219272,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_missing_commands_directory_exit_code_direct():\n        \"\"\"\n        DIRECTLY test exit code 1 when /data/commands/ does not exist.\n    \n        Tests: Error Handling, Exit codes, Requirement\n        Requirement: If /data/commands/ does not exist \u2192 Exit with error code 1, no output files created\n    \n        Note: This test verifies the observable outcome (no outputs created).\n        Exit code is verified by test.sh/test harness.\n        \"\"\"\n        # This test is run BEFORE the solution executes\n        # We verify that if directory doesn't exist, no outputs are created\n    \n        # Check if directory exists\n        if not COMMANDS_DIR.exists():\n            # Verify no output files were created\n            assert not WAL_FILE.exists() or WAL_FILE.stat().st_size == 0, (\n                \"If /data/commands/ doesn't exist, WAL should not contain commands. \"\n                \"Requirement: Exit with error code 1, no output files created.\"\n            )\n    \n            if SNAPSHOTS_DIR.exists():\n                versions = get_all_snapshot_versions()\n>               assert len(versions) == 0, (\n                    \"If /data/commands/ doesn't exist, no snapshots should be created. \"\n                    \"Requirement: Exit with error code 1, no output files created.\"\n                )\nE               AssertionError: If /data/commands/ doesn't exist, no snapshots should be created. Requirement: Exit with error code 1, no output files created.\nE               assert 1 == 0\nE                +  where 1 = len([1])\n\n/tests/test_outputs.py:2500: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_multi_process_concurrency_direct",
+                "status": "passed",
+                "duration": 0.0009185419185087085,
+                "start": 1767085178.4220395,
+                "stop": 1767085178.4230983,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_idx_efficient_lookup",
+                "status": "passed",
+                "duration": 0.00014541595010086894,
+                "start": 1767085178.4231722,
+                "stop": 1767085178.4233723,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_idx_atomic_updates",
+                "status": "passed",
+                "duration": 0.00016791699454188347,
+                "start": 1767085178.423447,
+                "stop": 1767085178.4236639,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

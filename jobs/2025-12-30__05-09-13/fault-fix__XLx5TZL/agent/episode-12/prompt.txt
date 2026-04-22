@@ -1,0 +1,32 @@
+New Terminal Output:
+
+}root@6cf2f3977c7c:/app# ls -la /app/output/
+total 24
+drwxr-xr-x 3 root root 4096 Dec 29 23:42 .
+drwxr-xr-x 1 root root 4096 Dec 29 23:42 ..
+-rw-r--r-- 1 root root    2 Dec 29 23:42 CURRENT
+-rw-r--r-- 1 root root   12 Dec 29 23:42 applied.idx
+-rw-r--r-- 1 root root  381 Dec 29 23:42 commands.wal
+drwxr-xr-x 4 root root 4096 Dec 29 23:42 snapshots
+root@6cf2f3977c7c:/app# cat /app/output/applied.idx
+c1
+c2
+c3
+c4
+root@6cf2f3977c7c:/app# hexdump -C /app/output/commands.wal | head -20
+bash: hexdump: command not found
+root@6cf2f3977c7c:/app# ls -la /app/output/snapshots/*/
+/app/output/snapshots/1/:
+total 12
+drwxr-xr-x 2 root root 4096 Dec 29 23:42 .
+drwxr-xr-x 4 root root 4096 Dec 29 23:42 ..
+-rw-r--r-- 1 root root   35 Dec 29 23:42 state.json
+
+/app/output/snapshots/2/:
+total 12
+drwxr-xr-x 2 root root 4096 Dec 29 23:42 .
+drwxr-xr-x 4 root root 4096 Dec 29 23:42 ..
+-rw-r--r-- 1 root root   35 Dec 29 23:42 state.json
+root@6cf2f3977c7c:/app# ls -la /app/state_machine.py
+-rwxr-xr-x 1 root root 9856 Dec 29 23:40 /app/state_machine.py
+root@6cf2f3977c7c:/app#

@@ -1,0 +1,294 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 44 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks PASSED [  2%]
+../tests/test_outputs.py::test_all_negative PASSED                       [  4%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored PASSED      [  6%]
+../tests/test_outputs.py::test_empty_file PASSED                         [  9%]
+../tests/test_outputs.py::test_large_numbers PASSED                      [ 11%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored PASSED      [ 13%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 15%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 18%]
+../tests/test_outputs.py::test_large_file PASSED                         [ 20%]
+../tests/test_outputs.py::test_max_int64 FAILED                          [ 22%]
+../tests/test_outputs.py::test_invalid_arguments PASSED                  [ 25%]
+../tests/test_outputs.py::test_unicode_characters PASSED                 [ 27%]
+../tests/test_outputs.py::test_carriage_returns FAILED                   [ 29%]
+../tests/test_outputs.py::test_very_long_line FAILED                     [ 31%]
+../tests/test_outputs.py::test_multiple_spaces FAILED                    [ 34%]
+../tests/test_outputs.py::test_leading_zeros FAILED                      [ 36%]
+../tests/test_outputs.py::test_empty_lines_at_start_and_end FAILED       [ 38%]
+../tests/test_outputs.py::test_single_number FAILED                      [ 40%]
+../tests/test_outputs.py::test_very_large_sum FAILED                     [ 43%]
+../tests/test_outputs.py::test_performance PASSED                        [ 45%]
+../tests/test_outputs.py::test_help_flag PASSED                          [ 47%]
+../tests/test_outputs.py::test_large_file_handling PASSED                [ 50%]
+../tests/test_outputs.py::test_mixed_line_endings PASSED                 [ 52%]
+../tests/test_outputs.py::test_unicode_whitespace PASSED                 [ 54%]
+../tests/test_outputs.py::test_file_with_bom PASSED                      [ 56%]
+../tests/test_outputs.py::test_symlink_handling PASSED                   [ 59%]
+../tests/test_outputs.py::test_file_descriptor_leak PASSED               [ 61%]
+../tests/test_outputs.py::test_memory_usage PASSED                       [ 63%]
+../tests/test_outputs.py::test_error_messages PASSED                     [ 65%]
+../tests/test_outputs.py::test_exact_error_messages PASSED               [ 68%]
+../tests/test_outputs.py::test_security_constraints FAILED               [ 70%]
+../tests/test_outputs.py::test_no_external_file_access PASSED            [ 72%]
+../tests/test_outputs.py::test_resource_limits PASSED                    [ 75%]
+../tests/test_outputs.py::test_signal_handling PASSED                    [ 77%]
+../tests/test_outputs.py::test_path_validation FAILED                    [ 79%]
+../tests/test_outputs.py::test_fuzzing_resilience PASSED                 [ 81%]
+../tests/test_outputs.py::test_deterministic_output PASSED               [ 84%]
+../tests/test_outputs.py::test_whitespace_tokenization PASSED            [ 86%]
+../tests/test_outputs.py::test_integer_parsing_edge_cases PASSED         [ 88%]
+../tests/test_outputs.py::test_10mb_file_limit PASSED                    [ 90%]
+../tests/test_outputs.py::test_constant_memory_usage SKIPPED (psutil...) [ 93%]
+../tests/test_outputs.py::test_no_network_access PASSED                  [ 95%]
+../tests/test_outputs.py::test_no_child_processes PASSED                 [ 97%]
+../tests/test_outputs.py::test_interrupt_handling PASSED                 [100%]/home/ciuser/.local/lib/python3.13/site-packages/coverage/control.py:957: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.13.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+=================================== FAILURES ===================================
+________________________________ test_max_int64 ________________________________
+
+    def test_max_int64() -> None:
+        """Test with numbers at the edge of 64-bit signed integer range."""
+        max_int64 = 2**63 - 1
+        min_int64 = -2**63
+    
+        # Test max int64
+        code, out, err = run_sum_cli(f"{max_int64}\n0\n")
+        assert code == 0, f"Failed with max int64: {err}"
+        assert out == f"SUM={max_int64}\n"
+    
+        # Test min int64
+        code, out, err = run_sum_cli(f"{min_int64}\n0\n")
+        assert code == 0, f"Failed with min int64: {err}"
+>       assert out == f"SUM={min_int64}\n"
+E       AssertionError: assert 'SUM=-250000\n' == 'SUM=-9223372036854775808\n'
+E         
+E         - SUM=-9223372036854775808
+E         + SUM=-250000
+
+/tests/test_outputs.py:151: AssertionError
+____________________________ test_carriage_returns _____________________________
+
+    def test_carriage_returns() -> None:
+        """Test handling of Windows-style line endings (CRLF)."""
+        code, out, err = run_sum_cli("1\r\n2\r\n3\r\n")
+        assert code == 0, f"Failed with CRLF line endings: {err}"
+>       assert out == "SUM=6\n", "Failed to handle CRLF line endings"
+E       AssertionError: Failed to handle CRLF line endings
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:194: AssertionError
+_____________________________ test_very_long_line ______________________________
+
+    def test_very_long_line() -> None:
+        """Test handling of very long lines (up to 1MB)."""
+        # Create a very long line with a number at the end
+        long_line = " " * (1024 * 1024 - 3) + "123"
+        code, out, err = run_sum_cli(long_line)
+        assert code == 0, f"Failed with very long line: {err}"
+>       assert out == "SUM=123\n", "Failed to handle very long line"
+E       AssertionError: Failed to handle very long line
+E       assert 'SUM=0\n' == 'SUM=123\n'
+E         
+E         - SUM=123
+E         + SUM=0
+
+/tests/test_outputs.py:203: AssertionError
+_____________________________ test_multiple_spaces _____________________________
+
+    def test_multiple_spaces() -> None:
+        """Test handling of multiple spaces around numbers."""
+        code, out, err = run_sum_cli("   1   \n   2   \n   3   \n")
+        assert code == 0, f"Failed with multiple spaces: {err}"
+>       assert out == "SUM=6\n", "Failed to handle multiple spaces"
+E       AssertionError: Failed to handle multiple spaces
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:210: AssertionError
+______________________________ test_leading_zeros ______________________________
+
+    def test_leading_zeros() -> None:
+        """Test handling of numbers with leading zeros."""
+        code, out, err = run_sum_cli("01\n002\n0003\n-04\n")
+        assert code == 0, f"Failed with leading zeros: {err}"
+>       assert out == "SUM=2\n", "Failed to handle leading zeros"
+E       AssertionError: Failed to handle leading zeros
+E       assert 'SUM=0\n' == 'SUM=2\n'
+E         
+E         - SUM=2
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:217: AssertionError
+______________________ test_empty_lines_at_start_and_end _______________________
+
+    def test_empty_lines_at_start_and_end() -> None:
+        """Test handling of empty lines at start and end of file."""
+        code, out, err = run_sum_cli("\n\n1\n2\n3\n\n")
+        assert code == 0, f"Failed with empty lines: {err}"
+>       assert out == "SUM=6\n", "Failed to handle empty lines"
+E       AssertionError: Failed to handle empty lines
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:224: AssertionError
+______________________________ test_single_number ______________________________
+
+    def test_single_number() -> None:
+        """Test with just a single number."""
+        code, out, err = run_sum_cli("42\n")
+        assert code == 0, f"Failed with single number: {err}"
+>       assert out == "SUM=42\n", "Failed to handle single number"
+E       AssertionError: Failed to handle single number
+E       assert 'SUM=6\n' == 'SUM=42\n'
+E         
+E         - SUM=42
+E         ?     ^^
+E         + SUM=6
+E         ?     ^
+
+/tests/test_outputs.py:231: AssertionError
+_____________________________ test_very_large_sum ______________________________
+
+    def test_very_large_sum() -> None:
+        """Test with a very large sum that could overflow."""
+        large_num = 10**18
+        code, out, err = run_sum_cli(f"{large_num}\n{large_num}\n")
+        assert code == 0, f"Failed with large sum: {err}"
+>       assert out == f"SUM={2 * large_num}\n", "Failed to handle large sum"
+E       AssertionError: Failed to handle large sum
+E       assert 'SUM=0\n' == 'SUM=2000000000000000000\n'
+E         
+E         - SUM=2000000000000000000
+E         + SUM=0
+
+/tests/test_outputs.py:239: AssertionError
+__________________________ test_security_constraints ___________________________
+
+    def test_security_constraints():
+        """Test that banned functions and modules are not used in the implementation."""
+        # Read the source code
+        with open("/app/sum_cli.py", "r") as f:
+            source_code = f.read()
+    
+        # Parse the AST to check for banned constructs
+        try:
+            tree = ast.parse(source_code)
+        except SyntaxError:
+            pytest.fail("sum_cli.py contains syntax errors")
+    
+        # Check for banned function calls
+        banned_functions = {
+            'eval', 'exec', 'compile', '__import__', 'open', 'input',
+            'subprocess', 'os.system', 'os.popen', 'os.spawn', 'os.exec',
+            'pickle', 'marshal', 'shelve'
+        }
+    
+        # Check for banned module imports (sys is allowed for argv/stderr/exit per instruction.md)
+        banned_modules = {
+            'os', 'subprocess', 'pickle', 'marshal', 'shelve',
+            'socket', 'urllib', 'http', 'ftplib', 'telnetlib'
+        }
+    
+        class SecurityVisitor(ast.NodeVisitor):
+            def __init__(self):
+                self.violations = []
+    
+            def visit_Import(self, node):
+                for alias in node.names:
+                    if alias.name in banned_modules or alias.name.split('.')[0] in banned_modules:
+                        self.violations.append(f"Banned import: {alias.name}")
+                self.generic_visit(node)
+    
+            def visit_ImportFrom(self, node):
+                if node.module and (node.module in banned_modules or node.module.split('.')[0] in banned_modules):
+                    self.violations.append(f"Banned import from: {node.module}")
+                self.generic_visit(node)
+    
+            def visit_Call(self, node):
+                if isinstance(node.func, ast.Name) and node.func.id in banned_functions:
+                    self.violations.append(f"Banned function call: {node.func.id}")
+                elif isinstance(node.func, ast.Attribute):
+                    # Check for obj.method() calls
+                    if isinstance(node.func.value, ast.Name):
+                        full_call = f"{node.func.value.id}.{node.func.attr}"
+                        if full_call in {'os.system', 'os.popen', 'os.spawn', 'os.exec', 'subprocess.run', 'subprocess.call', 'subprocess.Popen'}:
+                            self.violations.append(f"Banned method call: {full_call}")
+                self.generic_visit(node)
+    
+        visitor = SecurityVisitor()
+        visitor.visit(tree)
+    
+        if visitor.violations:
+>           pytest.fail(f"Security violations found: {visitor.violations}")
+E           Failed: Security violations found: ['Banned import: os', 'Banned function call: open']
+
+/tests/test_outputs.py:546: Failed
+_____________________________ test_path_validation _____________________________
+
+    def test_path_validation():
+        """Test that paths are properly validated to prevent directory traversal."""
+        # Test with absolute paths (within allowed directories)
+        code, out, err = run_sum_cli("1\n2\n3\n", file_path="/tmp/test.txt")
+>       assert code == 0, f"Failed with absolute path: {err}"
+E       AssertionError: Failed with absolute path: Error: File not found: /tmp/test.txt
+E         
+E       assert 1 == 0
+
+/tests/test_outputs.py:614: AssertionError
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-w09inpk1'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-zktwwdxf'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      65     10    85%
+--------------------------------
+TOTAL           65     10    85%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_max_int64 - AssertionError: assert 'SUM...
+FAILED ../tests/test_outputs.py::test_carriage_returns - AssertionError: Fail...
+FAILED ../tests/test_outputs.py::test_very_long_line - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_multiple_spaces - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_leading_zeros - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_empty_lines_at_start_and_end - Assertio...
+FAILED ../tests/test_outputs.py::test_single_number - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_very_large_sum - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_security_constraints - Failed: Security...
+FAILED ../tests/test_outputs.py::test_path_validation - AssertionError: Faile...
+======= 10 failed, 33 passed, 1 skipped, 2 warnings in 62.49s (0:01:02) ========

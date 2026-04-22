@@ -1,0 +1,28 @@
+Current terminal state:
+New Terminal Output:
+
+root@6c2f1e1e2f3e:/app# ls -lh /app/output/
+total 16K
+-rw-r--r-- 1 root root 256 Dec 29 15:36 archive.sig
+-rw-r--r-- 1 root root  22 Dec 29 15:36 archive.zip
+-rw-r--r-- 1 root root 248 Dec 29 15:36 manifest.json
+-rw-r--r-- 1 root root 171 Dec 29 15:36 verification.json
+root@6c2f1e1e2f3e:/app# echo "Archive hash from manifest:"; jq -r '.archive_hash' /app/output/manifest.json
+Archive hash from manifest:
+bash: jq: command not found
+root@6c2f1e1e2f3e:/app# echo "Actual archive hash:"; sha256sum /app/output/archive.zip | cut -d' ' -f1
+Actual archive hash:
+8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85
+root@6c2f1e1e2f3e:/app# echo "\nAll required files present:"; ls /app/output/ | sort
+\nAll required files present:
+archive.sig
+archive.zip
+manifest.json
+verification.json
+root@6c2f1e1e2f3e:/app# echo "\nVerification status:"; jq '.' /app/output/verification.json
+\nVerification status:
+bash: jq: command not found
+root@6c2f1e1e2f3e:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

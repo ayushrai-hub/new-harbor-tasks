@@ -1,0 +1,280 @@
+New Terminal Output:
+
+root@48f8cb5aba02:/app# cat > /app/solve.py << 'PY'
+> #!/usr/bin/env python3
+> import sys, os, math
+> from collections import defaultdict
+>
+> INPUT = '/app/ledger.log'
+> OUTPUT = '/app/output.txt'
+> MAX_STATE = 1_000_000
+>
+> class Record:
+>     __slots__ = ('time','rid','entity','op','txid','operand_fields','raw','malformed','parse_err')
+>     def __init__(self, time, rid, entity, op, txid, operand_fields, raw):
+>         self.time = time
+>         self.rid = rid
+>         self.entity = entity
+>         self.op = op
+>         self.txid = txid
+>         self.operand_fields = operand_fields
+>         self.raw = raw
+>         self.malformed = False
+>         self.parse_err = ''
+>
+> # R1 Normalize
+>
+> def normalize_line(line: str):
+>     s = line.strip()
+>     if not s:
+>         return None
+>     while '||' in s:
+>         s = s.replace('||', '|')
+>     parts = s.split('|')
+>     if len(parts) < 4:
+>         return None
+>     return '|'.join(p.strip() for p in parts)
+>
+> # R2 Deduplicate by record_id
+>
+> def choose_record_for_id(lines):
+>     by_id = defaultdict(list)
+>     for s in lines:
+>         parts = s.split('|')
+>         if len(parts) < 4:
+>             continue
+>         rid = parts[1]
+>         by_id[rid].append(s)
+>     selected = []
+>     for rid, arr in by_id.items():
+>         def key_fn(s):
+>             parts = s.split('|')
+>             opfield = parts[3].split(':',1)[0].strip().upper()
+>             is_open = 1 if opfield == 'OPEN' else 0
+>             t_part = parts[0]
+>             t_val = int(t_part) if t_part.lstrip('-').isdigit() else 10**18
+>             # Priority: OPEN first, then earliest time, then lexicographically smaller line
+>             return (-is_open, t_val, s)
+>         best = sorted(arr, key=key_fn)[0]
+>         selected.append(best)
+>     return selected
+>
+> # Parse lines into Record objects
+>
+> def parse_records(lines):
+>     recs = []
+>     valid_ops = {'OPEN','ADD','SUB','MUL','SET','XFER','SYNC','ASSERT','CLOSE'}
+>     for s in lines:
+>         parts = s.split('|')
+>         if len(parts) < 4:
+>             continue
+>         t_raw, rid, entity, opfield, *rest = parts
+>         try:
+>             t = int(t_raw)
+>         except Exception:
+>             t = None
+>         op_tx = opfield.strip()
+>         if ':' in op_tx:
+>             op, txid = op_tx.split(':', 1)
+>             op = op.strip().upper()
+>             txid = txid.strip()
+>         else:
+>             op = op_tx.strip().upper()
+>             txid = None
+>         operand_fields = [r.strip() for r in rest]
+>         r = Record(t, rid, entity.strip(), op, txid, operand_fields, s)
+>         # Basic validation
+>         if r.time is None:
+>             r.malformed = True
+>             r.parse_err = 'invalid_time'
+>         if op not in valid_ops:
+>             r.malformed = True
+>             r.parse_err = 'invalid_op'
+>         if not r.malformed:
+>             if op in ('ADD','SUB','MUL','SET','ASSERT'):
+>                 if len(operand_fields) < 1:
+>                     r.malformed = True
+>                     r.parse_err = 'missing_operand'
+>                 else:
+>                     try:
+>                         int(operand_fields[-1])
+>                     except Exception:
+>                         r.malformed = True
+>                         r.parse_err = 'nonint_operand'
+>             elif op == 'XFER':
+>                 if len(operand_fields) < 2:
+>                     r.malformed = True
+>                     r.parse_err = 'xfer_missing_parts'
+>                 else:
+>                     try:
+>                         int(operand_fields[-1])
+>                     except Exception:
+>                         r.malformed = True
+>                         r.parse_err = 'xfer_nonint_amount'
+>             elif op == 'SYNC':
+>                 if len(operand_fields) < 1 or operand_fields[0] == '':
+>                     r.malformed = True
+>                     r.parse_err = 'sync_missing_target'
+>             elif op in ('OPEN','CLOSE'):
+>                 pass
+>         recs.append(r)
+>     return recs
+>
+> def clamp_state(x: int) -> int:
+>     return 0 if x < 0 else (MAX_STATE if x > MAX_STATE else x)
+>
+> # R5 helper: create repair OPENs for entities without any OPEN after dedupe
+>
+> def create_repair_opens(recs):
+>     has_open = defaultdict(bool)
+>     earliest_time = {}
+>     for r in recs:
+>         if r.time is None:
+>             continue
+>         earliest_time[r.entity] = min(earliest_time.get(r.entity, r.time), r.time)
+>         if r.op == 'OPEN' and not r.malformed:
+>             has_open[r.entity] = True
+>     repair = []
+>     counter = 1
+>     for ent, t in earliest_time.items():
+>         if not has_open.get(ent, False):
+>             rid = f'repair-open-{counter}'
+>             counter += 1
+>             rec = Record(t-1, rid, ent, 'OPEN', None, [], f"{t-1}|{rid}|{ent}|OPEN")
+>             repair.append(rec)
+>     return repair
+>
+> # R3: prediscard txids with malfor
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+p_state(tgt + transfer)
+>                 applied.append((r.time, r.rid, r.entity, 'XFER', str(transfer)))
+>             elif r.op == 'SYNC':
+>                 if not entity_is_open(r.entity):
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 if len(r.operand_fields) < 1 or r.operand_fields[0] == '':
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 target = r.operand_fields[0]
+>                 if not entity_is_open(target):
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 state[r.entity] = state.get(target, 0)
+>                 applied.append((r.time, r.rid, r.entity, 'SYNC', target))
+>             elif r.op == 'ASSERT':
+>                 if not entity_is_open(r.entity):
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 x = last_int()
+>                 if x is None:
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 if state.get(r.entity, 0) != x:
+>                     if r.txid:
+>                         return None, None, False, r.txid
+>                     else:
+>                         continue
+>             elif r.op == 'CLOSE':
+>                 if not entity_is_open(r.entity):
+>                     if r.txid: return None, None, False, r.txid
+>                     else: continue
+>                 applied.append((r.time, r.rid, r.entity, 'CLOSE', str(state.get(r.entity, 0))))
+>                 # Permanently freeze
+>                 closed_status[r.entity] = True
+>             else:
+>                 if r.txid:
+>                     return None, None, False, r.txid
+>                 else:
+>                     continue
+>     return applied, {e: state[e] for e in state}, True, None
+>
+>
+> def main():
+>     try:
+>         with open(INPUT, 'r', encoding='utf-8') as f:
+>             raw_lines = f.read().splitlines()
+>     except Exception as e:
+>         print(f"Error reading {INPUT}: {e}", file=sys.stderr)
+>         sys.exit(1)
+>     norm = []
+>     for line in raw_lines:
+>         n = normalize_line(line)
+>         if n is not None:
+>             norm.append(n)
+>     dedup = choose_record_for_id(norm)
+>     recs = parse_records(dedup)
+>     # R5 before prediscard to allow lifecycle pre-check to consider opens introduced by repair
+>     repairs = create_repair_opens(recs)
+>     all_records = recs + repairs
+>     discard_tx = prediscard_txids(all_records)
+>
+>     seen = set()
+>     while True:
+>         applied, states, ok, failed_txid = run_simulation(all_records, discard_tx)
+>         if not ok and failed_txid and failed_txid not in discard_tx:
+>             discard_tx.add(failed_txid)
+>             if discard_tx == seen:
+>                 break
+>             seen = set(discard_tx)
+>             continue
+>         break
+>
+>     if applied is None:
+>         applied = []
+>         states = {}
+>
+>     # Determine still-open entities from applied records
+>     opened = set()
+>     closed = set()
+>     last_time = {}
+>     for t, rid, ent, op, operand in sorted(applied, key=lambda x: (x[0], x[2], x[1])):
+>         last_time[ent] = max(last_time.get(ent, t), t)
+>         if op == 'OPEN':
+>             opened.add(ent)
+>         elif op == 'CLOSE':
+>             closed.add(ent)
+>     still_open = opened - closed
+>
+>     # Rerun to get final states for CLOSE operands
+>     applied2, states_final, ok2, _ = run_simulation(all_records, discard_tx)
+>     if not ok2:
+>         states_final = {}
+>
+>     for ent in still_open:
+>         t = (last_time.get(ent, 0) or 0) + 1
+>         rid = f'repair-close-{ent}'
+>         val = str(states_final.get(ent, 0))
+>         applied.append((t, rid, ent, 'CLOSE', val))
+>
+>     # Build output (exclude ASSERT implicitly since not added to applied)
+>     out_lines = [f"{t}|{rid}|{ent}|{op}|{operand}" for (t, rid, ent, op, operand) in applied]
+>     out_lines.sort(key=lambda s: (int(s.split('|')[0]), s.split('|')[2], s.split('|')[1]))
+>
+>     with open(OUTPUT, 'w', encoding='utf-8', newline='\n') as f:
+>         for line in out_lines:
+>             f.write(line + '\n')
+>
+> if __name__ == '__main__':
+>     main()
+> PY
+root@48f8cb5aba02:/app# chmod +x /app/solve.py
+root@48f8cb5aba02:/app# python3 /app/solve.py
+root@48f8cb5aba02:/app# sed -n '1,200p' /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|500
+110|r012|vault_c|SYNC|vault_a
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|vault_a
+200|r017|vault_a|SUB|100
+200|r018|vault_b|SYNC|vault_a
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+401|repair-close-extra|extra|CLOSE|0
+root@48f8cb5aba02:/app#

@@ -1,0 +1,85 @@
+{
+    "id": "506f7174-35e0-438a-915a-5b547760ec19",
+    "task_name": "state-ledger",
+    "trial_name": "state-ledger__rs2Vce2",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2026-01-05__04-40-39/state-ledger__rs2Vce2",
+    "task_id": {
+        "path": "harbor_tasks/state-ledger"
+    },
+    "source": null,
+    "task_checksum": "9157a6e1e3862c2b6a2e3358316a43da5c4868ce0dae42d7b2450e91de48c533",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/state-ledger",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "state-ledger__rs2Vce2",
+        "trials_dir": "jobs/2026-01-05__04-40-39",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "bcb3a2c2-6066-4ccc-9d82-09548d6aa36a"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "RewardFileNotFoundError",
+        "exception_message": "No reward file found at jobs/2026-01-05__04-40-39/state-ledger__rs2Vce2/verifier/reward.txt or jobs/2026-01-05__04-40-39/state-ledger__rs2Vce2/verifier/reward.json",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 367, in run\n    await self._run_verification()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 250, in _run_verification\n    await self._verify_with_retry()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 189, in async_wrapped\n    return await copy(fn, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 111, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 153, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/_utils.py\", line 99, in inner\n    return call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/__init__.py\", line 400, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/tenacity/asyncio/__init__.py\", line 114, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 268, in _verify_with_retry\n    self._result.verifier_result = await asyncio.wait_for(\n                                   ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/verifier/verifier.py\", line 144, in verify\n    raise RewardFileNotFoundError(\nharbor.verifier.verifier.RewardFileNotFoundError: No reward file found at jobs/2026-01-05__04-40-39/state-ledger__rs2Vce2/verifier/reward.txt or jobs/2026-01-05__04-40-39/state-ledger__rs2Vce2/verifier/reward.json\n",
+        "occurred_at": "2026-01-05T04:40:46.012417"
+    },
+    "started_at": "2026-01-05T04:40:39.442770",
+    "finished_at": "2026-01-05T04:40:47.560482",
+    "environment_setup": {
+        "started_at": "2026-01-05T04:40:39.444345",
+        "finished_at": "2026-01-05T04:40:45.640994"
+    },
+    "agent_setup": {
+        "started_at": "2026-01-05T04:40:45.641198",
+        "finished_at": "2026-01-05T04:40:45.641450"
+    },
+    "agent_execution": {
+        "started_at": "2026-01-05T04:40:45.641535",
+        "finished_at": "2026-01-05T04:40:45.849325"
+    },
+    "verifier": {
+        "started_at": "2026-01-05T04:40:45.849593",
+        "finished_at": "2026-01-05T04:40:46.008255"
+    }
+}

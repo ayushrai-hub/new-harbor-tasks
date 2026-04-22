@@ -1,0 +1,82 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# ls -la /usr/local/bin/mysql_backup.sh
+-rwxr-xr-x 1 root root 1329 Dec 23 20:08 /usr/local/bin/mysql_backup.sh
+root@fd4bcc41208d:/app# cat /usr/local/bin/mysql_backup.sh
+#!/bin/sh
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+# Ensure directories exist with proper permissions
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$LOG_DIR"
+
+# Acquire exclusive lock to prevent concurrent executions
+exec 3>"$LOCK_FILE"
+flock -x 3
+
+# Log to file
+exec > "$LOG_DIR/backup_$DATE.log" 2>&1
+
+echo "Starting MySQL backup at $(date)"
+
+# Use absolute paths for all commands
+/usr/bin/mysqldump --all-databases --single-transaction --quick --lock-tables=false | /bin/gzip > "$BACKUP_FILE"
+
+# Verify backup file was created and has content
+if [ ! -f "$BACKUP_FILE" ] || [ ! -s "$BACKUP_FILE" ]; then
+    echo "ERROR: Backup file was not created or is empty" >&2
+    exit 1
+fi
+
+# Verify backup is a valid gzip file
+if ! /bin/gzip -t "$BACKUP_FILE" 2>/dev/null; then
+    echo "ERROR: Backup file is not a valid gzip file" >&2
+    exit 1
+fi
+
+echo "Backup completed successfully at $(date)"
+echo "Backup file: $BACKUP_FILE"
+echo "Backup size: $(/bin/ls -lh "$BACKUP_FILE" | awk '{print $5}')"
+
+# Release lock automatically when script exits
+exit 0
+root@fd4bcc41208d:/app# ls -la /etc/cron.d/mysql-backup
+-rw-r--r-- 1 root root 162 Dec 23 20:08 /etc/cron.d/mysql-backup
+root@fd4bcc41208d:/app# cat /etc/cron.d/mysql-backup
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@fd4bcc41208d:/app# ls -la /backups/mysql/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 .
+drwxr-xr-x 3 root root 4096 Dec 24 09:48 ..
+root@fd4bcc41208d:/app# ls -la /var/log/mysql-backup/
+total 12
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 .
+drwxr-xr-x 1 root root 4096 Dec 24 09:48 ..
+root@fd4bcc41208d:/app# which mysqldump
+/usr/bin/mysqldump
+root@fd4bcc41208d:/app# cat $(which mysqldump)
+#!/bin/sh
+# Mock mysqldump for testing cron backup scripts
+if [ -f /var/lib/mock-mysql/sample.sql ]; then
+  cat /var/lib/mock-mysql/sample.sql
+else
+  echo "mysqldump: error: Cannot find database file" >&2
+  exit 1
+fi
+root@fd4bcc41208d:/app#

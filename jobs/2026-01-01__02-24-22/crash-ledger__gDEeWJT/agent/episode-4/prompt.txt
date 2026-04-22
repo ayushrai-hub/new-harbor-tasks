@@ -1,0 +1,63 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# ls -la /app/output/
+total 32
+drwxr-xr-x 1 root root 4096 Dec 31 20:55 .
+drwxr-xr-x 1 root root 4096 Dec 31 20:55 ..
+-rw-r--r-- 1 root root 1277 Dec 31 20:55 applied_events.idx
+-rw-r--r-- 1 root root  800 Dec 31 20:55 balances.json
+-rw-r--r-- 1 root root 9090 Dec 31 20:55 ledger.log
+root@d8c84060402f:/app# wc -l /app/output/*
+  125 /app/output/applied_events.idx
+    0 /app/output/balances.json
+  125 /app/output/ledger.log
+  250 total
+root@d8c84060402f:/app# head -20 /app/output/balances.json
+{"account-with-dashes":100,"account-with-very-long-name-that-might-cause-issues":100,"account.with.dots":300,"account123456789":-75,"account123numbers":400,"acc
+ount_with_underscores":50,"alice":95,"another-very-long-account-name-for-testing-purposes":-50,"bob":110,"boundary":500000,"boundary2":0,"boundary3":1073741824,
+"charlie":100,"complex1":950,"complex2":1000,"complex3":175,"complex4":50,"consolidated":75,"dave":75,"duplicate_test":50,"duplicate_test2":100,"eve":300,"final
+1":6250,"final2":3500,"final3":4688,"frank":40,"grace":90,"henry":500,"interleaved":450,"iris":2000,"jack":750,"kate":1500,"lisa":10,"mike":15,"nina":12,"oscar"
+:150,"patricia":120,"quinn":320,"robert":-50,"sarah":-150,"short":200,"thomas":-125,"ursula":200,"victor":200,"wendy":80,"xavier":60,"yolanda":110,"zachary":30}
+root@d8c84060402f:/app# head -20 /app/output/ledger.log
+{"event_id":"evt-bound-001","op":"credit","account":"boundary","amount":1}
+{"event_id":"evt-bound-002","op":"credit","account":"boundary","amount":999999}
+{"event_id":"evt-bound-003","op":"debit","account":"boundary","amount":500000}
+{"event_id":"evt-bound-004","op":"credit","account":"boundary2","amount":1}
+{"event_id":"evt-bound-005","op":"debit","account":"boundary2","amount":1}
+{"event_id":"evt-bound-006","op":"credit","account":"boundary3","amount":2147483647}
+{"event_id":"evt-bound-007","op":"debit","account":"boundary3","amount":1073741823}
+{"event_id":"evt-081","op":"credit","account":"complex1","amount":1000}
+{"event_id":"evt-082","op":"debit","account":"complex1","amount":250}
+{"event_id":"evt-083","op":"credit","account":"complex1","amount":500}
+{"event_id":"evt-084","op":"debit","account":"complex1","amount":300}
+{"event_id":"evt-085","op":"credit","account":"complex2","amount":2000}
+{"event_id":"evt-086","op":"debit","account":"complex2","amount":800}
+{"event_id":"evt-087","op":"credit","account":"complex2","amount":400}
+{"event_id":"evt-088","op":"debit","account":"complex2","amount":600}
+{"event_id":"evt-089","op":"credit","account":"complex3","amount":150}
+{"event_id":"evt-090","op":"debit","account":"complex3","amount":75}
+{"event_id":"evt-091","op":"credit","account":"complex3","amount":200}
+{"event_id":"evt-092","op":"debit","account":"complex3","amount":100}
+{"event_id":"evt-093","op":"credit","account":"complex4","amount":50}
+root@d8c84060402f:/app# head -20 /app/output/applied_events.idx
+evt-001
+evt-002
+evt-003
+evt-004
+evt-005
+evt-006
+evt-007
+evt-008
+evt-009
+evt-010
+evt-011
+evt-012
+evt-013
+evt-014
+evt-015
+evt-016
+evt-017
+evt-018
+evt-019
+evt-020
+root@d8c84060402f:/app#

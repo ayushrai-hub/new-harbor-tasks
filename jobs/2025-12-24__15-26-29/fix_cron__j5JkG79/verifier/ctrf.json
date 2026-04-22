@@ -1,0 +1,170 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 6,
+            "failed": 8,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766571092.3410473,
+            "stop": 1766571092.46885
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0017477500000495638,
+                "start": 1766571092.3523893,
+                "stop": 1766571092.3544796,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline",
+                "status": "passed",
+                "duration": 0.0028517090001969336,
+                "start": 1766571092.354839,
+                "stop": 1766571092.3581316,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.005774625999947602,
+                "start": 1766571092.3582911,
+                "stop": 1766571092.376284,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_runs_under_cron_like_minimal_path_and_returns_zero():\n        \"\"\"Test that the backup script succeeds under a cron-like minimal PATH.\n    \n        This validates the script uses absolute paths (or otherwise does not depend on interactive PATH)\n        because cron runs with a constrained environment.\n        A failure here indicates the script will work manually but fail under cron.\n        \"\"\"\n        result = _run_backup(env=_cron_like_env())\n>       assert result.returncode == 0, (result.stdout, result.stderr)\nE       AssertionError: ('', '')\nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:155: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.005879584000012983,
+                "start": 1766571092.3766007,
+                "stop": 1766571092.3864248,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_success_creates_one_valid_nonempty_gzip_backup_and_log():\n        \"\"\"Test that a successful run produces exactly one valid backup and a non-empty log.\n    \n        This validates end-to-end behavior: a compressed backup is created, it is readable as gzip,\n        it contains SQL content, and the run produces a meaningful log artifact.\n        A failure here indicates the backup pipeline is incomplete, corrupt, or not observable.\n        \"\"\"\n        result = _run_backup()\n>       assert result.returncode == 0, (result.stdout, result.stderr)\nE       AssertionError: ('', '')\nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:166: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.004119750000199929,
+                "start": 1766571092.3867428,
+                "stop": 1766571092.394411,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_multiple_runs_create_unique_files_and_never_overwrite():\n        \"\"\"Test that rapid sequential runs create unique filenames without overwriting.\n    \n        This validates that filename uniqueness is strong enough to handle back-to-back invocations\n        (including same-second runs) without clobbering prior backups.\n        A failure here indicates timestamp collisions or overwrite behavior that would destroy backups.\n        \"\"\"\n        for _ in range(10):\n            result = _run_backup()\n>           assert result.returncode == 0, (result.stdout, result.stderr)\nE           AssertionError: ('', '')\nE           assert 1 == 0\nE            +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:191: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_backup_filenames_include_high_precision_timestamp",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.003707501000008051,
+                "start": 1766571092.3945153,
+                "stop": 1766571092.40131,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_filenames_include_high_precision_timestamp():\n        \"\"\"Test that backup filenames contain a high precision timestamp component.\n    \n        This validates that the filename scheme provides sufficient entropy (e.g., nanoseconds)\n        to prevent collisions under rapid invocation.\n        A failure here indicates the script is likely to collide and overwrite/lose backups.\n        \"\"\"\n        result = _run_backup()\n>       assert result.returncode == 0, (result.stdout, result.stderr)\nE       AssertionError: ('', '')\nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:207: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing",
+                "status": "passed",
+                "duration": 0.003474208999932671,
+                "start": 1766571092.4014003,
+                "stop": 1766571092.404965,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003780829999868729,
+                "start": 1766571092.4050832,
+                "stop": 1766571092.4177094,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left():\n        \"\"\"Test that empty mysqldump output causes failure and cleanup.\n    \n        This validates defensive behavior against a common real-world failure mode where a dump command\n        exits successfully but produces empty output; the script must reject empty backups.\n        A failure here indicates the script may generate unusable backups that appear successful.\n        \"\"\"\n        wrapper = \"\"\"#!/bin/sh\n    exit 0\n    \"\"\"\n>       with _replace_executable(Path(\"/usr/bin/mysqldump\"), wrapper):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:245: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/contextlib.py:141: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/usr/bin/mysqldump'), wrapper_contents = '#!/bin/sh\\nexit 0\\n'\n\n    @contextmanager\n    def _replace_executable(path: Path, wrapper_contents: str):\n        backup_path = path.with_name(f\"{path.name}.real\")\n        if backup_path.exists():\n>           raise RuntimeError(f\"Refusing to overwrite existing backup binary: {backup_path}\")\nE           RuntimeError: Refusing to overwrite existing backup binary: /usr/bin/mysqldump.real\n\n/tests/test_outputs.py:72: RuntimeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed",
+                "status": "passed",
+                "duration": 0.003292250000185959,
+                "start": 1766571092.4178357,
+                "stop": 1766571092.4212337,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007639170000857121,
+                "start": 1766571092.4213545,
+                "stop": 1766571092.43175,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_locking_prevents_concurrent_backup_creation_deterministically():\n        \"\"\"Test deterministic lock contention prevents multiple concurrent backups.\n    \n        This validates that when one invocation is in progress (holding the lock), a second invocation\n        does not proceed to create an additional backup concurrently. The test uses FIFO-based IPC to\n        coordinate overlap without sleeps or scheduling assumptions.\n        A failure here indicates the locking mechanism is ineffective and concurrent cron runs could conflict.\n        \"\"\"\n        mysqldump_path = Path(\"/usr/bin/mysqldump\")\n        started_fifo = Path(\"/tmp/mysqldump_started.fifo\")\n        cont_fifo = Path(\"/tmp/mysqldump_continue.fifo\")\n        for p in (started_fifo, cont_fifo):\n            p.unlink(missing_ok=True)\n            os.mkfifo(p)\n    \n        fd_started = os.open(started_fifo, os.O_RDWR)\n        fd_cont = os.open(cont_fifo, os.O_RDWR)\n        try:\n            wrapper = f\"\"\"#!/bin/sh\n    printf 'started\\\\n' > {started_fifo}\n    IFS= read -r _ < {cont_fifo}\n    exec {mysqldump_path}.real \"$@\"\n    \"\"\"\n>           with _replace_executable(mysqldump_path, wrapper):\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:300: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/contextlib.py:141: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\npath = PosixPath('/usr/bin/mysqldump')\nwrapper_contents = '#!/bin/sh\\nprintf \\'started\\\\n\\' > /tmp/mysqldump_started.fifo\\nIFS= read -r _ < /tmp/mysqldump_continue.fifo\\nexec /usr/bin/mysqldump.real \"$@\"\\n'\n\n    @contextmanager\n    def _replace_executable(path: Path, wrapper_contents: str):\n        backup_path = path.with_name(f\"{path.name}.real\")\n        if backup_path.exists():\n>           raise RuntimeError(f\"Refusing to overwrite existing backup binary: {backup_path}\")\nE           RuntimeError: Refusing to overwrite existing backup binary: /usr/bin/mysqldump.real\n\n/tests/test_outputs.py:72: RuntimeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup",
+                "status": "passed",
+                "duration": 0.0030903330000455753,
+                "start": 1766571092.431874,
+                "stop": 1766571092.4350595,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup",
+                "status": "passed",
+                "duration": 0.005003084000009039,
+                "start": 1766571092.4351523,
+                "stop": 1766571092.4402637,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009494580001501163,
+                "start": 1766571092.440421,
+                "stop": 1766571092.4570003,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created():\n        \"\"\"Test that backup directory permission errors fail safely with non-zero exit.\n    \n        This validates that if the script cannot write into the backup destination directory,\n        it fails with a non-zero exit code and does not leave partial backup artifacts.\n        A failure here indicates the script may silently succeed or leave corrupt partial files.\n        \"\"\"\n        backup_dir_backup = Path(\"/backups/mysql.bak\")\n        if backup_dir_backup.exists():\n            raise RuntimeError(\"Refusing to overwrite /backups/mysql.bak\")\n>       BACKUP_DIR.rename(backup_dir_backup)\n\n/tests/test_outputs.py:376: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/backups/mysql'), target = PosixPath('/backups/mysql.bak')\n\n    def rename(self, target):\n        \"\"\"\n        Rename this path to the target path.\n    \n        The target path may be absolute or relative. Relative paths are\n        interpreted relative to the current working directory, *not* the\n        directory of the Path object.\n    \n        Returns the new Path instance pointing to the target path.\n        \"\"\"\n>       os.rename(self, target)\nE       OSError: [Errno 18] Invalid cross-device link: '/backups/mysql' -> '/backups/mysql.bak'\n\n/usr/local/lib/python3.13/pathlib/_local.py:767: OSError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.000612332999935461,
+                "start": 1766571092.4573305,
+                "stop": 1766571092.468722,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_log_directory_permission_denied_fails_nonzero_and_no_backup_created():\n        \"\"\"Test that log directory permission errors fail safely with non-zero exit.\n    \n        This validates that if the script cannot create/write logs, it fails and does not proceed\n        to create backups, because cron reliability requires observable logs.\n        A failure here indicates the script may run without logs or create backups silently.\n        \"\"\"\n        log_dir_backup = Path(\"/var/log/mysql-backup.bak\")\n        if log_dir_backup.exists():\n            raise RuntimeError(\"Refusing to overwrite /var/log/mysql-backup.bak\")\n>       LOG_DIR.rename(log_dir_backup)\n\n/tests/test_outputs.py:400: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/var/log/mysql-backup')\ntarget = PosixPath('/var/log/mysql-backup.bak')\n\n    def rename(self, target):\n        \"\"\"\n        Rename this path to the target path.\n    \n        The target path may be absolute or relative. Relative paths are\n        interpreted relative to the current working directory, *not* the\n        directory of the Path object.\n    \n        Returns the new Path instance pointing to the target path.\n        \"\"\"\n>       os.rename(self, target)\nE       OSError: [Errno 18] Invalid cross-device link: '/var/log/mysql-backup' -> '/var/log/mysql-backup.bak'\n\n/usr/local/lib/python3.13/pathlib/_local.py:767: OSError",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

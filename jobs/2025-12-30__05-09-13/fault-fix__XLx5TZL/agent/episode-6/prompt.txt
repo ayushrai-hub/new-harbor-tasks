@@ -1,0 +1,24 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# cat /app/output/CURRENT
+2
+root@6cf2f3977c7c:/app# ls -la /app/output/snapshots/
+total 16
+drwxr-xr-x 4 root root 4096 Dec 29 23:41 .
+drwxr-xr-x 3 root root 4096 Dec 29 23:41 ..
+drwxr-xr-x 2 root root 4096 Dec 29 23:40 1
+drwxr-xr-x 2 root root 4096 Dec 29 23:41 2
+root@6cf2f3977c7c:/app# cat /app/output/snapshots/2/state.json
+{
+  "x": 115,
+  "y": 20,
+  "z": 30
+}root@6cf2f3977c7c:/app# cat /app/output/applied.idx
+1
+2
+3
+4
+5
+root@6cf2f3977c7c:/app# wc -l /app/output/applied.idx
+5 /app/output/applied.idx
+root@6cf2f3977c7c:/app#

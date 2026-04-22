@@ -1,0 +1,212 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 21,
+            "passed": 20,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766600035.8401296,
+            "stop": 1766600077.2936988
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0011495830003696028,
+                "start": 1766600035.9225383,
+                "stop": 1766600035.9238358,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_no_non_shell_languages_or_package_installs_are_used",
+                "status": "passed",
+                "duration": 0.001594126002601115,
+                "start": 1766600035.9240198,
+                "stop": 1766600035.9257112,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_no_network_access_tooling_or_urls_are_used",
+                "status": "passed",
+                "duration": 0.0009790419971977826,
+                "start": 1766600035.925801,
+                "stop": 1766600035.9268444,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constraints_mysql_server_not_installed_or_running",
+                "status": "passed",
+                "duration": 0.006248124998819549,
+                "start": 1766600035.9269266,
+                "stop": 1766600035.9332561,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_script_enables_fail_fast_error_handling",
+                "status": "passed",
+                "duration": 0.0005903330020373687,
+                "start": 1766600035.933389,
+                "stop": 1766600035.9342062,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_script_does_not_source_shell_profiles",
+                "status": "passed",
+                "duration": 0.0005697500018868595,
+                "start": 1766600035.9342947,
+                "stop": 1766600035.9349358,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline",
+                "status": "passed",
+                "duration": 0.00043591699795797467,
+                "start": 1766600035.935013,
+                "stop": 1766600035.9356062,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_daemon_executes_job_creating_backup",
+                "status": "passed",
+                "duration": 6.054955669995252,
+                "start": 1766600035.935707,
+                "stop": 1766600041.9972978,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero",
+                "status": "passed",
+                "duration": 0.009548749003442936,
+                "start": 1766600041.9983203,
+                "stop": 1766600042.0080738,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands",
+                "status": "passed",
+                "duration": 0.01342237500284682,
+                "start": 1766600042.0082679,
+                "stop": 1766600042.0218873,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log",
+                "status": "passed",
+                "duration": 0.009043958998518065,
+                "start": 1766600042.0220377,
+                "stop": 1766600042.0312374,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite",
+                "status": "passed",
+                "duration": 0.06833400100367726,
+                "start": 1766600042.0314252,
+                "stop": 1766600042.0999207,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_filenames_include_high_precision_timestamp",
+                "status": "passed",
+                "duration": 0.01040408200060483,
+                "start": 1766600042.1000748,
+                "stop": 1766600042.1106458,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing",
+                "status": "passed",
+                "duration": 0.010954459005006356,
+                "start": 1766600042.110869,
+                "stop": 1766600042.1219766,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left",
+                "status": "passed",
+                "duration": 0.005819083999085706,
+                "start": 1766600042.1223137,
+                "stop": 1766600042.128248,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed",
+                "status": "passed",
+                "duration": 0.010828125996340532,
+                "start": 1766600042.128373,
+                "stop": 1766600042.1393077,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 35.04118155699325,
+                "start": 1766600042.1394482,
+                "stop": 1766600077.2583036,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_locking_prevents_concurrent_backup_creation_deterministically():\n        \"\"\"Test deterministic lock contention prevents multiple concurrent backups.\n    \n        This validates that when one invocation is in progress (holding the lock), a second invocation\n        does not proceed to create an additional backup concurrently. The test uses FIFO-based IPC to\n        coordinate overlap without sleeps or scheduling assumptions.\n        A failure here indicates the locking mechanism is ineffective and concurrent cron runs could conflict.\n        \"\"\"\n        mysqldump_path = Path(\"/usr/bin/mysqldump\")\n        started_fifo = Path(\"/tmp/mysqldump_started.fifo\")\n        cont_fifo = Path(\"/tmp/mysqldump_continue.fifo\")\n        for p in (started_fifo, cont_fifo):\n            p.unlink(missing_ok=True)\n            os.mkfifo(p)\n    \n        fd_started = os.open(started_fifo, os.O_RDWR)\n        fd_cont = os.open(cont_fifo, os.O_RDWR)\n        p1: subprocess.Popen[str] | None = None\n        p2: subprocess.Popen[str] | None = None\n        try:\n            wrapper = f\"\"\"#!/bin/sh\n    printf 'started\\n' > {started_fifo}\n    IFS= read -r _ < {cont_fifo}\n    exec {mysqldump_path}.real \"$@\"\n    \"\"\"\n            with _replace_executable(mysqldump_path, wrapper):\n                p1 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())\n    \n                readable, _, _ = select.select([fd_started], [], [], 5.0)\n                assert readable, \"Timed out waiting for mysqldump wrapper to signal 'started'\"\n                started = os.read(fd_started, 64).decode(\"utf-8\", errors=\"replace\")\n                assert \"started\" in started\n    \n                p2 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())\n    \n                assert _list_backups() == []\n    \n                os.write(fd_cont, b\"go\\n\")\n                assert p1.wait(timeout=30) == 0\n    \n>               p2_rc = p2.wait(timeout=30)\n                        ^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:587: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/subprocess.py:1280: in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: -9 args: ['/usr/local/bin/mysql_backup.sh']>\ntimeout = 30\n\n    def _wait(self, timeout):\n        \"\"\"Internal implementation of wait() on POSIX.\"\"\"\n        if self.returncode is not None:\n            return self.returncode\n    \n        if timeout is not None:\n            endtime = _time() + timeout\n            # Enter a busy loop if we have a timeout.  This busy loop was\n            # cribbed from Lib/threading.py in Thread.wait() at r71065.\n            delay = 0.0005 # 500 us -> initial delay of 1 ms\n            while True:\n                if self._waitpid_lock.acquire(False):\n                    try:\n                        if self.returncode is not None:\n                            break  # Another thread waited.\n                        (pid, sts) = self._try_wait(os.WNOHANG)\n                        assert pid == self.pid or pid == 0\n                        if pid == self.pid:\n                            self._handle_exitstatus(sts)\n                            break\n                    finally:\n                        self._waitpid_lock.release()\n                remaining = self._remaining_time(endtime)\n                if remaining <= 0:\n>                   raise TimeoutExpired(self.args, timeout)\nE                   subprocess.TimeoutExpired: Command '['/usr/local/bin/mysql_backup.sh']' timed out after 30 seconds\n\n/usr/local/lib/python3.13/subprocess.py:2077: TimeoutExpired",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup",
+                "status": "passed",
+                "duration": 0.010280581998813432,
+                "start": 1766600077.2586596,
+                "stop": 1766600077.2691453,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup",
+                "status": "passed",
+                "duration": 0.008944291002990212,
+                "start": 1766600077.269357,
+                "stop": 1766600077.2784762,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.010207416995399399,
+                "start": 1766600077.278733,
+                "stop": 1766600077.2890985,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.004160332999163074,
+                "start": 1766600077.289311,
+                "stop": 1766600077.293569,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

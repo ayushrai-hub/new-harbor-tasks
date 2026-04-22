@@ -1,0 +1,283 @@
+Current terminal state:
+New Terminal Output:
+
+root@dbb1c76ea374:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import json
+> from collections import defaultdict
+> from typing import Dict, Set
+>
+> DATA_DIR = '/data/events'
+> OUTPUT_DIR = '/app/output'
+> WAL_PATH = os.path.join(OUTPUT_DIR, 'ledger.log')
+> APPLIED_IDX_PATH = os.path.join(OUTPUT_DIR, 'applied_events.idx')
+> BALANCES_PATH = os.path.join(OUTPUT_DIR, 'balances.json')
+>
+> MAX_INT = 2147483647
+>
+> def fsync_path(path: str) -> None:
+>     try:
+>         fd = os.open(path, os.O_RDONLY)
+>         try:
+>             os.fsync(fd)
+>         finally:
+>             os.close(fd)
+>     except FileNotFoundError:
+>         pass
+>
+> def fsync_dir(dir_path: str) -> None:
+>     try:
+>         dfd = os.open(dir_path, os.O_RDONLY)
+>         try:
+>             os.fsync(dfd)
+>         finally:
+>             os.close(dfd)
+>     except FileNotFoundError:
+>         pass
+>
+> def atomic_write_text(path: str, text: str, mode: int = 0o644) -> None:
+>     os.makedirs(os.path.dirname(path), exist_ok=True)
+>     tmp = path + '.tmp'
+>     # Write to temp file
+>     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+ MAX_INT:
+        return False
+    return True
+
+def recover_balances_from_wal(wal_path: str, applied_ids: Set[str]) -> Dict[str, int]:
+    balances: Dict[str, int] = defaultdict(int)
+    try:
+        with open(wal_path, 'r', encoding='utf-8', errors='ignore') as f:
+            for raw in f:
+                line = raw.strip()
+                if not line:
+                    continue
+                try:
+                    evt = json.loads(line)
+                except Exception:
+                    # Skip corrupted or partial lines
+                    continue
+                if not is_valid_event(evt):
+                    continue
+                eid = evt['event_id']
+                if eid not in applied_ids:
+                    # WAL entry without being marked applied is ignored in recovery
+                    continue
+                amt = evt['amount']
+                acc = evt['account']
+                if evt['op'] == 'credit':
+                    balances[acc] += amt
+                else:
+                    balances[acc] -= amt
+    except FileNotFoundError:
+        pass
+    return dict(balances)
+
+def iter_event_files(root: str):
+    if not os.path.isdir(root):
+        return
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(dirnames)
+        for fname in sorted(filenames):
+            yield os.path.join(dirpath, fname)
+
+def compact_event_json(evt: dict) -> str:
+    # Deterministic JSON for WAL lines
+    return json.dumps(evt, separators=(',', ':'), sort_keys=True, ensure_ascii=False)
+
+def write_balances(path: str, balances: Dict[str, int]) -> None:
+    # Dump with sorted keys for determinism
+    content = json.dumps(balances, sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n'
+    atomic_write_text(path, content)
+
+def main() -> int:
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    applied_ids = load_applied_index(APPLIED_IDX_PATH)
+
+    # Recovery from WAL using applied index
+    balances = recover_balances_from_wal(WAL_PATH, applied_ids)
+
+    # Process new ev>     try:
+>         with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as f:
+>             f.write(text)
+>             f.flush()
+>             os.fsync(f.fileno())
+>     except Exception:
+>         try:
+>             os.unlink(tmp)
+>         except FileNotFoundError:
+>             pass
+>         raise
+>     # Atomic rename to final
+>     os.replace(tmp, path)
+>     # Fsync file and containing directory to ensure durability
+>     fsync_path(path)
+>     fsync_dir(os.path.dirname(path))
+>
+> def load_applied_index(path: str) -> Set[str]:
+>     ids: Set[str] = set()
+>     try:
+>         with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+>             for line in f:
+>                 s = line.strip()
+>                 if s:
+>                     ids.add(s)
+>     except FileNotFoundError:
+>         pass
+>     return ids
+>
+> def persist_applied_index(path: str, ids: Set[str]) -> None:
+>     # Deterministic sorted order
+>     lines = sorted(ids)
+>     content = ''.join(eid + '\n' for eid in lines)
+>     atomic_write_text(path, content)
+>
+> def wal_append_atomic(path: str, line: str) -> None:
+>     # Append via whole-file rewrite and atomic replace to ensure append atomicity
+>     existing = ''
+>     try:
+>         with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+>             existing = f.read()
+nces i>     except FileNotFoundError:
+ry
+                    a>         existing = ''
+>     if existing and not existing.endswith('\n'):
+>         existing += '\n'
+>     new_content = existing + line
+>     atomic_write_text(path, new_content)
+>
+> def is_valid_event(obj) -> bool:
+>     if not isinstance(obj, dict):
+>         return False
+>     req = ('event_id', 'op', 'account', 'amount')
+>     for k in req:
+>         if k not in obj:
+[... output limited to 10000 bytes; 244 interior bytes omitted ...]
+ not isinstance(obj['account'], str) or obj['account'] == '':
+napshot>         return False
+>     amt = obj['amount']
+(sorted keys)
+    write_balances(>     if not isinstance(amt, int):
+>         return False
+>     if amt < 1 or amt > MAX_INT:
+aise SystemExit>         return False
+>     return True
+>
+> def recover_balances_from_wal(wal_path: str, applied_ids: Set[str]) -> Dict[str, int]:
+>     balances: Dict[str, int] = defaultdict(int)
+>     try:
+>         with open(wal_path, 'r', encoding='utf-8', errors='ignore') as f:
+>             for raw in f:
+>                 line = raw.strip()
+>                 if not line:
+>                     continue
+>                 try:
+>                     evt = json.loads(line)
+>                 except Exception:
+>                     # Skip corrupted or partial lines
+>                     continue
+>                 if not is_valid_event(evt):
+>                     continue
+>                 eid = evt['event_id']
+>                 if eid not in applied_ids:
+>                     # WAL entry without being marked applied is ignored in recovery
+>                     continue
+>                 amt = evt['amount']
+>                 acc = evt['account']
+>                 if evt['op'] == 'credit':
+>                     balances[acc] += amt
+>                 else:
+>                     balances[acc] -= amt
+>     except FileNotFoundError:
+>         pass
+>     return dict(balances)
+>
+> def iter_event_files(root: str):
+>     if not os.path.isdir(root):
+>         return
+>     for dirpath, dirnames, filenames in os.walk(root):
+>         dirnames[:] = sorted(dirnames)
+>         for fname in sorted(filenames):
+>             yield os.path.join(dirpath, fname)
+>
+> def compact_event_json(evt: dict) -> str:
+>     # Deterministic JSON for WAL lines
+>     return json.dumps(evt, separators=(',', ':'), sort_keys=True, ensure_ascii=False)
+>
+> def write_balances(path: str, balances: Dict[str, int]) -> None:
+>     # Dump with sorted keys for determinism
+>     content = json.dumps(balances, sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n'
+>     atomic_write_text(path, content)
+>
+> def main() -> int:
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>
+>     applied_ids = load_applied_index(APPLIED_IDX_PATH)
+>
+>     # Recovery from WAL using applied index
+>     balances = recover_balances_from_wal(WAL_PATH, applied_ids)
+>
+>     # Process new events deterministically (files sorted, then line order)
+>     # We update the in-memory applied set immediately when we decide to accept an event
+>     # to ensure only the first occurrence within this run is applied.
+>     for fpath in iter_event_files(DATA_DIR):
+>         try:
+>             with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
+>                 for raw in f:
+>                     if not raw.strip():
+>                         continue
+>                     try:
+>                         evt = json.loads(raw)
+>                     except Exception:
+>                         continue
+>                     if not is_valid_event(evt):
+>                         continue
+>                     eid = evt['event_id']
+>                     if eid in applied_ids:
+>                         continue
+>                     # Prepare deterministic WAL line
+>                     wal_line = compact_event_json(evt) + '\n'
+>                     # 1) Append to WAL atomically (whole-file replace)
+>                     wal_append_atomic(WAL_PATH, wal_line)
+>                     # 2) Mark as applied: update in-memory and persist full sorted index atomically
+>                     applied_ids.add(eid)
+>                     persist_applied_index(APPLIED_IDX_PATH, applied_ids)
+>                     # 3) Apply to balances in memory
+>                     amt = evt['amount']
+>                     acc = evt['account']
+>                     if evt['op'] == 'credit':
+>                         balances[acc] = balances.get(acc, 0) + amt
+>                     else:
+>                         balances[acc] = balances.get(acc, 0) - amt
+>         except (FileNotFoundError, IsADirectoryError):
+>             continue
+>
+>     # Ensure WAL and index exist even if empty
+>     if not os.path.exists(WAL_PATH):
+>         atomic_write_text(WAL_PATH, '')
+>     if not os.path.exists(APPLIED_IDX_PATH):
+>         persist_applied_index(APPLIED_IDX_PATH, applied_ids)
+>
+>     # Write balances snapshot atomically (sorted keys)
+>     write_balances(BALANCES_PATH, balances)
+>
+>     return 0
+>
+> if __name__ == '__main__':
+>     raise SystemExit(main())
+> PY
+root@dbb1c76ea374:/app# chmod +x /app/ledger.py
+root@dbb1c76ea374:/app# /usr/bin/python3 /app/ledger.py
+root@dbb1c76ea374:/app# ls -la /app/output
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 20:56 .
+drwxr-xr-x 1 root root 4096 Dec 29 20:56 ..
+-rw-r--r-- 1 root root    0 Dec 29 20:56 applied_events.idx
+-rw-r--r-- 1 root root    3 Dec 29 20:56 balances.json
+-rw-r--r-- 1 root root    0 Dec 29 20:56 ledger.log
+root@dbb1c76ea374:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

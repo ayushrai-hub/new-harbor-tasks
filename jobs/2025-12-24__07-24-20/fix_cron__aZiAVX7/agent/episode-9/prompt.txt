@@ -1,0 +1,23 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+- Extra text detected after JSON object
+
+New Terminal Output:
+
+root@ba55049930fc:/app# echo 'Testing flock behavior - creating test script...'
+Testing flock behavior - creating test script...
+root@ba55049930fc:/app# bash -c 'flock -x -w 0 /tmp/mysql-backup.lock -c "echo Process 1 started; sleep 2; echo Process 1 done" & sleep 0.5; flock -x -w 0 /tmp/
+mysql-backup.lock -c "echo Process 2 started; echo Process 2 done" || echo "Process 2 blocked (correct behavior)"; wait'
+Process 1 started
+Process 2 blocked (correct behavior)
+Process 1 done
+root@ba55049930fc:/app# echo 'Testing script in pure cron environment...'
+Testing script in pure cron environment...
+root@ba55049930fc:/app# env -i SHELL=/bin/bash PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LOGNAME=root /usr/local/bin/mysql_ba
+ckup.sh
+root@ba55049930fc:/app# echo "Exit code: $?"
+Exit code: 0
+root@ba55049930fc:/app# LATEST=$(ls -t /backups/mysql/*.sql.gz | head -1); echo "Latest backup: $(basename $LATEST)"; zcat "$LATEST" | wc -l
+Latest backup: backup_20251224_015719.sql.gz
+16
+root@ba55049930fc:/app#

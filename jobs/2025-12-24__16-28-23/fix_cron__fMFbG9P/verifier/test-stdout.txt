@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 14 items
+
+../tests/test_outputs.py ..............                                  [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline
+PASSED ../tests/test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero
+PASSED ../tests/test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite
+PASSED ../tests/test_outputs.py::test_backup_filenames_include_high_precision_timestamp
+PASSED ../tests/test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing
+PASSED ../tests/test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left
+PASSED ../tests/test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed
+PASSED ../tests/test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically
+PASSED ../tests/test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup
+PASSED ../tests/test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup
+PASSED ../tests/test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created
+PASSED ../tests/test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created
+============================== 14 passed in 0.18s ==============================

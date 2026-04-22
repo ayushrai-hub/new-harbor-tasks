@@ -1,0 +1,84 @@
+{
+    "id": "59df332a-7bae-43ff-819e-242c6b5314bf",
+    "task_name": "create-zip",
+    "trial_name": "create-zip__36xLuHB",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-29__20-22-56/create-zip__36xLuHB",
+    "task_id": {
+        "path": "harbor_tasks/create-zip"
+    },
+    "source": null,
+    "task_checksum": "51f45d7df00ae73975b8c1d5c8b09adbc0a704111f8df567e989dc2a3bf36d14",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/create-zip",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "create-zip__36xLuHB",
+        "trials_dir": "jobs/2025-12-29__20-22-56",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "a56f7124-2e05-4c86-ac07-e6cd650d2b8c"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2025-12-29T20:22:56.977332",
+    "finished_at": "2025-12-29T20:23:24.415328",
+    "environment_setup": {
+        "started_at": "2025-12-29T20:22:56.979460",
+        "finished_at": "2025-12-29T20:23:04.013765"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-29T20:23:04.014079",
+        "finished_at": "2025-12-29T20:23:04.014186"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-29T20:23:04.014268",
+        "finished_at": "2025-12-29T20:23:04.429583"
+    },
+    "verifier": {
+        "started_at": "2025-12-29T20:23:04.429827",
+        "finished_at": "2025-12-29T20:23:22.702070"
+    }
+}

@@ -1,0 +1,23 @@
+Running solution script...
+Solution script completed with exit code: 2
+✓ mysql_backup.sh file exists
+-rwxr-xr-x 1 root root 2461 Dec 23 21:53 /usr/local/bin/mysql_backup.sh
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 8 items
+
+../tests/test_outputs.py ........                                        [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_cron_creates_backup
+PASSED ../tests/test_outputs.py::test_backup_is_valid_gzip
+PASSED ../tests/test_outputs.py::test_logs_created_and_meaningful
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files
+PASSED ../tests/test_outputs.py::test_locking_allows_only_one_backup
+PASSED ../tests/test_outputs.py::test_failure_is_logged_and_no_backup_created
+PASSED ../tests/test_outputs.py::test_cron_file_configuration
+============================== 8 passed in 1.82s ===============================

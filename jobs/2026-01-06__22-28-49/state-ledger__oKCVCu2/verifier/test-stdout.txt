@@ -1,0 +1,91 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 41 items
+
+../tests/test_outputs.py ...............................FF........       [100%]
+
+=================================== FAILURES ===================================
+______________ TestSpecificScenarios.test_synthetic_repair_naming ______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff8e352990>
+
+    def test_synthetic_repair_naming(self):
+        """R5 & R7: Strictly validate synthetic record naming and incrementing."""
+        recs = parse_all(get_output())
+        # Check repair-open-N
+        opens = [r["record_id"] for r in recs if r["record_id"].startswith("repair-open-")]
+        assert len(opens) >= 1
+        assert "repair-open-1" in opens
+    
+        # Check repair-close-{entity}
+        closes = [r["record_id"] for r in recs if r["record_id"].startswith("repair-close-")]
+>       assert any(c == "repair-close-broken" for c in closes)
+E       assert False
+E        +  where False = any(<generator object TestSpecificScenarios.test_synthetic_repair_naming.<locals>.<genexpr> at 0xffff8e2df510>)
+
+/tests/test_outputs.py:428: AssertionError
+_______________ TestSpecificScenarios.test_xfer_clamping_output ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff8e300590>
+
+    def test_xfer_clamping_output(self):
+        """XFER output must show the ACTUAL amount transferred."""
+        # In Dockerfile: 20|r004|vault_a|SET|1000, 30|r005|vault_a|XFER|vault_b|500
+        recs = parse_all(get_output())
+        # Filter by entity vault_a to find its XFER
+        a_recs = [r for r in recs if r["entity"] == "vault_a" and r["operation"] == "XFER"]
+>       assert len(a_recs) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:438: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_state_clamping_1m
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_markers_removed
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output
+========================= 2 failed, 39 passed in 0.11s =========================
+Tests failed with status 1

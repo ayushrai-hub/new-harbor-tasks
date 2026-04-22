@@ -1,0 +1,41 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# cat /var/log/mysql-backup/backup_20251224_180141_594509251.log
+Starting MySQL backup at Wed Dec 24 18:01:41 UTC 2025
+Backup completed successfully at Wed Dec 24 18:01:41 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180141_594509251.sql.gz
+Backup size: 267
+root@fd4bcc41208d:/app# zcat /backups/mysql/backup_20251224_180141_594509251.sql.gz | head -20
+-- MySQL Mock Database Dump
+-- Server version: 8.0.0-mock
+
+CREATE DATABASE IF NOT EXISTS testdb;
+USE testdb;
+
+CREATE TABLE users (
+  id INT PRIMARY KEY,
+  name VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users VALUES (1, 'Alice', '2024-01-01 00:00:00');
+INSERT INTO users VALUES (2, 'Bob', '2024-01-02 00:00:00');
+
+-- Dump completed
+root@fd4bcc41208d:/app# gzip -t /backups/mysql/backup_20251224_180141_594509251.sql.gz && echo "Gzip file is valid"
+Gzip file is valid
+root@fd4bcc41208d:/app# echo "Testing second run for uniqueness..."
+Testing second run for uniqueness...
+root@fd4bcc41208d:/app# /usr/local/bin/mysql_backup.sh
+root@fd4bcc41208d:/app# ls -la /backups/mysql/
+total 20
+drwxr-xr-x 1 root root 4096 Dec 24 18:01 .
+drwxr-xr-x 1 root root 4096 Dec 24 09:48 ..
+-rw-r--r-- 1 root root  267 Dec 24 18:01 backup_20251224_180141_594509251.sql.gz
+-rw-r--r-- 1 root root  267 Dec 24 18:01 backup_20251224_180158_550644050.sql.gz
+root@fd4bcc41208d:/app# echo "Checking cron file for trailing newline..."
+Checking cron file for trailing newline...
+root@fd4bcc41208d:/app# od -An -tc /etc/cron.d/mysql-backup | tail -2
+   h       >   /   d   e   v   /   n   u   l   l       2   >   &
+   1  \n
+root@fd4bcc41208d:/app#

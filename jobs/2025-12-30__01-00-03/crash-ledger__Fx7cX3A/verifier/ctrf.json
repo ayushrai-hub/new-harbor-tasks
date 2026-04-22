@@ -1,0 +1,188 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 18,
+            "passed": 16,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767036621.9889605,
+            "stop": 1767036622.1708324
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.0004016259917989373,
+                "start": 1767036622.1313663,
+                "stop": 1767036622.131961,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ledger_log_exists",
+                "status": "passed",
+                "duration": 0.00025762495351955295,
+                "start": 1767036622.132075,
+                "stop": 1767036622.1324394,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exists",
+                "status": "passed",
+                "duration": 0.000147709040902555,
+                "start": 1767036622.1325574,
+                "stop": 1767036622.1327758,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_exists",
+                "status": "passed",
+                "duration": 0.00031020696042105556,
+                "start": 1767036622.1328528,
+                "stop": 1767036622.1332748,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_valid",
+                "status": "passed",
+                "duration": 0.0007172909681685269,
+                "start": 1767036622.133436,
+                "stop": 1767036622.1342585,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_correctness",
+                "status": "passed",
+                "duration": 0.0005695839645341039,
+                "start": 1767036622.1347902,
+                "stop": 1767036622.1355426,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_valid",
+                "status": "passed",
+                "duration": 0.0001409570686519146,
+                "start": 1767036622.1357186,
+                "stop": 1767036622.1359222,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_format",
+                "status": "passed",
+                "duration": 0.00014795898459851742,
+                "start": 1767036622.135989,
+                "stop": 1767036622.136198,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.00018083403119817376,
+                "start": 1767036622.1363194,
+                "stop": 1767036622.1365817,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "passed",
+                "duration": 0.0002419579541310668,
+                "start": 1767036622.1366563,
+                "stop": 1767036622.1369715,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_events_directory_handled",
+                "status": "passed",
+                "duration": 0.0002832089667208493,
+                "start": 1767036622.1371193,
+                "stop": 1767036622.1374838,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_balances_valid",
+                "status": "passed",
+                "duration": 0.0003786240122281015,
+                "start": 1767036622.1375742,
+                "stop": 1767036622.138026,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_crash_recovery_capability",
+                "status": "passed",
+                "duration": 0.0001805839710868895,
+                "start": 1767036622.1382136,
+                "stop": 1767036622.1384766,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_arithmetic_correctness",
+                "status": "passed",
+                "duration": 0.0003525829524733126,
+                "start": 1767036622.138827,
+                "stop": 1767036622.1392615,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_events_actually_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006126249791122973,
+                "start": 1767036622.1393716,
+                "stop": 1767036622.1587543,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_events_actually_processed():\n        \"\"\"Verify that events from /data/events/ are actually processed.\"\"\"\n        # This test ensures the solution doesn't just create empty files\n        # It verifies that events from test data are processed\n    \n        # Expected balances based on test event files (excluding duplicates and invalid entries)\n        # From events1.ndjson: alice +100, bob +50, alice -30, charlie +200\n        # From events2.ndjson: evt-001 (duplicate, skip), evt-005 bob -20, evt-006 dave +75, evt-003 (duplicate, skip)\n        # From events3.ndjson: evt-007 alice +50, evt-008 charlie -100, evt-009 eve +150, evt-010 alice -25\n        # From events4.ndjson: evt-017 jack +120, evt-018 kate -45, evt-019 kate +200, evt-020 jack -50, evt-021 lisa +300\n        # From events5.ndjson (invalid): evt-011 frank +80, evt-012 frank -40, evt-013 grace +90 (skip invalid line)\n        # From events6.ndjson (incomplete): evt-015 henry -30, evt-016 iris +60 (skip evt-014 missing amount)\n    \n        expected_balances = {\n            'alice': 100 - 30 + 50 - 25,  # 95\n            'bob': 50 - 20,  # 30\n            'charlie': 200 - 100,  # 100\n            'dave': 75,\n            'eve': 150,\n            'frank': 80 - 40,  # 40\n            'grace': 90,\n            'henry': -30,\n            'iris': 60,\n            'jack': 120 - 50,  # 70\n            'kate': -45 + 200,  # 155\n            'lisa': 300,\n        }\n    \n        balances = test_balances_json_valid()\n    \n        # Verify all expected accounts are present with correct balances\n        for account, expected_balance in expected_balances.items():\n>           assert account in balances, (\n                f\"Account '{account}' missing from balances.json. \"\n                f\"Expected balance: {expected_balance}. \"\n                f\"This indicates events were not processed.\"\n            )\nE           AssertionError: Account 'alice' missing from balances.json. Expected balance: 95. This indicates events were not processed.\nE           assert 'alice' in {}\n\n/tests/test_outputs.py:450: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_events_handled",
+                "status": "passed",
+                "duration": 0.00022316694958135486,
+                "start": 1767036622.1589735,
+                "stop": 1767036622.1592944,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_events_skipped",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007609590538777411,
+                "start": 1767036622.1595068,
+                "stop": 1767036622.169852,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_invalid_events_skipped():\n        \"\"\"Verify invalid JSON and incomplete events are skipped.\"\"\"\n        # Test data includes invalid.ndjson and incomplete.ndjson\n        # These should be skipped, but valid events in those files should be processed\n    \n        balances = test_balances_json_valid()\n    \n        # From invalid.ndjson: evt-011, evt-012, evt-013 should be processed (invalid line skipped)\n        # From incomplete.ndjson: evt-014 should be skipped (missing amount), evt-015, evt-016 should be processed\n    \n        # Verify valid events from invalid files are processed\n>       assert 'frank' in balances, \"Account 'frank' should exist (from invalid.ndjson valid events)\"\nE       AssertionError: Account 'frank' should exist (from invalid.ndjson valid events)\nE       assert 'frank' in {}\n\n/tests/test_outputs.py:529: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_all_valid_events",
+                "status": "passed",
+                "duration": 0.00029670807998627424,
+                "start": 1767036622.170122,
+                "stop": 1767036622.1705065,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

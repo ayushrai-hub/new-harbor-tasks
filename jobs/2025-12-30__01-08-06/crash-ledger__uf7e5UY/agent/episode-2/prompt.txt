@@ -1,0 +1,315 @@
+Current terminal state:
+New Terminal Output:
+
+root@078d601f4d35:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import time
+> from collections import defaultdict
+>
+> OUTPUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUTPUT_DIR, "ledger.log")
+> APPLIED_IDX_PATH = os.path.join(OUTPUT_DIR, "applied_events.idx")
+> BALANCES_PATH = os.path.join(OUTPUT_DIR, "balances.json")
+> EVENTS_DIR = "/data/events"
+>
+> REQUIRED_KEYS = {"event_id", "op", "account", "amount"}
+>
+>
+> def ensure_dir(path: str):
+>     os.makedirs(path, exist_ok=True)
+def read_text_if_exists(path: str) -> str:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return ""
+
+
+def validate_event(obj) -> bool:
+    if not isinstance(obj, dict):
+        return False
+    if set(obj.keys()) != REQUIRED_KEYS:
+        return False
+    eid = obj.get("event_id")
+    op = obj.get("op")
+    acct = obj.get("account")
+    amt = obj.get("amount")
+    if not isinstance(eid, str) or not eid:
+        return False
+    if op not in ("credit", "debit"):
+        return False
+    if not isinstance(acct, str) or not acct:
+        return False
+    if not isinstance(amt, int) or amt <= 0:
+        return False
+    return True
+
+
+def recover_applied_ids(path: str):
+    applied_order = []
+    applied_set = set()
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                eid = line.strip()
+                if not eid:
+                    continue
+                if eid in applied_set:
+                    continue
+                applied_set.add(eid)
+                applied_order.append(eid)
+    except FileNotFoundError:
+        pass
+    return applied_order, applied_set
+
+
+def recover_balances_from_wal(wal_path: str, applied_set: set):
+    balances = defaultdict(int)
+    seen_applied_in_wal = set()
+    try:
+        with open(wal_path, "r", encoding="utf-8") as f:
+            for line in f:
+                s = line.strip()
+                if not s:
+                    continue
+                try:
+                    obj = json.loads(s)
+                except Exception:
+                    # Skip invalid/corrupt WAL entry
+                    continue
+                if not validate_event(obj):
+                    continue
+                eid = obj["event_id"]
+                if eid not in applied_set:
+                    # Uncommitted WAL entry; ignore for recovery
+                    continue
+                if eid in seen_applied_in_wal:
+                    # Deduplicate repeated WAL entries>
+>
+> def fsync_dir(dir_path: str):
+>     try:
+>         fd = os.open(dir_path, os.O_DIRECTORY)
+>         try:
+                     except Exception:
+                            continue
+                        if not validate_event(obj):
+                            continue
+                        eid = obj["event_id"]
+                        if eid in applied_set or eid in seen_new:
+                            continue
+                        new_events.append(obj)
+                        seen_new.add(eid)
+            except (FileNotFoundError, IsADirectoryError, PermissionError):
+                continue
+    return new_events
+
+
+def apply_events_to_balances(balances: dict, events: list)>             os.fsync(fd)
+>         finally:
+ amt = obj>             os.close(fd)
+>     except Exception:
+>         pass
+>
+a>
+> def atomic_write_text(path: str, data: str):
+>     dir_path = os.path.dirname(path) or "."
+
+
+
+de>     tmp_path = f"{path}.tmp.{os.getpid()}.{time.monotonic_ns()}"
+>     with open(tmp_path, "w", encoding="utf-8") as f:
+>         f.write(data)
+obj in new_events:
+        >         f.flush()
+en>         os.fsync(f.fileno())
+=T>     os.replace(tmp_path, path)
+>     fsync_dir(dir_path)
+rue, separators=(",", ":")))
+    if not existing and no>
+>
+ > def read_text_if_exists(path: str) -> str:
+>     try:
+>         with open(path, "r", encoding="utf-8") as f:
+>             return f.read()
+>     except FileNotFoundError:
+   >         return ""
+>
+>
+> def validate_event(obj) -> bool:
+>     if not isinstance(obj, dict):
++ >         return False
+>     if set(obj.keys()) != REQUIRED_KEYS:
+>         return False
+>     eid = obj.get("event_id")
+   atom>     op = obj.get("op")
+L_PATH,>     acct = obj.get("account")
+>     amt = obj.get("amount")
+: list, >     if not isinstance(eid, str) or not eid:
+>         return False
+r]>     if op not in ("credit", "debit"):
+>         return False
+ >     if not isinstance(acct, str) or not acct:
+>         return False
+>     if not isinstance(amt, int) or amt <= 0:
+>         return False
+>     return True
+>
+>
+> def recover_applied_ids(path: str):
+>     applied_order = []
+>     applied_set = set()
+>     try:
+>         with open(path, "r", encoding="utf-8") as f:
+>             for line in f:
+>                 eid = line.strip()
+B>                 if not eid:
+>                     continue
+>                 if eid in applied
+[... output limited to 10000 bytes; 709 interior bytes omitted ...]
+/corrupt WAL entry
+>                     continue
+>                 if not validate_event(obj):
+>                     continue
+>                 eid = obj["event_id"]
+>                 if eid not in applied_set:
+>                     # Uncommitted WAL entry; ignore for recovery
+>                     continue
+>                 if eid in seen_applied_in_wal:
+>                     # Deduplicate repeated WAL entries for the same event
+>                     continue
+>                 seen_applied_in_wal.add(eid)
+>                 amt = obj["amount"]
+>                 if obj["op"] == "credit":
+>                     balances[obj["account"]] += amt
+>                 else:
+>                     balances[obj["account"]] -= amt
+>     except FileNotFoundError:
+>         pass
+>     return balances
+>
+>
+> def iter_event_files(root: str):
+>     for dirpath, dirnames, filenames in os.walk(root):
+>         dirnames.sort()
+>         filenames.sort()
+>         for name in filenames:
+>             yield os.path.join(dirpath, name)
+>
+>
+> def collect_new_events(applied_set: set):
+>     new_events = []
+>     seen_new = set()
+>     if os.path.isdir(EVENTS_DIR):
+>         for path in iter_event_files(EVENTS_DIR):
+>             try:
+>                 with open(path, "r", encoding="utf-8") as f:
+>                     for line in f:
+>                         if not line.strip():
+>                             continue
+>                         try:
+>                             obj = json.loads(line)
+>                         except Exception:
+>                             continue
+>                         if not validate_event(obj):
+>                             continue
+>                         eid = obj["event_id"]
+>                         if eid in applied_set or eid in seen_new:
+>                             continue
+>                         new_events.append(obj)
+>                         seen_new.add(eid)
+>             except (FileNotFoundError, IsADirectoryError, PermissionError):
+>                 continue
+>     return new_events
+>
+>
+> def apply_events_to_balances(balances: dict, events: list):
+>     for obj in events:
+>         amt = obj["amount"]
+>         if obj["op"] == "credit":
+>             balances[obj["account"]] += amt
+>         else:
+>             balances[obj["account"]] -= amt
+>
+>
+> def write_wal_append(new_events: list):
+>     existing = read_text_if_exists(WAL_PATH)
+>     append_lines = []
+>     for obj in new_events:
+>         append_lines.append(json.dumps(obj, sort_keys=True, separators=(",", ":")))
+>     if not existing and not append_lines:
+>         atomic_write_text(WAL_PATH, "")
+>         return
+>     if append_lines:
+>         buf = existing
+>         if buf and not buf.endswith("\n"):
+>             buf += "\n"
+>         if append_lines:
+>             buf += "\n".join(append_lines) + "\n"
+>         atomic_write_text(WAL_PATH, buf)
+>     else:
+>         if not os.path.exists(WAL_PATH):
+>             atomic_write_text(WAL_PATH, existing)
+>
+>
+> def write_applied_index(applied_order: list, new_events: list):
+>     new_lines = [eid for eid in applied_order]
+>     seen = set(new_lines)
+>     for obj in new_events:
+>         eid = obj["event_id"]
+>         if eid not in seen:
+>             new_lines.append(eid)
+>             seen.add(eid)
+>     atomic_write_text(APPLIED_IDX_PATH, "\n".join(new_lines) + ("\n" if new_lines else ""))
+>
+>
+> def write_balances(balances: dict):
+>     od = {k: int(v) for k, v in balances.items()}
+>     data = json.dumps(od, sort_keys=True)
+>     atomic_write_text(BALANCES_PATH, data + "\n")
+>
+>
+> def main():
+>     ensure_dir(OUTPUT_DIR)
+>     applied_order, applied_set = recover_applied_ids(APPLIED_IDX_PATH)
+>     balances = recover_balances_from_wal(WAL_PATH, applied_set)
+>     new_events = collect_new_events(applied_set)
+>     if new_events:
+>         write_wal_append(new_events)
+>         write_applied_index(applied_order, new_events)
+>         for obj in new_events:
+>             applied_set.add(obj["event_id"])
+>         apply_events_to_balances(balances, new_events)
+>     else:
+>         if not os.path.exists(WAL_PATH):
+>             write_wal_append([])
+>         if not os.path.exists(APPLIED_IDX_PATH):
+>             write_applied_index(applied_order, [])
+>     write_balances(balances)
+>
+>
+> if __name__ == "__main__":
+>     try:
+>         main()
+>     except Exception as e:
+>         print(f"Error: {e}", file=sys.stderr)
+>         sys.exit(1)
+> PY
+root@078d601f4d35:/app# chmod +x /app/ledger.py
+root@078d601f4d35:/app# /usr/bin/python3 /app/ledger.py
+root@078d601f4d35:/app# ls -la /app/output/
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 19:40 .
+drwxr-xr-x 1 root root 4096 Dec 29 19:39 ..
+-rw-r--r-- 1 root root    0 Dec 29 19:39 applied_events.idx
+-rw-r--r-- 1 root root    3 Dec 29 19:40 balances.json
+-rw-r--r-- 1 root root    0 Dec 29 19:39 ledger.log
+root@078d601f4d35:/app# echo '--- balances.json'; cat /app/output/balances.json
+--- balances.json
+{}
+root@078d601f4d35:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

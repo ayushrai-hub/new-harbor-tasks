@@ -1,0 +1,66 @@
+Running solution script...
+Solution script completed with exit code: 2
+✓ mysql_backup.sh file exists
+-rwxr-xr-x 1 root root 1561 Dec 23 21:35 /usr/local/bin/mysql_backup.sh
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 8 items
+
+../tests/test_outputs.py .....FF.                                        [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_locking_allows_only_one_backup ______________________
+
+    def test_locking_allows_only_one_backup():
+        cleanup()
+        before = set(BACKUP_DIR.glob("*.sql.gz"))
+    
+        p1 = subprocess.Popen(["/usr/local/bin/mysql_backup.sh"])
+        time.sleep(0.05)
+        p2 = subprocess.Popen(["/usr/local/bin/mysql_backup.sh"])
+    
+        p1.wait(timeout=20)
+        p2.wait(timeout=20)
+    
+        after = set(BACKUP_DIR.glob("*.sql.gz"))
+        created = after - before
+    
+        # EXACTLY ONE proves locking
+>       assert len(created) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len({PosixPath('/backups/mysql/backup_20251223_213554_578892718.sql.gz'), PosixPath('/backups/mysql/backup_20251223_213555_183410927.sql.gz')})
+
+/tests/test_outputs.py:145: AssertionError
+_________________ test_failure_is_logged_and_no_backup_created _________________
+
+    def test_failure_is_logged_and_no_backup_created():
+        cleanup()
+    
+        # Temporarily break mysqldump input
+        backup_sql = MOCK_SQL.with_suffix(".bak")
+        MOCK_SQL.rename(backup_sql)
+    
+        try:
+            run_cron_job()
+    
+            backups = list(BACKUP_DIR.glob("*.sql.gz"))
+>           assert backups == []
+E           AssertionError: assert [PosixPath('/...3552.sql.gz')] == []
+E             
+E             Left contains one more item: PosixPath('/backups/mysql/backup_20251223_213555_286323552.sql.gz')
+E             Use -v to get more diff
+
+/tests/test_outputs.py:163: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_cron_creates_backup
+PASSED ../tests/test_outputs.py::test_backup_is_valid_gzip
+PASSED ../tests/test_outputs.py::test_logs_created_and_meaningful
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files
+PASSED ../tests/test_outputs.py::test_cron_file_configuration
+FAILED ../tests/test_outputs.py::test_locking_allows_only_one_backup - Assert...
+FAILED ../tests/test_outputs.py::test_failure_is_logged_and_no_backup_created
+========================= 2 failed, 6 passed in 0.95s ==========================

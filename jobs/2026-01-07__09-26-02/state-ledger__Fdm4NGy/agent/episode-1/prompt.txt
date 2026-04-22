@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@30632df103c4:/app# ls -la /app/
+total 12
+drwxr-xr-x 1 root root 4096 Jan  7 00:48 .
+drwxr-xr-x 1 root root 4096 Jan  7 03:56 ..
+-rw-r--r-- 1 root root 1810 Jan  7 00:48 ledger.log
+root@30632df103c4:/app# head -20 /app/ledger.log
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER:tx_v1|vault_b|500
+30|r006|vault_b|ASSERT:tx_v1|500
+40|r007|vault_b|XFER:tx_f1|vault_c|100
+40|r008|vault_c|ASSERT:tx_f1|999
+45|r008b|vault_c|ASSERT:tx_v3|100
+50|r009|vault_b|ASSERT|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|500
+110|r012|vault_c|SYNC|vault_a
+110|r013|vault_c|CLOSE|0
+150|r014|vault_a|SET:tx_v2|2000
+150|r015|vault_b|SYNC:tx_v2|vault_a
+150|r016|vault_b|ASSERT:tx_v2|2000
+200|r017|vault_a|SUB|100
+200|r018|vault_b|SYNC|vault_a
+300|r019|vault_a|CLOSE|0
+root@30632df103c4:/app# wc -l /app/ledger.log
+58 /app/ledger.log
+root@30632df103c4:/app#
+
+
+
+
+
+
+
+
+
+
+

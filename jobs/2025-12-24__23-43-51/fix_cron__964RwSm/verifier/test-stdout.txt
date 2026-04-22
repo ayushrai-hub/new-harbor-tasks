@@ -1,0 +1,116 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 21 items
+
+../tests/test_outputs.py ................F....                           [100%]
+
+=================================== FAILURES ===================================
+______ test_locking_prevents_concurrent_backup_creation_deterministically ______
+
+    def test_locking_prevents_concurrent_backup_creation_deterministically():
+        """Test deterministic lock contention prevents multiple concurrent backups.
+    
+        This validates that when one invocation is in progress (holding the lock), a second invocation
+        does not proceed to create an additional backup concurrently. The test uses FIFO-based IPC to
+        coordinate overlap without sleeps or scheduling assumptions.
+        A failure here indicates the locking mechanism is ineffective and concurrent cron runs could conflict.
+        """
+        mysqldump_path = Path("/usr/bin/mysqldump")
+        started_fifo = Path("/tmp/mysqldump_started.fifo")
+        cont_fifo = Path("/tmp/mysqldump_continue.fifo")
+        for p in (started_fifo, cont_fifo):
+            p.unlink(missing_ok=True)
+            os.mkfifo(p)
+    
+        fd_started = os.open(started_fifo, os.O_RDWR)
+        fd_cont = os.open(cont_fifo, os.O_RDWR)
+        p1: subprocess.Popen[str] | None = None
+        p2: subprocess.Popen[str] | None = None
+        try:
+            wrapper = f"""#!/bin/sh
+    printf 'started\n' > {started_fifo}
+    IFS= read -r _ < {cont_fifo}
+    exec {mysqldump_path}.real "$@"
+    """
+            with _replace_executable(mysqldump_path, wrapper):
+                p1 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())
+    
+                readable, _, _ = select.select([fd_started], [], [], 5.0)
+                assert readable, "Timed out waiting for mysqldump wrapper to signal 'started'"
+                started = os.read(fd_started, 64).decode("utf-8", errors="replace")
+                assert "started" in started
+    
+                p2 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())
+    
+                assert _list_backups() == []
+    
+                os.write(fd_cont, b"go\n")
+                assert p1.wait(timeout=30) == 0
+    
+>               p2_rc = p2.wait(timeout=30)
+                        ^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:587: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/subprocess.py:1280: in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/mysql_backup.sh']>
+timeout = 30
+
+    def _wait(self, timeout):
+        """Internal implementation of wait() on POSIX."""
+        if self.returncode is not None:
+            return self.returncode
+    
+        if timeout is not None:
+            endtime = _time() + timeout
+            # Enter a busy loop if we have a timeout.  This busy loop was
+            # cribbed from Lib/threading.py in Thread.wait() at r71065.
+            delay = 0.0005 # 500 us -> initial delay of 1 ms
+            while True:
+                if self._waitpid_lock.acquire(False):
+                    try:
+                        if self.returncode is not None:
+                            break  # Another thread waited.
+                        (pid, sts) = self._try_wait(os.WNOHANG)
+                        assert pid == self.pid or pid == 0
+                        if pid == self.pid:
+                            self._handle_exitstatus(sts)
+                            break
+                    finally:
+                        self._waitpid_lock.release()
+                remaining = self._remaining_time(endtime)
+                if remaining <= 0:
+>                   raise TimeoutExpired(self.args, timeout)
+E                   subprocess.TimeoutExpired: Command '['/usr/local/bin/mysql_backup.sh']' timed out after 30 seconds
+
+/usr/local/lib/python3.13/subprocess.py:2077: TimeoutExpired
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_constraints_no_non_shell_languages_or_package_installs_are_used
+PASSED ../tests/test_outputs.py::test_constraints_no_network_access_tooling_or_urls_are_used
+PASSED ../tests/test_outputs.py::test_constraints_mysql_server_not_installed_or_running
+PASSED ../tests/test_outputs.py::test_script_enables_fail_fast_error_handling
+PASSED ../tests/test_outputs.py::test_script_does_not_source_shell_profiles
+PASSED ../tests/test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline
+PASSED ../tests/test_outputs.py::test_cron_daemon_executes_job_creating_backup
+PASSED ../tests/test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero
+PASSED ../tests/test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands
+PASSED ../tests/test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite
+PASSED ../tests/test_outputs.py::test_backup_filenames_include_high_precision_timestamp
+PASSED ../tests/test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing
+PASSED ../tests/test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left
+PASSED ../tests/test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed
+PASSED ../tests/test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup
+PASSED ../tests/test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup
+PASSED ../tests/test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created
+PASSED ../tests/test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created
+FAILED ../tests/test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically
+======================== 1 failed, 20 passed in 41.46s =========================

@@ -1,0 +1,95 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 7,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766525868.4368985,
+            "stop": 1766525869.0969484
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0016638749999913216,
+                "start": 1766525868.921719,
+                "stop": 1766525868.9238899,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_creates_backup",
+                "status": "passed",
+                "duration": 0.04375745799998754,
+                "start": 1766525868.924049,
+                "stop": 1766525868.9679615,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_is_valid_gzip",
+                "status": "passed",
+                "duration": 0.009505791999998792,
+                "start": 1766525868.9681277,
+                "stop": 1766525868.9777691,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_logs_created_and_meaningful",
+                "status": "passed",
+                "duration": 0.007961834000042245,
+                "start": 1766525868.977915,
+                "stop": 1766525868.986018,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files",
+                "status": "passed",
+                "duration": 0.03142641800002366,
+                "start": 1766525868.9861574,
+                "stop": 1766525869.0177143,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_allows_only_one_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.06314962599998353,
+                "start": 1766525869.0178618,
+                "stop": 1766525869.0876667,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_locking_allows_only_one_backup():\n        cleanup()\n        before = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n    \n        p1 = subprocess.Popen([\"/usr/local/bin/mysql_backup.sh\"])\n        time.sleep(0.05)\n        p2 = subprocess.Popen([\"/usr/local/bin/mysql_backup.sh\"])\n    \n        p1.wait(timeout=20)\n        p2.wait(timeout=20)\n    \n        after = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n        created = after - before\n    \n        # EXACTLY ONE proves locking\n>       assert len(created) == 1\nE       AssertionError: assert 2 == 1\nE        +  where 2 = len({PosixPath('/backups/mysql/backup_20251223_213749_019838424.sql.gz'), PosixPath('/backups/mysql/backup_20251223_213749_074443632.sql.gz')})\n\n/tests/test_outputs.py:145: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_failure_is_logged_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.008519749999976511,
+                "start": 1766525869.0877962,
+                "stop": 1766525869.0964353,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration",
+                "status": "passed",
+                "duration": 0.00022195900001520386,
+                "start": 1766525869.0965593,
+                "stop": 1766525869.0968485,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

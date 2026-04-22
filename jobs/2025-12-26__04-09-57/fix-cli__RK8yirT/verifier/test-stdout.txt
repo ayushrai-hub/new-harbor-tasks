@@ -1,0 +1,322 @@
+=== Test Environment ===
+Python 3.13.11
+pip 25.3 from /usr/local/lib/python3.13/site-packages/pip (python 3.13)
+=======================
+Installing test dependencies...
+Running linter...
+Running type checker...
+Success: no issues found in 1 source file
+Running tests...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 29 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks PASSED [  3%]
+../tests/test_outputs.py::test_all_negative PASSED                       [  6%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored PASSED      [ 10%]
+../tests/test_outputs.py::test_empty_file PASSED                         [ 13%]
+../tests/test_outputs.py::test_large_numbers PASSED                      [ 17%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored PASSED      [ 20%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 24%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 27%]
+../tests/test_outputs.py::test_large_file FAILED                         [ 31%]
+../tests/test_outputs.py::test_max_int64 PASSED                          [ 34%]
+../tests/test_outputs.py::test_invalid_arguments PASSED                  [ 37%]
+../tests/test_outputs.py::test_unicode_characters PASSED                 [ 41%]
+../tests/test_outputs.py::test_carriage_returns PASSED                   [ 44%]
+../tests/test_outputs.py::test_very_long_line PASSED                     [ 48%]
+../tests/test_outputs.py::test_multiple_spaces PASSED                    [ 51%]
+../tests/test_outputs.py::test_leading_zeros PASSED                      [ 55%]
+../tests/test_outputs.py::test_empty_lines_at_start_and_end PASSED       [ 58%]
+../tests/test_outputs.py::test_single_number PASSED                      [ 62%]
+../tests/test_outputs.py::test_very_large_sum PASSED                     [ 65%]
+../tests/test_outputs.py::test_performance FAILED                        [ 68%]
+../tests/test_outputs.py::test_help_flag PASSED                          [ 72%]
+../tests/test_outputs.py::test_large_file_handling PASSED                [ 75%]
+../tests/test_outputs.py::test_mixed_line_endings PASSED                 [ 79%]
+../tests/test_outputs.py::test_unicode_whitespace PASSED                 [ 82%]
+../tests/test_outputs.py::test_file_with_bom PASSED                      [ 86%]
+../tests/test_outputs.py::test_symlink_handling PASSED                   [ 89%]
+../tests/test_outputs.py::test_file_descriptor_leak PASSED               [ 93%]
+../tests/test_outputs.py::test_memory_usage PASSED                       [ 96%]
+../tests/test_outputs.py::test_error_messages PASSED                     [100%]/home/ciuser/.local/lib/python3.13/site-packages/coverage/control.py:957: CoverageWarning: No data was collected. (no-data-collected); see https://coverage.readthedocs.io/en/7.13.0/messages.html#warning-no-data-collected
+  self._warn("No data was collected.", slug="no-data-collected")
+
+
+=================================== FAILURES ===================================
+_______________________________ test_large_file ________________________________
+
+    def test_large_file() -> None:
+        """Test with a large input file (but still within reasonable limits)."""
+        # Generate 10,000 random numbers between -1000 and 1000
+        numbers = [str(random.randint(-1000, 1000)) for _ in range(10000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+        duration = time.time() - start_time
+    
+        assert code == 0, f"Failed to process large file: {err}"
+        assert out == f"SUM={expected_sum}\n", "Incorrect sum for large file"
+>       assert duration < 1.0, f"Processing took too long: {duration:.2f}s"
+E       AssertionError: Processing took too long: 1.17s
+E       assert 1.1653568744659424 < 1.0
+
+/tests/test_outputs.py:133: AssertionError
+_______________________________ test_performance _______________________________
+
+    def test_performance():
+        """Performance test with a large number of small numbers."""
+        import time
+    
+        # Generate 1,000,000 small numbers
+        numbers = [str(i % 100 - 50) for i in range(1000000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+>       code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/test_outputs.py:35: in run_sum_cli
+    proc = subprocess.run(
+/usr/local/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:2147: in _communicate
+    self._check_timeout(endtime, orig_timeout,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/python', '/app/sum_cli.py', '/...>
+endtime = 132904.258466287, orig_timeout = 5.0, stdout_seq = [b'SUM=-500000\n']
+stderr_seq = [], skip_check_and_raise = True
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python', '/app/sum_cli.py', '/tmp/input.txt']' timed out after 5.0 seconds
+
+/usr/local/lib/python3.13/subprocess.py:1269: TimeoutExpired
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-_i4ilmfe'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-mg2xttdd'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      65     10    85%
+--------------------------------
+TOTAL           65     10    85%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_large_file - AssertionError: Processing...
+FAILED ../tests/test_outputs.py::test_performance - subprocess.TimeoutExpired...
+============= 2 failed, 27 passed, 2 warnings in 68.04s (0:01:08) ==============
+Wrote JSON report to /logs/verifier/coverage/coverage.json
+Tests failed. Check logs for details.
+Pytest exit code: 1
+Coverage exit code: 2
+Performance test exit code: 1
+.py:1269: TimeoutExpired
+___________________________ test_unicode_whitespace ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_unicode_whitespace0')
+
+    def test_unicode_whitespace(tmp_path):
+        """Test handling of various Unicode whitespace characters"""
+        test_file = tmp_path / "unicode_whitespace.txt"
+        # Different space characters: regular space, non-breaking space, thin space, figure space
+        content = "1\u00202\u00A03\u20094\u20075"
+        expected_sum = 15
+    
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+    
+>       code, out, err = run_sum_cli("", file_path=str(test_file))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/test_outputs.py:35: in run_sum_cli
+    proc = subprocess.run(
+/usr/local/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:2155: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/python', '/app/sum_cli.py', '/...>
+endtime = 132818.683040747, orig_timeout = 5.0, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python', '/app/sum_cli.py', '/tmp/pytest-of-ciuser/pytest-0/test_unicode_whitespace0/unicode_whitespace.txt']' timed out after 5.0 seconds
+
+/usr/local/lib/python3.13/subprocess.py:1269: TimeoutExpired
+______________________________ test_file_with_bom ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom0')
+
+    def test_file_with_bom(tmp_path):
+        """Test handling of files with UTF-8 BOM"""
+        test_file = tmp_path / "bom_file.txt"
+        content = "1\n2\n3"
+        expected_sum = 6
+    
+        with open(test_file, 'wb') as f:
+            f.write(b'\xef\xbb\xbf' + content.encode('utf-8'))
+    
+>       code, out, err = run_sum_cli("", file_path=str(test_file))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/test_outputs.py:35: in run_sum_cli
+    proc = subprocess.run(
+/usr/local/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:2155: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/python', '/app/sum_cli.py', '/...>
+endtime = 132825.081173958, orig_timeout = 5.0, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python', '/app/sum_cli.py', '/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom0/bom_file.txt']' timed out after 5.0 seconds
+
+/usr/local/lib/python3.13/subprocess.py:1269: TimeoutExpired
+____________________________ test_symlink_handling _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_symlink_handling0')
+
+    def test_symlink_handling(tmp_path):
+        """Test handling of symlinks"""
+        import os
+    
+        real_file = tmp_path / "real_file.txt"
+        symlink = tmp_path / "symlink.txt"
+    
+        with open(real_file, 'w') as f:
+            f.write("1\n2\n3")
+    
+        try:
+            os.symlink(real_file, symlink)
+    
+>           code, out, err = run_sum_cli("", file_path=str(symlink))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:345: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/test_outputs.py:35: in run_sum_cli
+    proc = subprocess.run(
+/usr/local/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/subprocess.py:2155: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/usr/local/bin/python', '/app/sum_cli.py', '/...>
+endtime = 132832.925033504, orig_timeout = 5.0, stdout_seq = [b'SUM=6\n']
+stderr_seq = [], skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python', '/app/sum_cli.py', '/tmp/pytest-of-ciuser/pytest-0/test_symlink_handling0/symlink.txt']' timed out after 5.0 seconds
+
+/usr/local/lib/python3.13/subprocess.py:1269: TimeoutExpired
+=============================== warnings summary ===============================
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-vxptqi8c'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.local/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-kmfuv64m'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform linux, python 3.13.11-final-0 ----------
+Name         Stmts   Miss  Cover
+--------------------------------
+sum_cli.py      65     10    85%
+--------------------------------
+TOTAL           65     10    85%
+Coverage HTML written to dir /logs/verifier/coverage/html
+Coverage XML written to file /logs/verifier/coverage/coverage.xml
+
+=========================== short test summary info ============================
+FAILED ../tests/test_outputs.py::test_large_file_handling - subprocess.Timeou...
+FAILED ../tests/test_outputs.py::test_mixed_line_endings - subprocess.Timeout...
+FAILED ../tests/test_outputs.py::test_unicode_whitespace - subprocess.Timeout...
+FAILED ../tests/test_outputs.py::test_file_with_bom - subprocess.TimeoutExpir...
+FAILED ../tests/test_outputs.py::test_symlink_handling - subprocess.TimeoutEx...
+============= 5 failed, 24 passed, 2 warnings in 161.90s (0:02:41) =============
+Wrote JSON report to /logs/verifier/coverage/coverage.json
+Tests failed. Check logs for details.
+Pytest exit code: 1
+Coverage exit code: 2
+Performance test exit code: 1

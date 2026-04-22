@@ -1,0 +1,22 @@
+New Terminal Output:
+
+root@4546e6dd4300:/app# ls -laR /data/events || true
+ls: cannot access '/data/events': No such file or directory
+root@4546e6dd4300:/app# head -n 3 /data/events/* 2>/dev/null || true
+root@4546e6dd4300:/app# /usr/bin/python3 /app/ledger.py
+root@4546e6dd4300:/app# ls -la /app/output
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 20:39 .
+drwxr-xr-x 1 root root 4096 Dec 29 20:39 ..
+-rw-r--r-- 1 root root    0 Dec 29 20:39 applied_events.idx
+-rw-r--r-- 1 root root    3 Dec 29 20:39 balances.json
+-rw-r--r-- 1 root root    0 Dec 29 20:39 ledger.log
+root@4546e6dd4300:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx || true
+0 /app/output/ledger.log
+0 /app/output/applied_events.idx
+0 total
+root@4546e6dd4300:/app# head -n 5 /app/output/ledger.log || true
+root@4546e6dd4300:/app# head -n 5 /app/output/applied_events.idx || true
+root@4546e6dd4300:/app# cat /app/output/balances.json
+{}
+root@4546e6dd4300:/app#

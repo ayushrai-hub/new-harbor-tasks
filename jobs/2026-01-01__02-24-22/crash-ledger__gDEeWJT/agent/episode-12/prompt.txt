@@ -1,0 +1,22 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# python3 -c "import json; bal=json.load(open('/app/output/balances.json')); print('Boundary values:'); print(f'boundary: {bal.get("bounda
+ry")}'); print(f'boundary2: {bal.get("boundary2")}'); print(f'boundary3: {bal.get("boundary3")}'); print(f'\nZero balance accounts:'); zeros=[k for k,v in bal.i
+tems() if v==0]; print(zeros);"
+Boundary values:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; bal=json.load(open('/app/output/balances.json')); print('Boundary values:'); print(f'boundary: {bal.get(boundary)}'); print(f'boundary2: {bal.g
+et(boundary2)}'); print(f'boundary3: {bal.get(boundary3)}'); print(f'\nZero balance accounts:'); zeros=[k for k,v in bal.items() if v==0]; print(zeros);
+                                                                                                                         ^^^^^^^^
+NameError: name 'boundary' is not defined
+root@d8c84060402f:/app# cp /app/output/ledger.log /tmp/ledger_backup.log
+root@d8c84060402f:/app# cp /app/output/applied_events.idx /tmp/applied_backup.idx
+root@d8c84060402f:/app# cp /app/output/balances.json /tmp/balances_backup.json
+root@d8c84060402f:/app# rm /app/output/balances.json /app/output/applied_events.idx
+root@d8c84060402f:/app# echo 'Testing complete recovery from WAL only...'
+Testing complete recovery from WAL only...
+root@d8c84060402f:/app# python3 /app/ledger.py
+root@d8c84060402f:/app# diff /tmp/balances_backup.json /app/output/balances.json && echo 'Complete recovery successful!' || echo 'Recovery failed'
+Complete recovery successful!
+root@d8c84060402f:/app#

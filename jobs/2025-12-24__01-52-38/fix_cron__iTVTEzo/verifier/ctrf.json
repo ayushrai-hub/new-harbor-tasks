@@ -1,0 +1,110 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 2,
+            "failed": 6,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766521361.3037593,
+            "stop": 1766521361.585344
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0006220829999961097,
+                "start": 1766521361.363228,
+                "stop": 1766521361.3640888,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_creates_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0016657080000044289,
+                "start": 1766521361.36425,
+                "stop": 1766521361.4125931,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_cron_creates_backup():\n        cleanup()\n        before = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n    \n>       result = run_cron_job()\n                 ^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:61: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:19: in run_cron_job\n    return subprocess.run(\n/usr/local/lib/python3.13/subprocess.py:554: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh'\nenv = {'HOME': '/', 'LOGNAME': 'root', 'PATH': '/usr/bin:/bin:/usr/local/bin', 'SHELL': '/bin/sh', ...}\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = 11, c2pwrite = 12, errread = 13, errwrite = 14\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_backup_is_valid_gzip",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007371250000005602,
+                "start": 1766521361.4127424,
+                "stop": 1766521361.4439592,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_is_valid_gzip():\n        cleanup()\n>       result = run_cron_job()\n                 ^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:82: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:19: in run_cron_job\n    return subprocess.run(\n/usr/local/lib/python3.13/subprocess.py:554: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh'\nenv = {'HOME': '/', 'LOGNAME': 'root', 'PATH': '/usr/bin:/bin:/usr/local/bin', 'SHELL': '/bin/sh', ...}\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = 11, c2pwrite = 12, errread = 13, errwrite = 14\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_logs_created_and_meaningful",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0006256249999978536,
+                "start": 1766521361.444104,
+                "stop": 1766521361.4767065,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_logs_created_and_meaningful():\n        cleanup()\n>       run_cron_job()\n\n/tests/test_outputs.py:99: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:19: in run_cron_job\n    return subprocess.run(\n/usr/local/lib/python3.13/subprocess.py:554: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh'\nenv = {'HOME': '/', 'LOGNAME': 'root', 'PATH': '/usr/bin:/bin:/usr/local/bin', 'SHELL': '/bin/sh', ...}\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = 11, c2pwrite = 12, errread = 13, errwrite = 14\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007012069999916548,
+                "start": 1766521361.476831,
+                "stop": 1766521361.5129795,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_multiple_runs_create_unique_files():\n        cleanup()\n    \n        for _ in range(3):\n>           run_cron_job()\n\n/tests/test_outputs.py:117: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:19: in run_cron_job\n    return subprocess.run(\n/usr/local/lib/python3.13/subprocess.py:554: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh'\nenv = {'HOME': '/', 'LOGNAME': 'root', 'PATH': '/usr/bin:/bin:/usr/local/bin', 'SHELL': '/bin/sh', ...}\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = 11, c2pwrite = 12, errread = 13, errwrite = 14\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_locking_allows_only_one_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005472499999967795,
+                "start": 1766521361.5131125,
+                "stop": 1766521361.5377212,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_locking_allows_only_one_backup():\n        cleanup()\n        before = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n    \n>       p1 = subprocess.Popen([\"/usr/local/bin/mysql_backup.sh\"])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:134: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh', env = None\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = -1, c2pwrite = -1, errread = -1, errwrite = -1\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_failure_is_logged_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00349895899998387,
+                "start": 1766521361.537838,
+                "stop": 1766521361.5845704,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_failure_is_logged_and_no_backup_created():\n        cleanup()\n    \n        # Temporarily break mysqldump input\n        backup_sql = MOCK_SQL.with_suffix(\".bak\")\n        MOCK_SQL.rename(backup_sql)\n    \n        try:\n>           run_cron_job()\n\n/tests/test_outputs.py:160: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:19: in run_cron_job\n    return subprocess.run(\n/usr/local/lib/python3.13/subprocess.py:554: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/subprocess.py:1039: in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n/usr/local/lib/python3.13/subprocess.py:1876: in _execute_child\n    self._posix_spawn(args, executable, env, restore_signals, close_fds,\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: None args: ['/usr/local/bin/mysql_backup.sh']>\nargs = ['/usr/local/bin/mysql_backup.sh']\nexecutable = '/usr/local/bin/mysql_backup.sh'\nenv = {'HOME': '/', 'LOGNAME': 'root', 'PATH': '/usr/bin:/bin:/usr/local/bin', 'SHELL': '/bin/sh', ...}\nrestore_signals = True, close_fds = True, p2cread = -1, p2cwrite = -1\nc2pread = 11, c2pwrite = 12, errread = 13, errwrite = 14\n\n    def _posix_spawn(self, args, executable, env, restore_signals, close_fds,\n                     p2cread, p2cwrite,\n                     c2pread, c2pwrite,\n                     errread, errwrite):\n        \"\"\"Execute program using os.posix_spawn().\"\"\"\n        kwargs = {}\n        if restore_signals:\n            # See _Py_RestoreSignals() in Python/pylifecycle.c\n            sigset = []\n            for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):\n                signum = getattr(signal, signame, None)\n                if signum is not None:\n                    sigset.append(signum)\n            kwargs['setsigdef'] = sigset\n    \n        file_actions = []\n        for fd in (p2cwrite, c2pread, errread):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_CLOSE, fd))\n        for fd, fd2 in (\n            (p2cread, 0),\n            (c2pwrite, 1),\n            (errwrite, 2),\n        ):\n            if fd != -1:\n                file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))\n    \n        if close_fds:\n            file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))\n    \n        if file_actions:\n            kwargs['file_actions'] = file_actions\n    \n>       self.pid = os.posix_spawn(executable, args, env, **kwargs)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/bin/mysql_backup.sh'\n\n/usr/local/lib/python3.13/subprocess.py:1820: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration",
+                "status": "passed",
+                "duration": 0.0003012090000140688,
+                "start": 1766521361.5847197,
+                "stop": 1766521361.5851889,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

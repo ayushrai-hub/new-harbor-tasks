@@ -1,0 +1,286 @@
+Current terminal state:
+New Terminal Output:
+
+root@e19bdabd43fe:/app# cat > /app/snapshot_sm.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import errno
+> from typing import Dict, List, Set, Tuple
+>
+> OUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUT_DIR, "commands.wal")
+> SNAP_DIR = os.path.join(OUT_DIR, "snapshots")
+> CURRENT_PATH = os.path.join(OUT_DIR, "CURRENT")
+> APPLIED_IDX_PATH = os.path.join(OUT_DIR, "applied.idx")
+> DATA_DIR = "/data/commands"
+>
+>
+> def eprint(*args, **kwargs):
+>     print(*args, file=sys.stderr, **kwargs)
+>
+>
+> def fsync_dir(path: str) -> None:
+>     fd = None
+>     try:
+>         fd = os.open(path, os.O_RDONLY)
+>         os.fsync(fd)
+>     except Exception:
+>         pass
+>     finally:
+>         if fd is not None:
+>             os.close(fd)
+>
+>
+> def atomic_write_bytes(path: str, data: bytes) -> None:
+>     dname = os.path.dirname(path)
+>     tmp_path = path + ".tmp"
+>     with open(tmp_path, "wb") as f:
+>         f.write(data)
+>         f.flush()
+>         os.fsync(f.fileno())
+>     os.replace(tmp_path, path)
+>     fsync_dir(dname)
+>
+>
+> def atomic_write_text(path: str, text: str) -> None:
+>     atomic_write_bytes(path, text.encode("utf-8"))
+>
+>
+> def ensure_dirs() -> None:
+>     os.makedirs(OUT_DIR, exist_ok=True)
+>     os.makedirs(SNAP_DIR, exist_ok=True)
+>
+>
+> def read_current_version() -> Tuple[int, str]:
+>     if not os.path.exists(CURRENT_PATH):
+>         return (0, "")
+>     try:
+>         with open(CURRENT_PATH, "r", encoding="utf-8") as f:
+>             s = f.read().strip()
+>         v = int(s)
+os.O_>         return (v, s)
+WRONLY, 0o644)
+       >     except Exception:
+>         eprint(f"Warning: invalid CURRENT contents; ignoring")
+  >         return (0, "")
+>
+>
+> def load_snapshot(version: int) -> Tuple[Dict[str, int], Set[str]]:
+i>     if version <= 0:
+cep>         return ({}, set())
+>     sdir = os.path.join(SNAP_DIR, str(version))
+>     state_path = os.path.join(sdir, "state.json")
+nt(f"Warning: cannot list {DATA_DIR}: {ex}")
+     >     snap_applied_path = os.path.join(sdir, "applied.idx")
+>     try:
+>         with open(state_path, "r", encoding="utf-8") as f:
+>             state = json.load(f)
+>         if not isinstance(state, dict):
+>             raise ValueError("state.json not a dict")
+>         # Coerce to str->int dict deterministically
+>         norm_state: Dict[str, int] = {}
+>         for k, v in state.items():
+>             if not isinstance(k, str) or not isinstance(v, int):
+p non-regular files >                 raise ValueError("invalid state entry types")
+>             norm_state[k] = int(v)
+>         # Load snapshot-applied ids
+) as>         applied: Set[str] = set()
+ f:
+                lno = 0
+      >         with open(snap_applied_path, "r", encoding="utf-8") as f:
+>             first = f.readline()
+>             try:
+>                 meta = json.loads(first)
+u>                 if not isinstance(meta, dict) or int(meta.get("version", 0)) != version:
+  >                     # Mismatch; treat as empty to be safe
+>                     applied = set()
+>                 else:
+>                     for line in f:
+>                         cid = line.rstrip("\n")
+>                         if cid:
+>                             applied.add(cid)
+>             except Exception:
+">                 # Fallback: treat as empty
+>                 applied = set()
+ co>         return (norm_state, applied)
+>     except FileNotFoundError:
+>         return ({}, set())
+>     except Exception as ex:
+>         eprint(f"Warning: failed to load snapshot {version}: {ex}")
+>         return ({}, set())
+>
+ >
+ > def parse_command(obj: dict, ctx: str) -> Tuple[bool, dict]:
+>     # Returns (valid, normalized_record)
+>     try:
+>         cmd_id = obj.get("cmd_id")
+>         key = obj.get("key")
+>         op = obj.get("op")
+   >         value = obj.get("value")
+>         if not isinstance(cmd_id, str):
+>             raise ValueError("cmd_id missing or not string")
+>         if not isinstance(key, str):
+>             raise ValueError("key missing or not string")
+>         if op not in ("set", "add"):
+>             raise ValueError("op must be 'set' or 'add'")
+>         if not isinstance(value, int):
+>             raise ValueError("value must be integer")
+>         # Deterministic record with fixed field order
+>         rec = {"cmd_id": cmd_id, "key": key, "op": op, "value": int(value)}
+  >         return (True, rec)
+ cur + v>     except Exception as ex:
+>         eprint(f"Warning: skipping invalid command ({ctx}): {ex}")
+>         return (False, {})
+ >
+=>
+ > def read_wal() -> Tuple[List[dict], Set[str]]:
+>     records: List[dict] = []
+>     seen: Set[str] = set()
+>     if not os.path.exists(WAL_PATH):
+>         # Ensure WAL file exists (empty)
+>         open(WAL_PATH, "ab").close()
+>         fsync_dir(OUT_DIR)
+>         return (records, seen)
+>     lineno = 0
+>     try:
+ Clean ex>         with open(WAL_PATH, "r", encoding="utf-8") as f:
+>             for line in f:
+>      
+[... output limited to 10000 bytes; 4279 interior bytes omitted ...]
+ate, applied, delta)
+>
+ = f.read()
+        atomic_write_byt>
+> def write_snapshot(version: int, state: Dict[str, int], applied_ids: Set[str]) -> None:
+>     # Create temp dir
+tr>     tmp_dir = os.path.join(SNAP_DIR, f".tmp.{version}")
+at>     final_dir = os.path.join(SNAP_DIR, str(version))
+_m>     # Clean existing temp dir if exists
+>     try:
+>         if os.path.isdir(tmp_dir):
+.pat>             # best-effort cleanup
+>             for root, dirs, files in os.walk(tmp_dir, topdown=False):
+>                 for name in files:
+__ == "__>                     try:
+>                         os.unlink(os.path.join(root, name))
+>                     except Exception:
+>                         pass
+>                 for name in dirs:
+>                     try:
+>                         os.rmdir(os.path.join(root, name))
+>                     except Exception:
+>                         pass
+>             try:
+>                 os.rmdir(tmp_dir)
+>             except Exception:
+>                 pass
+>     except Exception:
+>         pass
+>     os.makedirs(tmp_dir, exist_ok=True)
+>     # Write state.json deterministically (sorted keys, compact separators)
+>     state_path = os.path.join(tmp_dir, "state.json")
+>     with open(state_path, "w", encoding="utf-8") as f:
+>         json.dump(state, f, sort_keys=True, separators=(",", ":"))
+>         f.flush()
+>         os.fsync(f.fileno())
+>     # Write applied.idx inside snapshot
+>     snap_applied_path = os.path.join(tmp_dir, "applied.idx")
+>     # Deterministic order of cmd_ids
+>     sorted_ids = sorted(applied_ids)
+>     with open(snap_applied_path, "w", encoding="utf-8") as f:
+>         f.write(json.dumps({"version": version}, separators=(",", ":")) + "\n")
+>         for cid in sorted_ids:
+>             f.write(cid + "\n")
+>         f.flush()
+>         os.fsync(f.fileno())
+>     # Fsync dir and publish
+>     fsync_dir(tmp_dir)
+>     os.replace(tmp_dir, final_dir)
+>     fsync_dir(SNAP_DIR)
+>
+>
+> def ensure_global_applied_matches(version: int) -> None:
+>     # Ensure APPLIED_IDX_PATH exists and matches CURRENT version, rebuilding from snapshot contents
+>     sdir = os.path.join(SNAP_DIR, str(version))
+>     src = os.path.join(sdir, "applied.idx")
+>     if version <= 0 or not os.path.exists(src):
+>         return
+>     # Read snapshot applied file and rewrite global applied atomically
+>     with open(src, "rb") as f:
+>         data = f.read()
+>     atomic_write_bytes(APPLIED_IDX_PATH, data)
+>
+>
+> def main():
+>     # Check data dir exists before creating outputs
+>     if not os.path.isdir(DATA_DIR):
+>         eprint("Error: /data/commands/ does not exist")
+>         sys.exit(1)
+>
+>     ensure_dirs()
+>
+>     # Recovery: determine base snapshot per CURRENT
+>     cur_ver, _ = read_current_version()
+>     base_state, base_applied = load_snapshot(cur_ver)
+>
+>     # Read WAL and existing seen ids
+>     wal_records, wal_seen = read_wal()
+>
+>     # In case global applied.idx mismatches CURRENT, regenerate it from snapshot on startup
+>     # Validate global applied header version if file exists
+>     if os.path.exists(APPLIED_IDX_PATH):
+>         try:
+>             with open(APPLIED_IDX_PATH, "r", encoding="utf-8") as f:
+>                 first = f.readline()
+>                 meta = json.loads(first)
+>                 a_ver = int(meta.get("version", 0)) if isinstance(meta, dict) else 0
+>         except Exception:
+>             a_ver = 0
+>         if a_ver != cur_ver:
+>             ensure_global_applied_matches(cur_ver)
+>     else:
+>         ensure_global_applied_matches(cur_ver)
+>
+>     # Process new inputs and append to WAL if not already present
+>     new_records = process_inputs(wal_seen)
+>     if new_records:
+>         wal_records.extend(new_records)
+>
+>     # Apply records after base set
+>     final_state, final_applied, delta = apply_records(base_state, base_applied, wal_records)
+>
+>     # Decide whether to create a new snapshot
+>     need_snapshot = (cur_ver == 0) or (delta > 0)
+>     if need_snapshot:
+>         new_ver = cur_ver + 1 if cur_ver > 0 else 1
+>         write_snapshot(new_ver, final_state, final_applied)
+>         # Update global applied.idx to match new snapshot contents
+>         s_applied_path = os.path.join(SNAP_DIR, str(new_ver), "applied.idx")
+>         with open(s_applied_path, "rb") as f:
+>             data = f.read()
+>         atomic_write_bytes(APPLIED_IDX_PATH, data)
+>         # Update CURRENT atomically last
+>         atomic_write_text(CURRENT_PATH, str(new_ver))
+>     else:
+>         # Ensure global applied matches CURRENT snapshot
+>         ensure_global_applied_matches(cur_ver)
+>         # Ensure WAL file exists even if empty
+>         if not os.path.exists(WAL_PATH):
+>             open(WAL_PATH, "ab").close()
+>             fsync_dir(OUT_DIR)
+>
+>     # Exit 0
+>     return 0
+>
+>
+> if __name__ == "__main__":
+>     sys.exit(main())
+> PY
+root@e19bdabd43fe:/app# python3 /app/snapshot_sm.py
+Error: /data/commands/ does not exist
+root@e19bdabd43fe:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

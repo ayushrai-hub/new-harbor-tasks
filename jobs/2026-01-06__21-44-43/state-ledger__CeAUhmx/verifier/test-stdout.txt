@@ -1,0 +1,62 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 33 items
+
+../tests/test_outputs.py ..............................F..               [100%]
+
+=================================== FAILURES ===================================
+____________________ TestEdgeCases.test_close_operand_zero _____________________
+
+self = <test_outputs.TestEdgeCases object at 0xffffb7d58410>
+
+    def test_close_operand_zero(self):
+        """CLOSE operations have operand 0."""
+        for r in parse_all(get_output()):
+            if r and r["operation"] == "CLOSE":
+>               assert int(r["operand"]) == 0
+E               AssertionError: assert 10000 == 0
+E                +  where 10000 = int('10000')
+
+/tests/test_outputs.py:416: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_omitted_in_output
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+FAILED ../tests/test_outputs.py::TestEdgeCases::test_close_operand_zero - Ass...
+========================= 1 failed, 32 passed in 0.08s =========================
+Tests failed with status 1

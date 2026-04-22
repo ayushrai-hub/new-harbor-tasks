@@ -1,0 +1,296 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+- Extra text detected after JSON object
+
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# cat > /app/state_machine.py << 'SOLUTION_EOF'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import hashlib
+> import struct
+> import tempfile
+> from pathlib import Path
+> from typing import Dict, List, Tuple, Optional, Set
+>
+> # Paths
+> COMMANDS_DIR = Path("/data/commands")
+> OUTPUT_DIR = Path("/app/output")
+> WAL_PATH = OUTPUT_DIR / "commands.wal"
+> APPLIED_IDX_PATH = OUTPUT_DIR / "applied.idx"
+> SNAPSHOTS_DIR = OUTPUT_DIR / "snapshots"
+> CURRENT_PATH = OUTPUT_DIR / "CURRENT"
+>
+> # WAL record format: [length: 4 bytes][checksum: 32 bytes][data: JSON]
+> def write_wal_record(f, cmd_id: str, key: str, op: str, value: int):
+>     """Write a checksummed, length-prefixed record to WAL."""
+>     data = json.dumps({"cmd_id": cmd_id, "key": key, "op": op, "value": value})
+>     data_bytes = data.encode('utf-8')
+>     checksum = hashlib.sha256(data_bytes).digest()
+>     length = len(data_bytes)
+>
+>     # Write length (4 bytes), checksum (32 bytes), then data
+>     record = struct.pack('<I', length) + checksum + data_bytes
+>     f.write(record)
+>     f.flush()
+>     os.fsync(f.fileno())
+>
+> def read_wal_records(wal_path: Path) -> List[Dict]:
+>     """Read all valid records from WAL, ignoring truncated/corrupted trailing records."""
+>     records = []
+>     if not wal_path.exists():
+>         return records
+>
+>     with open(wal_path, 'rb') as f:
+>         while True:
+>             # Read length
+>             length_bytes = f.read(4)
+>             if len(length_bytes) == 0:
+>                 break  # EOF
+>             if len(length_bytes) < 4:
+>                 print(f"Warning: Truncated length field in WAL, ignoring rest", file=sys.stderr)
+>                 break
+>
+>             length = struct.unpack('<I', length_bytes)[0]
+>
+>             # Read checksum
+>             checksum = f.read(32)
+>             if len(checksum) < 32:
+>                 print(f"Warning: Truncated checksum in WAL, ignoring rest", file=sys.stderr)
+>                 break
+>
+>             # Read data
+>             data_bytes = f.read(length)
+>             if len(data_bytes) < length:
+>                 print(f"Warning: Truncated data in WAL, ignoring rest", file=sys.stderr)
+>                 break
+>
+>             # Verify checksum
+>             computed_checksum = hashlib.sha256(data_bytes).digest()
+>             if computed_checksum != checksum:
+state.json"
+    temp_file = snapshot_dir / ".state.json.tmp"
+
+    # Sort keys for determinism
+    sorted_state = {k: state[k] for k in sorted(state.keys())}
+
+    with open(temp_file, 'w') as f:
+        json.dump(sorted_state, f, sort_keys=True, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+
+    # Atomic rename
+    temp_file.rename(snapshot_file)
+
+    # Sync directory
+    dir_fd = os.open(snapshot_dir, os.O_RDONLY)
+    os.fsync(dir_fd)
+    os.close(dir_fd)
+
+def update_current_pointer(version: int):
+    """Atomically update CURRENT pointer using write-then-rename."""
+    temp_file = OUTPUT_DIR / ".CURRENT.tmp"
+
+    with open(temp_file, 'w') as f:
+        f.write(f"{version}\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+    # Atomic rename
+    temp_file.rename(CURRENT_PATH)
+
+    # Sync directory
+    dir_fd = os.open(OUTPUT_DIR, os.O_RDONLY)
+    os.fsync(dir_fd)
+    os.close(dir_fd)
+
+def get_latest_snapshot_version() -> int:
+    """Get the latest valid snapshot version from CURRENT file."""
+    if not CURRENT_PATH.exists():
+        return 0
+
+    try:
+        with open(CURRENT_PATH, 'r') as f:
+            version = int(f.read().strip())
+            # Verify snapshot exists
+            snapshot_file = SNAPSHOTS_DIR / str(version) / "state.json"
+            if snapshot_file.exists():
+                return version
+    except (ValueError, IOError):
+        pass
+
+    return 0
+
+def load_snapshot(version: int) -> Dict[str, int]:
+    """Load a snapshot by version number."""
+    if version == 0:
+        return {}
+
+    snapshot_file = SNAPSHOTS_DIR / str(version) / "state.json"
+    if not snapshot_file.exists():
+        return {}
+
+    with open(snapshot_file, 'r') as f:
+        return json.load(f)
+
+def read_command_files() -> List[Dict]:
+    """Read and parse all command files from /data/commands/."""
+    commands = []
+
+    if not COMMANDS_DIR.exists():
+        print(f"Error: {COMMANDS_DIR} does not exist", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        files = sorted(COMMANDS_DIR.iterdir())  # Sort for determinism
+    except Exception as e:
+        print(f"Error reading {COMMANDS_DIR}: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    for filepath in files:
+        if not filepath.is_file():
+   >                 print(f"Warning: Corrupted record in WAL (checksum mismatch), ignoring rest", file=sys.stderr)
+>                 break
+>
+>             # Parse JSON
+>             try:
+>                 record = json.loads(data_bytes.decode('utf-8'))
+>                 records.append(record)
+>             except (json.JSONDecodeError, UnicodeD
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+ return json.load(f)
+>
+u> def read_command_files() -> List[Dict]:
+_name__ >     """Read and parse all command files from /data/commands/."""
+>     commands = []
+>
+>     if not COMMANDS_DIR.exists():
+>         print(f"Error: {COMMANDS_DIR} does not exist", file=sys.stderr)
+>         sys.exit(1)
+>
+>     try:
+>         files = sorted(COMMANDS_DIR.iterdir())  # Sort for determinism
+>     except Exception as e:
+>         print(f"Error reading {COMMANDS_DIR}: {e}", file=sys.stderr)
+>         sys.exit(1)
+>
+>     for filepath in files:
+>         if not filepath.is_file():
+>             continue
+>
+>         try:
+>             with open(filepath, 'r', encoding='utf-8') as f:
+>                 for line_num, line in enumerate(f, 1):
+>                     line = line.strip()
+>                     if not line:
+>                         continue
+>
+>                     try:
+>                         cmd = json.loads(line)
+>
+>                         # Validate required fields
+>                         if not all(k in cmd for k in ['cmd_id', 'key', 'op', 'value']):
+>                             print(f"Warning: {filepath}:{line_num}: Missing required fields, skipping", file=sys.stderr)
+>                             continue
+>
+>                         # Validate op
+>                         if cmd['op'] not in ['set', 'add']:
+>                             print(f"Warning: {filepath}:{line_num}: Invalid op '{cmd['op']}', skipping", file=sys.stderr)
+>                             continue
+>
+>                         # Validate value is integer
+>                         if not isinstance(cmd['value'], int):
+>                             print(f"Warning: {filepath}:{line_num}: Value is not an integer, skipping", file=sys.stderr)
+>                             continue
+>
+>                         commands.append(cmd)
+>
+>                     except json.JSONDecodeError as e:
+>                         print(f"Warning: {filepath}:{line_num}: Invalid JSON: {e}, skipping", file=sys.stderr)
+>                         continue
+>
+>         except UnicodeDecodeError as e:
+>             print(f"Warning: {filepath}: Not valid UTF-8: {e}, skipping file", file=sys.stderr)
+>             continue
+>         except IOError as e:
+>             print(f"Warning: {filepath}: Cannot read file: {e}, skipping", file=sys.stderr)
+>             continue
+>
+>     return commands
+>
+> def main():
+>     # Create output directory
+>     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+>
+>     # Recovery: Load latest snapshot and applied index
+>     latest_version = get_latest_snapshot_version()
+>     state = load_snapshot(latest_version)
+>     applied = load_applied_index(APPLIED_IDX_PATH)
+>
+>     # Replay WAL records (for crash recovery)
+>     wal_records = read_wal_records(WAL_PATH)
+>     for record in wal_records:
+>         cmd_id = record['cmd_id']
+>         if cmd_id not in applied:
+>             if apply_command(state, record):
+>                 # Persist to applied index to prevent re-replay
+>                 append_to_applied_index(APPLIED_IDX_PATH, cmd_id)
+>                 applied.add(cmd_id)
+>
+>     # Read new commands from input files
+>     commands = read_command_files()
+>
+>     # Open WAL for appending
+>     wal_file = open(WAL_PATH, 'ab')
+>
+>     # Process commands
+>     new_commands_applied = 0
+>     for cmd in commands:
+>         cmd_id = cmd['cmd_id']
+>
+>         # Skip if already applied (idempotency)
+>         if cmd_id in applied:
+>             continue
+>
+>         # Apply command to state
+>         if not apply_command(state, cmd):
+>             continue
+>
+>         # Write to WAL
+>         write_wal_record(wal_file, cmd_id, cmd['key'], cmd['op'], cmd['value'])
+>
+>         # Mark as applied
+>         append_to_applied_index(APPLIED_IDX_PATH, cmd_id)
+>         applied.add(cmd_id)
+>         new_commands_applied += 1
+>
+>     wal_file.close()
+>
+>     # Create new snapshot if any commands were applied
+>     if new_commands_applied > 0 or latest_version == 0:
+>         new_version = latest_version + 1
+>         create_snapshot(state, new_version)
+>         update_current_pointer(new_version)
+>
+> if __name__ == '__main__':
+>     main()
+> SOLUTION_EOF
+root@6cf2f3977c7c:/app# rm -rf /app/output /data/commands/*
+root@6cf2f3977c7c:/app# cat > /data/commands/test.json << 'EOF'
+> {"cmd_id": "1", "key": "x", "op": "set", "value": 10}
+> {"cmd_id": "2", "key": "x", "op": "add", "value": 5}
+> EOF
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py && cat /app/output/snapshots/1/state.json
+{
+  "x": 15
+}root@6cf2f3977c7c:/app# truncate -s 50 /app/output/commands.wal && rm /app/output/CURRENT /app/output/snapshots/1/state.json
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1 && cat /app/output/applied.idx && cat /app/output/snapshots/1/state.json
+Warning: Truncated data in WAL, ignoring rest
+1
+2
+{}root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1 && cat /app/output/CURRENT
+Warning: Truncated data in WAL, ignoring rest
+1
+root@6cf2f3977c7c:/app#

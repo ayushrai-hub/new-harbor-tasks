@@ -1,0 +1,580 @@
+Hit:1 http://deb.debian.org/debian bookworm InRelease
+Hit:2 http://deb.debian.org/debian bookworm-updates InRelease
+Hit:3 http://deb.debian.org/debian-security bookworm-security InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libbrotli1 libcurl4 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+Suggested packages:
+  libsasl2-modules-gssapi-mit | libsasl2-modules-gssapi-heimdal
+  libsasl2-modules-ldap libsasl2-modules-otp libsasl2-modules-sql
+The following NEW packages will be installed:
+  curl libbrotli1 libcurl4 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+0 upgraded, 13 newly installed, 0 to remove and 0 not upgraded.
+Need to get 1772 kB of archives.
+After this operation, 5016 kB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main arm64 libbrotli1 arm64 1.0.9-2+b6 [269 kB]
+Get:2 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules-db arm64 2.1.28+dfsg-10 [20.8 kB]
+Get:3 http://deb.debian.org/debian bookworm/main arm64 libsasl2-2 arm64 2.1.28+dfsg-10 [58.0 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 libldap-2.5-0 arm64 2.5.13+dfsg-5 [171 kB]
+Get:5 http://deb.debian.org/debian bookworm/main arm64 libnghttp2-14 arm64 1.52.0-1+deb12u2 [68.6 kB]
+Get:6 http://deb.debian.org/debian bookworm/main arm64 libpsl5 arm64 0.21.2-1 [58.6 kB]
+Get:7 http://deb.debian.org/debian bookworm/main arm64 librtmp1 arm64 2.4+20151223.gitfa8646d.1-2+b2 [59.4 kB]
+Get:8 http://deb.debian.org/debian bookworm/main arm64 libssh2-1 arm64 1.10.0-3+b1 [172 kB]
+Get:9 http://deb.debian.org/debian bookworm/main arm64 libcurl4 arm64 7.88.1-10+deb12u14 [367 kB]
+Get:10 http://deb.debian.org/debian bookworm/main arm64 curl arm64 7.88.1-10+deb12u14 [309 kB]
+Get:11 http://deb.debian.org/debian bookworm/main arm64 libldap-common all 2.5.13+dfsg-5 [29.3 kB]
+Get:12 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules arm64 2.1.28+dfsg-10 [63.1 kB]
+Get:13 http://deb.debian.org/debian bookworm/main arm64 publicsuffix all 20230209.2326-1 [126 kB]
+Fetched 1772 kB in 0s (4360 kB/s)
+Selecting previously unselected package libbrotli1:arm64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7625 files and directories currently installed.)
+Preparing to unpack .../00-libbrotli1_1.0.9-2+b6_arm64.deb ...
+Unpacking libbrotli1:arm64 (1.0.9-2+b6) ...
+Selecting previously unselected package libsasl2-modules-db:arm64.
+Preparing to unpack .../01-libsasl2-modules-db_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libsasl2-2:arm64.
+Preparing to unpack .../02-libsasl2-2_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libldap-2.5-0:arm64.
+Preparing to unpack .../03-libldap-2.5-0_2.5.13+dfsg-5_arm64.deb ...
+Unpacking libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Selecting previously unselected package libnghttp2-14:arm64.
+Preparing to unpack .../04-libnghttp2-14_1.52.0-1+deb12u2_arm64.deb ...
+Unpacking libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Selecting previously unselected package libpsl5:arm64.
+Preparing to unpack .../05-libpsl5_0.21.2-1_arm64.deb ...
+Unpacking libpsl5:arm64 (0.21.2-1) ...
+Selecting previously unselected package librtmp1:arm64.
+Preparing to unpack .../06-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_arm64.deb ...
+Unpacking librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Selecting previously unselected package libssh2-1:arm64.
+Preparing to unpack .../07-libssh2-1_1.10.0-3+b1_arm64.deb ...
+Unpacking libssh2-1:arm64 (1.10.0-3+b1) ...
+Selecting previously unselected package libcurl4:arm64.
+Preparing to unpack .../08-libcurl4_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../09-curl_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking curl (7.88.1-10+deb12u14) ...
+Selecting previously unselected package libldap-common.
+Preparing to unpack .../10-libldap-common_2.5.13+dfsg-5_all.deb ...
+Unpacking libldap-common (2.5.13+dfsg-5) ...
+Selecting previously unselected package libsasl2-modules:arm64.
+Preparing to unpack .../11-libsasl2-modules_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package publicsuffix.
+Preparing to unpack .../12-publicsuffix_20230209.2326-1_all.deb ...
+Unpacking publicsuffix (20230209.2326-1) ...
+Setting up libpsl5:arm64 (0.21.2-1) ...
+Setting up libbrotli1:arm64 (1.0.9-2+b6) ...
+Setting up libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Setting up libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Setting up libldap-common (2.5.13+dfsg-5) ...
+Setting up libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Setting up librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Setting up libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Setting up libssh2-1:arm64 (1.10.0-3+b1) ...
+Setting up publicsuffix (20230209.2326-1) ...
+Setting up libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Setting up libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Setting up curl (7.88.1-10+deb12u14) ...
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything's installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 48 items
+
+../tests/test_outputs.py ..................F..................F......... [ 97%]
+.                                                                        [100%]
+
+=================================== FAILURES ===================================
+___________________________ test_signature_verifies ____________________________
+
+    def test_signature_verifies():
+        """
+        Test that the signature correctly verifies the archive using the public key.
+    
+        This test validates:
+        - Signature file exists and is readable
+        - Public key exists and is valid PEM format
+        - Signature is valid RSA-PSS SHA256 signature
+        - Signature matches the SHA256 hash of archive.zip
+        - Signing parameters match verification parameters (RSA-PSS, SHA256, MAX_LENGTH salt)
+    
+        Edge cases covered:
+        - Empty archive (signature should still verify)
+        - Large archive (signature should verify regardless of size)
+        - Invalid signature format (should fail with clear error)
+        - Wrong key (should fail verification)
+        - Corrupted signature (should fail verification)
+    
+        Security considerations:
+        - Verifies RSA-PSS with SHA256 (not vulnerable to padding oracle attacks)
+        - Uses maximum salt length (PSS.MAX_LENGTH) for security
+        """
+        archive_path = Path("/app/output/archive.zip")
+        signature_path = Path("/app/output/archive.sig")
+        public_key_path = Path("/keys/public.pem")
+    
+        # Verify files exist with actionable error messages
+        assert public_key_path.exists(), (
+            f"Public key file does not exist at {public_key_path}. "
+            f"Expected absolute path: /keys/public.pem. "
+            f"Public key is required for signature verification. "
+            f"Check that keys are generated in the Docker environment."
+        )
+    
+        assert signature_path.exists(), (
+            f"Signature file does not exist at {signature_path}. "
+            f"Expected absolute path: /app/output/archive.sig. "
+            f"Solution must create signature file after signing the archive."
+        )
+    
+        assert archive_path.exists(), (
+            f"Archive file does not exist at {archive_path}. "
+            f"Cannot verify signature without archive file."
+        )
+    
+        # Load public key with detailed error handling
+        try:
+            with open(public_key_path, "rb") as f:
+                key_data = f.read()
+            assert len(key_data) > 0, (
+                f"Public key file {public_key_path} is empty. "
+                f"Expected PEM-encoded RSA public key."
+            )
+        except PermissionError:
+            assert False, (
+                f"Cannot read public key file {public_key_path}. "
+                f"File permissions may be incorrect. "
+                f"Expected readable file."
+            )
+        except Exception as e:
+            assert False, (
+                f"Failed to read public key file {public_key_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        try:
+            public_key = serialization.load_pem_public_key(key_data)
+        except ValueError as e:
+            assert False, (
+                f"Failed to load public key from {public_key_path}: {e}. "
+                f"Public key must be valid PEM-encoded RSA public key. "
+                f"Check that key format is correct (PEM, not DER or other formats). "
+                f"Key should start with '-----BEGIN PUBLIC KEY-----'."
+            )
+        except Exception as e:
+            assert False, (
+                f"Unexpected error loading public key from {public_key_path}: {e}. "
+                f"Check that key file is not corrupted and is in correct format."
+            )
+    
+        # Read archive and calculate hash
+        try:
+            with open(archive_path, "rb") as f:
+                archive_data = f.read()
+        except Exception as e:
+            assert False, (
+                f"Failed to read archive file {archive_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        assert len(archive_data) > 0, (
+            f"Archive file {archive_path} is empty. "
+            f"Cannot verify signature for empty archive. "
+            f"Even empty archives should have valid ZIP structure."
+        )
+    
+        # Calculate SHA256 hash of archive (this is what should be signed)
+        archive_hash = hashlib.sha256(archive_data).digest()
+    
+        # Read signature
+        try:
+            with open(signature_path, "rb") as f:
+                signature = f.read()
+        except Exception as e:
+            assert False, (
+                f"Failed to read signature file {signature_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        assert len(signature) > 0, (
+            f"Signature file {signature_path} is empty. "
+            f"RSA-PSS signature must contain binary data (typically 256-512 bytes). "
+            f"Check that solution writes raw binary signature (not base64 or hex)."
+        )
+    
+        # Verify signature format is reasonable (RSA signature size depends on key size)
+        # 2048-bit key: 256 bytes, 4096-bit key: 512 bytes
+        assert 128 <= len(signature) <= 1024, (
+            f"Signature size {len(signature)} bytes is unusual. "
+            f"Expected 256-512 bytes for typical RSA key sizes (2048-4096 bits). "
+            f"Check that signature is raw binary, not base64/hex encoded."
+        )
+    
+        # Verify signature with detailed error reporting
+        try:
+>           public_key.verify(
+                signature,
+                archive_hash,
+                padding.PSS(
+                    mgf=padding.MGF1(hashes.SHA256()),
+                    salt_length=padding.PSS.MAX_LENGTH
+                ),
+                hashes.SHA256()
+            )
+E           cryptography.exceptions.InvalidSignature
+
+/tests/test_outputs.py:1070: InvalidSignature
+
+During handling of the above exception, another exception occurred:
+
+    def test_signature_verifies():
+        """
+        Test that the signature correctly verifies the archive using the public key.
+    
+        This test validates:
+        - Signature file exists and is readable
+        - Public key exists and is valid PEM format
+        - Signature is valid RSA-PSS SHA256 signature
+        - Signature matches the SHA256 hash of archive.zip
+        - Signing parameters match verification parameters (RSA-PSS, SHA256, MAX_LENGTH salt)
+    
+        Edge cases covered:
+        - Empty archive (signature should still verify)
+        - Large archive (signature should verify regardless of size)
+        - Invalid signature format (should fail with clear error)
+        - Wrong key (should fail verification)
+        - Corrupted signature (should fail verification)
+    
+        Security considerations:
+        - Verifies RSA-PSS with SHA256 (not vulnerable to padding oracle attacks)
+        - Uses maximum salt length (PSS.MAX_LENGTH) for security
+        """
+        archive_path = Path("/app/output/archive.zip")
+        signature_path = Path("/app/output/archive.sig")
+        public_key_path = Path("/keys/public.pem")
+    
+        # Verify files exist with actionable error messages
+        assert public_key_path.exists(), (
+            f"Public key file does not exist at {public_key_path}. "
+            f"Expected absolute path: /keys/public.pem. "
+            f"Public key is required for signature verification. "
+            f"Check that keys are generated in the Docker environment."
+        )
+    
+        assert signature_path.exists(), (
+            f"Signature file does not exist at {signature_path}. "
+            f"Expected absolute path: /app/output/archive.sig. "
+            f"Solution must create signature file after signing the archive."
+        )
+    
+        assert archive_path.exists(), (
+            f"Archive file does not exist at {archive_path}. "
+            f"Cannot verify signature without archive file."
+        )
+    
+        # Load public key with detailed error handling
+        try:
+            with open(public_key_path, "rb") as f:
+                key_data = f.read()
+            assert len(key_data) > 0, (
+                f"Public key file {public_key_path} is empty. "
+                f"Expected PEM-encoded RSA public key."
+            )
+        except PermissionError:
+            assert False, (
+                f"Cannot read public key file {public_key_path}. "
+                f"File permissions may be incorrect. "
+                f"Expected readable file."
+            )
+        except Exception as e:
+            assert False, (
+                f"Failed to read public key file {public_key_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        try:
+            public_key = serialization.load_pem_public_key(key_data)
+        except ValueError as e:
+            assert False, (
+                f"Failed to load public key from {public_key_path}: {e}. "
+                f"Public key must be valid PEM-encoded RSA public key. "
+                f"Check that key format is correct (PEM, not DER or other formats). "
+                f"Key should start with '-----BEGIN PUBLIC KEY-----'."
+            )
+        except Exception as e:
+            assert False, (
+                f"Unexpected error loading public key from {public_key_path}: {e}. "
+                f"Check that key file is not corrupted and is in correct format."
+            )
+    
+        # Read archive and calculate hash
+        try:
+            with open(archive_path, "rb") as f:
+                archive_data = f.read()
+        except Exception as e:
+            assert False, (
+                f"Failed to read archive file {archive_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        assert len(archive_data) > 0, (
+            f"Archive file {archive_path} is empty. "
+            f"Cannot verify signature for empty archive. "
+            f"Even empty archives should have valid ZIP structure."
+        )
+    
+        # Calculate SHA256 hash of archive (this is what should be signed)
+        archive_hash = hashlib.sha256(archive_data).digest()
+    
+        # Read signature
+        try:
+            with open(signature_path, "rb") as f:
+                signature = f.read()
+        except Exception as e:
+            assert False, (
+                f"Failed to read signature file {signature_path}: {e}. "
+                f"Check file permissions and accessibility."
+            )
+    
+        assert len(signature) > 0, (
+            f"Signature file {signature_path} is empty. "
+            f"RSA-PSS signature must contain binary data (typically 256-512 bytes). "
+            f"Check that solution writes raw binary signature (not base64 or hex)."
+        )
+    
+        # Verify signature format is reasonable (RSA signature size depends on key size)
+        # 2048-bit key: 256 bytes, 4096-bit key: 512 bytes
+        assert 128 <= len(signature) <= 1024, (
+            f"Signature size {len(signature)} bytes is unusual. "
+            f"Expected 256-512 bytes for typical RSA key sizes (2048-4096 bits). "
+            f"Check that signature is raw binary, not base64/hex encoded."
+        )
+    
+        # Verify signature with detailed error reporting
+        try:
+            public_key.verify(
+                signature,
+                archive_hash,
+                padding.PSS(
+                    mgf=padding.MGF1(hashes.SHA256()),
+                    salt_length=padding.PSS.MAX_LENGTH
+                ),
+                hashes.SHA256()
+            )
+        except ValueError as e:
+            # ValueError typically means signature format is wrong
+            assert False, (
+                f"Signature verification failed with ValueError: {e}. "
+                f"This usually means:\n"
+                f"  1. Signature format is incorrect (not RSA-PSS)\n"
+                f"  2. Signature size doesn't match key size\n"
+                f"  3. Signature is base64/hex encoded instead of raw binary\n"
+                f"Signature size: {len(signature)} bytes. "
+                f"Archive hash (SHA256): {hashlib.sha256(archive_data).hexdigest()}. "
+                f"Check that solution uses RSA-PSS with SHA256 and writes raw binary signature."
+            )
+        except Exception as e:
+            # Other exceptions typically mean signature doesn't match
+>           assert False, (
+                f"Signature verification failed: {e}. "
+                f"This means the signature does not match the archive hash. "
+                f"Possible causes:\n"
+                f"  1. Signature was created with different hash algorithm\n"
+                f"  2. Signature was created for different archive content\n"
+                f"  3. Signing parameters don't match verification parameters\n"
+                f"  4. Wrong private key was used for signing\n"
+                f"Required parameters:\n"
+                f"  - Algorithm: RSA-PSS\n"
+                f"  - Hash: SHA256\n"
+                f"  - MGF: MGF1 with SHA256\n"
+                f"  - Salt length: MAX_LENGTH\n"
+                f"Archive hash (SHA256): {hashlib.sha256(archive_data).hexdigest()}. "
+                f"Signature size: {len(signature)} bytes. "
+                f"Check that solution signs the SHA256 hash of archive.zip with these exact parameters."
+            )
+E           AssertionError: Signature verification failed: . This means the signature does not match the archive hash. Possible causes:
+E               1. Signature was created with different hash algorithm
+E               2. Signature was created for different archive content
+E               3. Signing parameters don't match verification parameters
+E               4. Wrong private key was used for signing
+E             Required parameters:
+E               - Algorithm: RSA-PSS
+E               - Hash: SHA256
+E               - MGF: MGF1 with SHA256
+E               - Salt length: MAX_LENGTH
+E             Archive hash (SHA256): 8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85. Signature size: 256 bytes. Check that solution signs the SHA256 hash of archive.zip with these exact parameters.
+E           assert False
+
+/tests/test_outputs.py:1093: AssertionError
+_______________________ test_verification_file_accuracy ________________________
+
+    def test_verification_file_accuracy():
+        """Test that verification file accurately reflects verification results."""
+        verification_path = Path("/app/output/verification.json")
+        archive_path = Path("/app/output/archive.zip")
+        signature_path = Path("/app/output/archive.sig")
+        manifest_path = Path("/app/output/manifest.json")
+        public_key_path = Path("/keys/public.pem")
+    
+        verification = json.loads(verification_path.read_text(encoding='utf-8'))
+    
+        # Verify signature_valid
+        try:
+            with open(public_key_path, "rb") as f:
+                public_key = serialization.load_pem_public_key(f.read())
+    
+            with open(archive_path, "rb") as f:
+                archive_data = f.read()
+            archive_hash = hashlib.sha256(archive_data).digest()
+    
+            with open(signature_path, "rb") as f:
+                signature = f.read()
+    
+            try:
+                public_key.verify(
+                    signature,
+                    archive_hash,
+                    padding.PSS(
+                        mgf=padding.MGF1(hashes.SHA256()),
+                        salt_length=padding.PSS.MAX_LENGTH
+                    ),
+                    hashes.SHA256()
+                )
+                expected_signature_valid = True
+            except Exception:
+                expected_signature_valid = False
+    
+>           assert verification["signature_valid"] == expected_signature_valid, (
+                f"signature_valid mismatch: verification={verification['signature_valid']}, "
+                f"expected={expected_signature_valid}"
+            )
+E           AssertionError: signature_valid mismatch: verification=True, expected=False
+E           assert True == False
+
+/tests/test_outputs.py:2042: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+    def test_verification_file_accuracy():
+        """Test that verification file accurately reflects verification results."""
+        verification_path = Path("/app/output/verification.json")
+        archive_path = Path("/app/output/archive.zip")
+        signature_path = Path("/app/output/archive.sig")
+        manifest_path = Path("/app/output/manifest.json")
+        public_key_path = Path("/keys/public.pem")
+    
+        verification = json.loads(verification_path.read_text(encoding='utf-8'))
+    
+        # Verify signature_valid
+        try:
+            with open(public_key_path, "rb") as f:
+                public_key = serialization.load_pem_public_key(f.read())
+    
+            with open(archive_path, "rb") as f:
+                archive_data = f.read()
+            archive_hash = hashlib.sha256(archive_data).digest()
+    
+            with open(signature_path, "rb") as f:
+                signature = f.read()
+    
+            try:
+                public_key.verify(
+                    signature,
+                    archive_hash,
+                    padding.PSS(
+                        mgf=padding.MGF1(hashes.SHA256()),
+                        salt_length=padding.PSS.MAX_LENGTH
+                    ),
+                    hashes.SHA256()
+                )
+                expected_signature_valid = True
+            except Exception:
+                expected_signature_valid = False
+    
+            assert verification["signature_valid"] == expected_signature_valid, (
+                f"signature_valid mismatch: verification={verification['signature_valid']}, "
+                f"expected={expected_signature_valid}"
+            )
+        except Exception as e:
+            # If verification fails, signature_valid should be False
+>           assert verification["signature_valid"] is False, (
+                f"signature_valid should be False when verification fails: {e}"
+            )
+E           AssertionError: signature_valid should be False when verification fails: signature_valid mismatch: verification=True, expected=False
+E             assert True == False
+E           assert True is False
+
+/tests/test_outputs.py:2048: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_archive_exists
+PASSED ../tests/test_outputs.py::test_manifest_exists
+PASSED ../tests/test_outputs.py::test_signature_exists
+PASSED ../tests/test_outputs.py::test_output_directory_structure
+PASSED ../tests/test_outputs.py::test_verification_file_exists
+PASSED ../tests/test_outputs.py::test_manifest_valid_json
+PASSED ../tests/test_outputs.py::test_manifest_paths_structure
+PASSED ../tests/test_outputs.py::test_manifest_lexicographically_ordered
+PASSED ../tests/test_outputs.py::test_archive_valid_zip_format
+PASSED ../tests/test_outputs.py::test_archive_deterministic_structure
+PASSED ../tests/test_outputs.py::test_archive_timestamps_normalized
+PASSED ../tests/test_outputs.py::test_archive_permissions_set
+PASSED ../tests/test_outputs.py::test_archive_hash_matches_manifest
+PASSED ../tests/test_outputs.py::test_manifest_paths_match_archive
+PASSED ../tests/test_outputs.py::test_archive_file_ordering
+PASSED ../tests/test_outputs.py::test_manifest_file_hashes
+PASSED ../tests/test_outputs.py::test_manifest_symlink_targets
+PASSED ../tests/test_outputs.py::test_manifest_permissions
+PASSED ../tests/test_outputs.py::test_archive_contains_all_input_files
+PASSED ../tests/test_outputs.py::test_archive_deterministic_byte_identical
+PASSED ../tests/test_outputs.py::test_manifest_path_utf8_normalization
+PASSED ../tests/test_outputs.py::test_archive_path_utf8_normalization
+PASSED ../tests/test_outputs.py::test_manifest_statistics_accuracy
+PASSED ../tests/test_outputs.py::test_archive_crc32_matches_manifest
+PASSED ../tests/test_outputs.py::test_duplicate_file_detection
+PASSED ../tests/test_outputs.py::test_compression_requirements
+PASSED ../tests/test_outputs.py::test_compression_level_and_types
+PASSED ../tests/test_outputs.py::test_zip_user_group_ids_zero
+PASSED ../tests/test_outputs.py::test_archive_deterministic_multiple_runs
+PASSED ../tests/test_outputs.py::test_manifest_json_formatting
+PASSED ../tests/test_outputs.py::test_all_files_skipped_fails
+PASSED ../tests/test_outputs.py::test_paths_no_dot_components
+PASSED ../tests/test_outputs.py::test_zip_exact_permission_bits
+PASSED ../tests/test_outputs.py::test_symlink_resolution_comprehensive
+PASSED ../tests/test_outputs.py::test_case_insensitive_collision_handling
+PASSED ../tests/test_outputs.py::test_verification_file_structure
+PASSED ../tests/test_outputs.py::test_verification_file_all_checks_pass
+PASSED ../tests/test_outputs.py::test_verification_file_checksum
+PASSED ../tests/test_outputs.py::test_manifest_integrity_checks
+PASSED ../tests/test_outputs.py::test_manifest_summary_statistics
+PASSED ../tests/test_outputs.py::test_manifest_file_type_detection
+PASSED ../tests/test_outputs.py::test_manifest_case_sensitive_paths
+PASSED ../tests/test_outputs.py::test_manifest_skipped_files
+PASSED ../tests/test_outputs.py::test_manifest_symlink_target_absolute
+PASSED ../tests/test_outputs.py::test_summary_statistics_accuracy
+PASSED ../tests/test_outputs.py::test_verification_file_new_checks
+FAILED ../tests/test_outputs.py::test_signature_verifies - AssertionError: Si...
+FAILED ../tests/test_outputs.py::test_verification_file_accuracy - AssertionE...
+========================= 2 failed, 46 passed in 0.24s =========================

@@ -1,0 +1,462 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 49,
+            "passed": 48,
+            "failed": 0,
+            "skipped": 1,
+            "pending": 0,
+            "other": 0,
+            "start": 1766891099.3704367,
+            "stop": 1766891119.8115928
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_sums_integers_including_negative_and_blanks",
+                "status": "passed",
+                "duration": 0.11243045900482684,
+                "start": 1766891099.488567,
+                "stop": 1766891099.6012762,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_all_negative",
+                "status": "passed",
+                "duration": 0.07469312401372008,
+                "start": 1766891099.6014938,
+                "stop": 1766891099.6763463,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_whitespace_only_lines_ignored",
+                "status": "passed",
+                "duration": 0.10681991599267349,
+                "start": 1766891099.6765444,
+                "stop": 1766891099.7836208,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_file",
+                "status": "passed",
+                "duration": 0.08042558401939459,
+                "start": 1766891099.7839923,
+                "stop": 1766891099.864585,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_large_numbers",
+                "status": "passed",
+                "duration": 0.0707577490247786,
+                "start": 1766891099.8647726,
+                "stop": 1766891099.9356625,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_non_integer_lines_are_ignored",
+                "status": "passed",
+                "duration": 0.08188524900469929,
+                "start": 1766891099.9358091,
+                "stop": 1766891100.0178285,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_missing_file_non_zero_exit",
+                "status": "passed",
+                "duration": 0.08007004199316725,
+                "start": 1766891100.0179677,
+                "stop": 1766891100.0981576,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_permission_denied",
+                "status": "passed",
+                "duration": 0.00024820902035571635,
+                "start": 1766891100.098375,
+                "stop": 1766891100.0986996,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_large_file",
+                "status": "passed",
+                "duration": 0.1289999590080697,
+                "start": 1766891100.0988007,
+                "stop": 1766891100.227915,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_max_int64",
+                "status": "passed",
+                "duration": 0.41221487501752563,
+                "start": 1766891100.228053,
+                "stop": 1766891100.641983,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_arguments",
+                "status": "passed",
+                "duration": 0.4455736240488477,
+                "start": 1766891100.6453538,
+                "stop": 1766891101.0921319,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unicode_characters",
+                "status": "passed",
+                "duration": 0.28093770903069526,
+                "start": 1766891101.0934534,
+                "stop": 1766891101.3761017,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_carriage_returns",
+                "status": "passed",
+                "duration": 0.10352946000057273,
+                "start": 1766891101.3773487,
+                "stop": 1766891101.4814203,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_very_long_line",
+                "status": "passed",
+                "duration": 0.12447433199849911,
+                "start": 1766891101.4816792,
+                "stop": 1766891101.6063516,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_spaces",
+                "status": "passed",
+                "duration": 1.6157111259526573,
+                "start": 1766891101.606715,
+                "stop": 1766891103.2245085,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_leading_zeros",
+                "status": "passed",
+                "duration": 0.1871189170051366,
+                "start": 1766891103.2264392,
+                "stop": 1766891103.4141233,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_lines_at_start_and_end",
+                "status": "passed",
+                "duration": 0.7271674590010662,
+                "start": 1766891103.4148118,
+                "stop": 1766891104.1441839,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_single_number",
+                "status": "passed",
+                "duration": 0.36694791601621546,
+                "start": 1766891104.1454449,
+                "stop": 1766891104.5130463,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_very_large_sum",
+                "status": "passed",
+                "duration": 0.14490829102578573,
+                "start": 1766891104.5134695,
+                "stop": 1766891104.658779,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_performance",
+                "status": "passed",
+                "duration": 0.3051089590007905,
+                "start": 1766891104.6590803,
+                "stop": 1766891104.9647532,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_help_flag",
+                "status": "passed",
+                "duration": 0.3035927499877289,
+                "start": 1766891104.9652467,
+                "stop": 1766891105.2690308,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_large_file_handling",
+                "status": "passed",
+                "duration": 0.2836037089873571,
+                "start": 1766891105.2692113,
+                "stop": 1766891105.5530016,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_mixed_line_endings",
+                "status": "passed",
+                "duration": 0.0983071250084322,
+                "start": 1766891105.5531719,
+                "stop": 1766891105.651618,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_unicode_whitespace",
+                "status": "passed",
+                "duration": 0.12831075102440082,
+                "start": 1766891105.6518328,
+                "stop": 1766891105.7802937,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_with_bom",
+                "status": "passed",
+                "duration": 0.08740387498983182,
+                "start": 1766891105.780449,
+                "stop": 1766891105.868004,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_symlink_handling",
+                "status": "passed",
+                "duration": 0.1734019180003088,
+                "start": 1766891105.8681781,
+                "stop": 1766891106.0417428,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_descriptor_leak",
+                "status": "passed",
+                "duration": 4.766267335013254,
+                "start": 1766891106.0419683,
+                "stop": 1766891110.8096852,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_memory_usage",
+                "status": "passed",
+                "duration": 0.0034757079847622663,
+                "start": 1766891110.813152,
+                "stop": 1766891110.8167675,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_error_messages",
+                "status": "passed",
+                "duration": 0.2970747910439968,
+                "start": 1766891110.8168814,
+                "stop": 1766891111.1141398,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exact_error_messages",
+                "status": "passed",
+                "duration": 0.21949070901609957,
+                "start": 1766891111.1144106,
+                "stop": 1766891111.3340435,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_security_constraints",
+                "status": "passed",
+                "duration": 0.004026166017865762,
+                "start": 1766891111.3342297,
+                "stop": 1766891111.3383667,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_external_file_access",
+                "status": "passed",
+                "duration": 0.07651012399583124,
+                "start": 1766891111.338505,
+                "stop": 1766891111.4151568,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_resource_limits",
+                "status": "passed",
+                "duration": 0.38027554299333133,
+                "start": 1766891111.4153452,
+                "stop": 1766891111.7957747,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_signal_handling",
+                "status": "passed",
+                "duration": 0.16954195796279237,
+                "start": 1766891111.7959616,
+                "stop": 1766891111.9656365,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_path_validation",
+                "status": "passed",
+                "duration": 0.34357733398792334,
+                "start": 1766891111.9658203,
+                "stop": 1766891112.309884,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_fuzzing_resilience",
+                "status": "passed",
+                "duration": 0.4384362919954583,
+                "start": 1766891112.3101072,
+                "stop": 1766891112.7486992,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "passed",
+                "duration": 3.0526299180055503,
+                "start": 1766891112.7491474,
+                "stop": 1766891115.8023229,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_whitespace_tokenization",
+                "status": "passed",
+                "duration": 0.2884399170288816,
+                "start": 1766891115.802673,
+                "stop": 1766891116.0913122,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_integer_parsing_edge_cases",
+                "status": "passed",
+                "duration": 1.2890512510202825,
+                "start": 1766891116.0916896,
+                "stop": 1766891117.3809192,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_10mb_file_limit",
+                "status": "passed",
+                "duration": 0.22269520699046552,
+                "start": 1766891117.3811226,
+                "stop": 1766891117.6039815,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_constant_memory_usage",
+                "status": "skipped",
+                "duration": 0.0008514160290360451,
+                "start": 1766891117.6041515,
+                "stop": 1766891117.6067917,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "('/tests/test_outputs.py', 958, 'Skipped: psutil not available for memory testing')"
+            },
+            {
+                "name": "test_outputs.py::test_no_network_access",
+                "status": "passed",
+                "duration": 0.07292758399853483,
+                "start": 1766891117.60691,
+                "stop": 1766891117.679983,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_child_processes",
+                "status": "passed",
+                "duration": 0.07304812598158605,
+                "start": 1766891117.6801517,
+                "stop": 1766891117.7533462,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_interrupt_handling",
+                "status": "passed",
+                "duration": 0.19420120801078156,
+                "start": 1766891117.753494,
+                "stop": 1766891117.948509,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.8302032509818673,
+                "start": 1766891117.9489543,
+                "stop": 1766891118.7798994,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_values",
+                "status": "passed",
+                "duration": 0.43109104098402895,
+                "start": 1766891118.783864,
+                "stop": 1766891119.2140267,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_output_precision",
+                "status": "passed",
+                "duration": 0.0868911249563098,
+                "start": 1766891119.2141824,
+                "stop": 1766891119.3012638,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_ordering_guarantees",
+                "status": "passed",
+                "duration": 0.18604845798108727,
+                "start": 1766891119.301442,
+                "stop": 1766891119.4877286,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_output_format_strict",
+                "status": "passed",
+                "duration": 0.322720791969914,
+                "start": 1766891119.4879153,
+                "stop": 1766891119.8108125,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

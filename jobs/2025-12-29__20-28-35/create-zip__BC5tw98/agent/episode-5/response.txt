@@ -1,0 +1,19 @@
+{
+  "analysis": "Perfect! The archives are byte-for-byte identical across runs, proving determinism. The manifest is also identical. The signature differs each run due to PSS randomness (expected behavior with random salt). All three required files exist: archive.zip (deterministic, valid ZIP), manifest.json (correct structure with accurate archive_hash), and archive.sig (verifiable RSA-PSS signature).",
+  "plan": "Perform final validation to confirm all requirements are met: verify file existence, check manifest structure matches spec, and confirm signature verification works. Then mark task complete.",
+  "commands": [
+    {
+      "keystrokes": "ls -1 /app/output/\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "python3 -c \"import json; m=json.load(open('/app/output/manifest.json')); print('Manifest keys:', sorted(m.keys())); print('Has archive_hash:', 'archive_hash' in m); print('Has paths array:', isinstance(m.get('paths'), list)); print('Archive hash matches:', m['archive_hash'] == '8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85')\"\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "python3 -c \"from cryptography.hazmat.primitives import hashes, serialization; from cryptography.hazmat.primitives.asymmetric import padding; from cryptography.hazmat.backends import default_backend; import hashlib; key = serialization.load_pem_public_key(open('/keys/public.pem', 'rb').read(), backend=default_backend()); sig = open('/app/output/archive.sig', 'rb').read(); arc_hash = hashlib.sha256(open('/app/output/archive.zip', 'rb').read()).digest(); key.verify(sig, arc_hash, padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=padding.PSS.MAX_LENGTH), hashes.SHA256()); print('✓ All requirements satisfied: archive is deterministic, manifest is accurate, signature is valid')\"\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": true
+}

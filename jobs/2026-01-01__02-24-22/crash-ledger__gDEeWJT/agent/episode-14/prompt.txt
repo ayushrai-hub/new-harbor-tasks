@@ -1,0 +1,21 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# wc -l /app/output/ledger.log
+250 /app/output/ledger.log
+root@d8c84060402f:/app# head -5 /app/output/ledger.log && echo '...' && tail -5 /app/output/ledger.log
+{"event_id":"evt-bound-001","op":"credit","account":"boundary","amount":1}
+{"event_id":"evt-bound-002","op":"credit","account":"boundary","amount":999999}
+{"event_id":"evt-bound-003","op":"debit","account":"boundary","amount":500000}
+{"event_id":"evt-bound-004","op":"credit","account":"boundary2","amount":1}
+{"event_id":"evt-bound-005","op":"debit","account":"boundary2","amount":1}
+...
+{"event_id":"evt-spec-002","op":"credit","account":"account-with-dashes","amount":200}
+{"event_id":"evt-spec-003","op":"credit","account":"account.with.dots","amount":300}
+{"event_id":"evt-spec-004","op":"credit","account":"account123numbers","amount":400}
+{"event_id":"evt-spec-005","op":"debit","account":"account_with_underscores","amount":50}
+{"event_id":"evt-spec-006","op":"debit","account":"account-with-dashes","amount":100}
+root@d8c84060402f:/app# grep -c 'evt-001' /app/output/ledger.log
+2
+root@d8c84060402f:/app# wc -l /app/output/applied_events.idx
+125 /app/output/applied_events.idx
+root@d8c84060402f:/app#

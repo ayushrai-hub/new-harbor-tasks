@@ -1,0 +1,15 @@
+New Terminal Output:
+
+{"test":50}root@5cd52bf2bce1:/app# rm -rf /app/output/*
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# ls -la /app/output/
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 22:24 .
+drwxr-xr-x 1 root root 4096 Dec 29 22:20 ..
+-rw-r--r-- 1 root root    2 Dec 29 22:24 balances.json
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{}root@5cd52bf2bce1:/app# cat /app/output/applied_events.idx
+cat: /app/output/applied_events.idx: No such file or directory
+root@5cd52bf2bce1:/app# cat /app/output/ledger.log
+cat: /app/output/ledger.log: No such file or directory
+root@5cd52bf2bce1:/app#

@@ -1,0 +1,626 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 57,
+            "passed": 26,
+            "failed": 31,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767046687.9095302,
+            "stop": 1767046688.6189916
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.0003779999678954482,
+                "start": 1767046688.0419989,
+                "stop": 1767046688.0425658,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ledger_log_exists",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003059169393964112,
+                "start": 1767046688.042677,
+                "stop": 1767046688.0667593,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_ledger_log_exists():\n        \"\"\"Verify write-ahead log file exists (Output & Side Effects: File creation).\"\"\"\n>       assert WAL_FILE.exists(), (\n            f\"Write-ahead log file {WAL_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/ledger.log\"\n        )\nE       AssertionError: Write-ahead log file /app/output/ledger.log does not exist. Expected absolute path: /app/output/ledger.log\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/ledger.log').exists\n\n/tests/test_outputs.py:279: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exists",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00027491693617776036,
+                "start": 1767046688.0668836,
+                "stop": 1767046688.0805278,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_json_exists():\n        \"\"\"Verify balances JSON file exists (Output & Side Effects: File creation).\"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:290: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_exists",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020829192362725735,
+                "start": 1767046688.080632,
+                "stop": 1767046688.093756,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_applied_events_index_exists():\n        \"\"\"Verify applied events index file exists (Output & Side Effects: File creation).\"\"\"\n>       assert APPLIED_EVENTS_IDX.exists(), (\n            f\"Applied events index {APPLIED_EVENTS_IDX} does not exist. \"\n            f\"Expected absolute path: /app/output/applied_events.idx\"\n        )\nE       AssertionError: Applied events index /app/output/applied_events.idx does not exist. Expected absolute path: /app/output/applied_events.idx\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/applied_events.idx').exists\n\n/tests/test_outputs.py:301: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_valid",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020124902948737144,
+                "start": 1767046688.093851,
+                "stop": 1767046688.1116939,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_json_valid():\n        \"\"\"Verify balances.json is valid JSON with correct structure (Output: Format & schema).\"\"\"\n>       return load_balances()\n               ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:312: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_events_actually_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00018699892098084092,
+                "start": 1767046688.111781,
+                "stop": 1767046688.1294274,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_events_actually_processed():\n        \"\"\"\n        Verify that events from /data/events/ are actually processed.\n    \n        This test prevents cheating by creating empty files.\n        Tests: Output correctness, File side effects, Anti-cheating\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:326: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_balance_arithmetic_correctness",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0002008749870583415,
+                "start": 1767046688.1295056,
+                "stop": 1767046688.1474195,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balance_arithmetic_correctness():\n        \"\"\"\n        Verify credit and debit operations produce correct arithmetic results.\n    \n        Tests: Output correctness, Invariants (conservation laws)\n        CRITICAL: This test verifies that balances are mathematically correct.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:354: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_wal_contains_valid_events",
+                "status": "passed",
+                "duration": 0.00016245798906311393,
+                "start": 1767046688.1475253,
+                "stop": 1767046688.1477535,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.00014612602535635233,
+                "start": 1767046688.1478195,
+                "stop": 1767046688.148025,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_events_handled",
+                "status": "passed",
+                "duration": 0.0001254169619642198,
+                "start": 1767046688.1480908,
+                "stop": 1767046688.1482682,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_invalid_events_skipped",
+                "status": "passed",
+                "duration": 0.00012987398076802492,
+                "start": 1767046688.148331,
+                "stop": 1767046688.1485112,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_files_handled",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0002114999806508422,
+                "start": 1767046688.1485825,
+                "stop": 1767046688.1626778,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_empty_files_handled():\n        \"\"\"\n        Verify system handles empty event files gracefully.\n    \n        Tests: Edge Cases (Empty collection), Input Handling (Empty/null)\n        \"\"\"\n        # Empty files should not cause errors\n        # Output files should still be created\n>       assert WAL_FILE.exists(), \"WAL file must exist even if no events processed\"\nE       AssertionError: WAL file must exist even if no events processed\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/ledger.log').exists\n\n/tests/test_outputs.py:571: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_no_events_directory_handled",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00022270798217505217,
+                "start": 1767046688.1627781,
+                "stop": 1767046688.1767142,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_no_events_directory_handled():\n        \"\"\"\n        Verify system handles missing /data/events directory gracefully.\n    \n        Tests: Edge Cases (Never-existed), Error Handling (Graceful degradation)\n        \"\"\"\n        # Output files should still be created (even if empty)\n        assert OUTPUT_DIR.exists(), \"Output directory must exist even if no events processed\"\n>       assert WAL_FILE.exists(), \"WAL file must exist even if no events processed\"\nE       AssertionError: WAL file must exist even if no events processed\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/ledger.log').exists\n\n/tests/test_outputs.py:588: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_valid",
+                "status": "passed",
+                "duration": 0.00014920893590897322,
+                "start": 1767046688.176801,
+                "stop": 1767046688.1770053,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_format",
+                "status": "passed",
+                "duration": 0.0001225829473696649,
+                "start": 1767046688.1770759,
+                "stop": 1767046688.177248,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020458304788917303,
+                "start": 1767046688.177304,
+                "stop": 1767046688.1953242,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_deterministic_output():\n        \"\"\"\n        Verify balances.json has deterministic key ordering.\n    \n        Tests: Determinism & Stability, Ordering guarantees\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:676: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_crash_recovery_capability",
+                "status": "passed",
+                "duration": 0.00015199993504211307,
+                "start": 1767046688.1954057,
+                "stop": 1767046688.1956189,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_state_consistency",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00018158392049372196,
+                "start": 1767046688.1956823,
+                "stop": 1767046688.2134404,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_state_consistency():\n        \"\"\"\n        Verify state is consistent across all files (WAL, balances, applied events).\n    \n        Tests: State Management (Consistency), Invariants\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:722: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_balance_conservation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00019075104501098394,
+                "start": 1767046688.213534,
+                "stop": 1767046688.2312915,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balance_conservation():\n        \"\"\"\n        Verify balance calculations follow conservation laws.\n    \n        Tests: Invariants (Conservation laws)\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:749: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_stress_test_accounts_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00021604204084724188,
+                "start": 1767046688.231369,
+                "stop": 1767046688.250087,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_stress_test_accounts_processed():\n        \"\"\"\n        Verify stress test accounts (stress1-stress54) are processed correctly if they exist.\n    \n        Tests: Output correctness, Large dataset handling\n        Note: This test is lenient - it verifies correctness when accounts exist,\n        but doesn't require all stress accounts to be present (they may be in different test runs).\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:796: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_duplicate_stress_handling",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00024004100123420358,
+                "start": 1767046688.2501986,
+                "stop": 1767046688.268298,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_duplicate_stress_handling():\n        \"\"\"\n        Verify duplicate stress test events are handled correctly (idempotency).\n    \n        Tests: Idempotency, Duplicate handling under stress\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:824: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_values_handled",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00027295801555737853,
+                "start": 1767046688.2683883,
+                "stop": 1767046688.286582,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_boundary_values_handled():\n        \"\"\"\n        Verify boundary value amounts (1, 999999, 2147483647) are processed correctly.\n    \n        Tests: Boundary values, Large numbers, Edge Cases\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:857: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_special_characters_in_account_names",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00021287496201694012,
+                "start": 1767046688.286694,
+                "stop": 1767046688.304464,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_special_characters_in_account_names():\n        \"\"\"\n        Verify account names with special characters (underscores, dashes, dots) are handled.\n    \n        Tests: Input Handling (Unexpected but legal formats), Edge Cases\n        Note: This test verifies correctness when special character accounts exist,\n        but doesn't require them to be present (test data may vary).\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:891: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_consolidation_account_correct",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00019995705224573612,
+                "start": 1767046688.3045564,
+                "stop": 1767046688.322334,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_consolidation_account_correct():\n        \"\"\"\n        Verify consolidation account (many transactions) has correct final balance.\n    \n        Tests: Output correctness, Multiple transactions per account\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:925: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_complex_accounts_correct",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00019054306903854012,
+                "start": 1767046688.322409,
+                "stop": 1767046688.340097,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_complex_accounts_correct():\n        \"\"\"\n        Verify complex accounts (complex1, complex2, complex3, complex4) have correct balances.\n    \n        Tests: Output correctness, Complex transaction patterns\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:944: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_final_accounts_correct",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00023583404254168272,
+                "start": 1767046688.340173,
+                "stop": 1767046688.358769,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_final_accounts_correct():\n        \"\"\"\n        Verify final accounts (final1, final2, final3) have correct balances.\n    \n        Tests: Output correctness, Maximum complexity scenarios\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:985: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_negative_balance_accounts",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00034420902375131845,
+                "start": 1767046688.3589003,
+                "stop": 1767046688.3783596,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_negative_balance_accounts():\n        \"\"\"\n        Verify accounts with negative balances (debits exceed credits) are handled correctly.\n    \n        Tests: Edge Cases (Negative values), Output correctness\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1018: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_rapid_alternating_transactions",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001805830397643149,
+                "start": 1767046688.3784456,
+                "stop": 1767046688.3961823,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_rapid_alternating_transactions():\n        \"\"\"\n        Verify accounts with rapid alternating credits/debits are handled correctly.\n    \n        Tests: Output correctness, Transaction ordering\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1048: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_long_account_names_handled",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001752080861479044,
+                "start": 1767046688.3962576,
+                "stop": 1767046688.413863,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_long_account_names_handled():\n        \"\"\"\n        Verify very long account names and event IDs are handled correctly.\n    \n        Tests: Edge Cases (Boundary values), Input Handling\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1073: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_all_valid_events_in_wal",
+                "status": "passed",
+                "duration": 0.000128875020891428,
+                "start": 1767046688.4139407,
+                "stop": 1767046688.4141262,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_many_accounts_processed",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0002521249698475003,
+                "start": 1767046688.4141898,
+                "stop": 1767046688.4343233,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_many_accounts_processed():\n        \"\"\"\n        Verify that accounts are processed correctly.\n    \n        Tests: Scalability, Large dataset handling\n        Note: This test verifies that events are processed and accounts exist,\n        but is lenient about exact counts (test data may vary).\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1170: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_file_processing_order",
+                "status": "passed",
+                "duration": 0.00023629097267985344,
+                "start": 1767046688.43447,
+                "stop": 1767046688.43479,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_compact_json",
+                "status": "passed",
+                "duration": 0.0001664999290369451,
+                "start": 1767046688.434878,
+                "stop": 1767046688.4351115,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_account_name_case_sensitivity",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00034870795207098126,
+                "start": 1767046688.4351733,
+                "stop": 1767046688.4595573,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_account_name_case_sensitivity():\n        \"\"\"\n        Verify account names are case-sensitive (Requirement 4.6).\n    \n        Tests: Input Handling (case sensitivity), Requirement 4.6 compliance\n        CRITICAL: Account names must be case-sensitive (e.g., \"Alice\" \u2260 \"alice\").\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1341: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_validation_order_compliance",
+                "status": "passed",
+                "duration": 0.0002934589283540845,
+                "start": 1767046688.4597332,
+                "stop": 1767046688.4601183,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_single_pass_processing",
+                "status": "passed",
+                "duration": 0.00015904102474451065,
+                "start": 1767046688.4602118,
+                "stop": 1767046688.4604335,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_utf8_encoding_preservation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00037866696948185563,
+                "start": 1767046688.4605043,
+                "stop": 1767046688.4831042,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_utf8_encoding_preservation():\n        \"\"\"\n        Verify UTF-8 encoding is preserved for account names and event IDs (Requirement 9.8).\n    \n        Tests: Input Handling (encoding), Requirement 9.8 compliance\n        CRITICAL: Account names and event IDs with Unicode characters must be preserved exactly.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1457: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_state_consistency_invariant",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00028924993239343166,
+                "start": 1767046688.4832182,
+                "stop": 1767046688.5039277,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_state_consistency_invariant():\n        \"\"\"\n        Verify state consistency invariant holds (Requirement 9.9).\n    \n        Tests: Invariants, State Management (consistency), Requirement 9.9 compliance\n        CRITICAL: The state consistency invariant must hold at all times.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1492: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_wal_corruption_recovery",
+                "status": "passed",
+                "duration": 0.0001655399682931602,
+                "start": 1767046688.5040479,
+                "stop": 1767046688.5042813,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_lost_events",
+                "status": "passed",
+                "duration": 0.00016491708811372519,
+                "start": 1767046688.5044131,
+                "stop": 1767046688.50466,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_exact_format_compliance",
+                "status": "passed",
+                "duration": 0.00013604207197204232,
+                "start": 1767046688.5047505,
+                "stop": 1767046688.504942,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exact_format",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001735000405460596,
+                "start": 1767046688.505004,
+                "stop": 1767046688.5182652,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_json_exact_format():\n        \"\"\"\n        BRUTAL: Verify balances.json matches EXACT format requirements (Requirement 5.7, 5.8).\n    \n        Tests: Output format & schema (exact compliance), Requirement 5.7, 5.8\n        CRITICAL: This test catches subtle format bugs.\n        \"\"\"\n        if not BALANCES_FILE.exists():\n>           assert False, \"CRITICAL: balances.json does not exist\"\nE           AssertionError: CRITICAL: balances.json does not exist\nE           assert False\n\n/tests/test_outputs.py:1682: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_exact_line_format",
+                "status": "passed",
+                "duration": 0.00013720797142013907,
+                "start": 1767046688.5183618,
+                "stop": 1767046688.518568,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_file_processing_lexicographic_order_strict",
+                "status": "passed",
+                "duration": 0.0001190409529954195,
+                "start": 1767046688.518636,
+                "stop": 1767046688.5188067,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_wal_field_order_preservation",
+                "status": "passed",
+                "duration": 0.00016400095773860812,
+                "start": 1767046688.518899,
+                "stop": 1767046688.5191317,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_boundary_amount_values_strict",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020879105431959033,
+                "start": 1767046688.5192053,
+                "stop": 1767046688.5386014,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_boundary_amount_values_strict():\n        \"\"\"\n        BRUTAL: Verify boundary amount values are handled correctly (Requirement 1.7).\n    \n        Tests: Boundary values (min, max), Requirement 1.7 compliance\n        CRITICAL: Tests minimum (1) and maximum (2147483647) amount values.\n        \"\"\"\n        wal_events = load_wal_events()\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1869: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_account_name_unicode_preservation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001925410469993949,
+                "start": 1767046688.538692,
+                "stop": 1767046688.556635,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_account_name_unicode_preservation():\n        \"\"\"\n        BRUTAL: Verify Unicode characters in account names are preserved exactly (Requirement 4.6, 9.8).\n    \n        Tests: Input Handling (Unicode), Requirement 4.6, 9.8 compliance\n        CRITICAL: Account names with Unicode must be preserved byte-for-byte.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1903: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_exact_duplicate_handling_first_occurrence",
+                "status": "passed",
+                "duration": 0.00013087503612041473,
+                "start": 1767046688.55672,
+                "stop": 1767046688.5569065,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_atomicity_no_partial_files",
+                "status": "passed",
+                "duration": 0.0002996680559590459,
+                "start": 1767046688.5569754,
+                "stop": 1767046688.557333,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_determinism_bit_for_bit",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00021620793268084526,
+                "start": 1767046688.557419,
+                "stop": 1767046688.577681,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_determinism_bit_for_bit():\n        \"\"\"\n        BRUTAL: Verify bit-for-bit identical output across runs (Requirement 9.1).\n    \n        Tests: Determinism & Stability (Same input \u2192 same output), Requirement 9.1\n        CRITICAL: Multiple runs must produce identical balances.json.\n        Note: This test can't verify across runs, but verifies determinism within single run.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:2052: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_validation_order_strict_compliance",
+                "status": "passed",
+                "duration": 0.0001496259937994182,
+                "start": 1767046688.5777833,
+                "stop": 1767046688.577999,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_single_pass_no_multiple_reads",
+                "status": "passed",
+                "duration": 0.00013154098996892571,
+                "start": 1767046688.5780666,
+                "stop": 1767046688.5782504,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_zero_balance_accounts_included",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00031275098444893956,
+                "start": 1767046688.5783124,
+                "stop": 1767046688.5980558,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_zero_balance_accounts_included():\n        \"\"\"\n        BRUTAL: Verify zero-balance accounts are included if they had events (Requirement 5.9).\n    \n        Tests: Output correctness, Requirement 5.9 compliance\n        CRITICAL: Accounts with zero balance must appear in balances.json if they had events.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:2232: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_wal_recovery_order_strict",
+                "status": "passed",
+                "duration": 0.00017233507242053747,
+                "start": 1767046688.5981872,
+                "stop": 1767046688.5984185,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_no_hidden_characters_in_files",
+                "status": "passed",
+                "duration": 0.0001403740025125444,
+                "start": 1767046688.5984874,
+                "stop": 1767046688.598681,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_exact_json_structure_validation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00024970906088128686,
+                "start": 1767046688.598744,
+                "stop": 1767046688.6185544,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_exact_json_structure_validation():\n        \"\"\"\n        BRUTAL: Verify JSON structure is exactly as specified (no extra fields, correct types).\n    \n        Tests: Output format & schema (exact structure), Requirement 5.2\n        CRITICAL: JSON must have exact structure - no extra metadata, no type coercion.\n        \"\"\"\n>       balances = load_balances()\n                   ^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:2374: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_balances() -> dict:\n        \"\"\"\n        Load and parse balances.json with strict validation.\n    \n        Returns:\n            dict: Parsed balances with account names as keys and integers as values\n    \n        Raises:\n            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure\n        \"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"CRITICAL: Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json\"\n        )\nE       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:53: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_comprehensive_event_coverage",
+                "status": "passed",
+                "duration": 0.00016208301531150937,
+                "start": 1767046688.618683,
+                "stop": 1767046688.6189022,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

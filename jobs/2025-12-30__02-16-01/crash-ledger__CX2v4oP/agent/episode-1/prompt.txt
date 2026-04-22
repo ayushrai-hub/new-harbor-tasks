@@ -1,0 +1,315 @@
+Current terminal state:
+New Terminal Output:
+
+root@376415d8d2b9:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import json
+> import shutil
+> import sys
+>
+> OUTPUT_DIR = "/app/output"
+> DATA_DIR = "/data/events"
+> WAL_PATH = os.path.join(OUTPUT_DIR, "ledger.log")
+> IDX_PATH = os.path.join(OUTPUT_DIR, "applied_events.idx")
+> BAL_PATH = os.path.join(OUTPUT_DIR, "balances.json")
+>
+> MAX_AMOUNT = 2147483647
+>
+>
+> def fsync_path(path: str) -> None:
+>     try:
+>         fd = os.open(path, os.O_RDONLY)
+>     except Exception:
+>         return
+>     try:
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>
+>
+> def fsync_dir(dirpath: str) -> None:
+>     try:
+>         fd = os.open(dirpath, os.O_DIRECTORY)
+>     except Exception:
+>         return
+>     try:
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>
+>
+> def atomic_write_bytes(path: str, data: bytes) -> None:
+>     tmp = path + ".tmp"
+>     with open(tmp, "wb") as f:
+>         f.write(data)
+>         f.flush()
+>         os.fsync(f.fileno())
+>     os.replace(tmp, path)
+>     fsync_path(path)
+>     fsync_dir(os.path.dirname(path))
+>
+>
+> def atomic_write_text(path: str, text: str) -> None:
+>     atomic_write_bytes(path, text.encode("utf-8"))
+>
+>
+> def ensure_file(path: str) -> None:
+>     if not os.path.exists(path):
+>         atomic_write_text(path, "")
+>
+>
+> def load_applied_ids(idx_path: str):
+>     ids = []
+>     if os.path.exists(idx_path):
+>         with open(idx_path, "r", encoding="utf-8", errors="ignore") as f:
+>             for line in f:
+>                 s = line.strip()
+>                 if s:
+>                     ids.append(s)
+>     return set(ids)
+>
+>
+> def validate_event(obj):
+>     required = {"event_id", "op", "account", "amount"}
+>     if not isinstance(obj, dict):
+>         return None
+>     if set(obj.keys()) != required:
+>         return None
+>     eid = obj.get("event_id")
+>     op = obj.get("op")
+>     acc = obj.get("account")
+>     amt = obj.get("amount")
+>     if not isinstance(eid, str) or not eid:
+>         return None
+>     if op not in ("credit", "debit"):
+>         return None
+>     if not isinstance(acc, str) or not acc:
+>         return None
+>     # amount must be int, not bool, and in range
+>     if not isinstance(amt, int) or isinstance(amt, bool):
+>         return None
+>     if not (1 <= amt <= MAX_AMOUNT):
+>         return None
+>     return {"event_id": eid, "op": op, "account": acc, "amount": amt}
+>
+>
+> def read_wal_events(wal_path: str):
+>     events = []
+>     wal_ids = set()
+>     if os.path.exists(wal_path):
+>         with open(wal_path, "r", encoding="utf-8", errors="ignore") as f:
+>             for line in f:
+>                 s = line.strip()
+>                 if not s:
+>                     continue
+>                 try:
+>                     obj = json.loads(s)
+>                 except json.JSONDecodeError:
+) as out:
+        if os.path.exists(wal_path):
+            with open(wal_path, "rb") as src:
+                shutil.copyfileobj(src, out)
+        for ln in new_lines:
+            if not ln.endswith("\n"):
+                ln = ln + "\n"
+            out.write(ln.encode("utf-8"))
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(tmp, wal_path)
+    fsync_path(wal_path)
+    fsync_dir(os.path.dirname(wal_path))
+
+
+def write_applied_idx_atomic(idx_path: str, ids_set):
+    sorted_ids = sorted(ids_set)
+    text = "".join(s + "\n" for s in sorted_ids)
+    atomic_write_text(idx_path, text)
+
+
+def write_balances_atomic(bal_path: str, balances: dict):
+    ordered = {k: int(balances.get(k, 0)) for k in sorted(balances.keys())}
+    text = json.dumps(ordered, separators=(",", ":")) + "\n"
+    atomic_write_text(bal_path, text)
+
+
+def main():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    # Ensure WAL and index files exist (even if empty) for determinism
+    ensure_file(WAL_PATH)
+    ensure_file(IDX_PATH)
+
+    # >                     continue
+>                 ev = validate_event(obj)
+>                 if ev is None:
+>                     continue
+>                 events.append(ev)
+>                 wal_ids.add(ev["event_id"])
+>     return events, wal_ids
+>
+>
+> def append_to_wal_atomic(wal_path: str, new_lines):
+>     # new_lines: iterable of JSON strings (one event per line, no trailing newline required)
+>     tmp = wal_path + ".tmp"
+>     with open(tmp, "wb") as out:
+>         if os.path.exists(wal_path):
+>             with open(wal_path, "rb") as src:
+>                 shutil.copyfileobj(src, out)
+>         for ln in new_lines:
+>             if not ln.endswith("\n"):
+>                 ln = ln + "\n"
+>             out.write(ln.encode("utf-8"))
+>         out.flush()
+>         os.fsync(out.fileno())
+>     os.replace(tmp, wal_path)
+>     fsync_path(wal_path)
+>     fsync_dir(os.path.dirname(wal_path))
+>
+AL order (canonical)
+    wal_events, wal_ids = read_wal_events(WAL_PATH)
+    for ev in wal_events:
+        eid = ev["event_id"]
+        if eid in applied_ids:
+            continue
+        amt =
+[... output limited to 10000 bytes; 630 interior bytes omitted ...]
+       try:
+            ensure_file(WAL_PATH)
+        except Exception:
+            pass
+        try:
+            ensure_file(IDX_PATH)
+        except Exception:
+            pass
+        if not os.path>
+> def write_applied_idx_atomic(idx_path: str, ids_set):
+>     sorted_ids = sorted(ids_set)
+>     text = "".join(s + "\n" for s in sorted_ids)
+>     atomic_write_text(idx_path, text)
+>
+>
+> def write_balances_atomic(bal_path: str, balances: dict):
+>     ordered = {k: int(balances.get(k, 0)) for k in sorted(balances.keys())}
+>     text = json.dumps(ordered, separators=(",", ":")) + "\n"
+>     atomic_write_text(bal_path, text)
+>
+>
+> def main():
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>
+>     # Ensure WAL and index files exist (even if empty) for determinism
+>     ensure_file(WAL_PATH)
+>     ensure_file(IDX_PATH)
+>
+>     # Load applied IDs
+>     applied_ids = load_applied_ids(IDX_PATH)
+>
+>     # Recover balances from WAL entries present in applied index (canonical WAL order)
+>     wal_events, wal_ids = read_wal_events(WAL_PATH)
+>     balances = {}
+>     for ev in wal_events:
+>         if ev["event_id"] in applied_ids:
+>             amt = ev["amount"] if ev["op"] == "credit" else -ev["amount"]
+>             balances[ev["account"]] = balances.get(ev["account"], 0) + amt
+>
+>     # Scan input events deterministically (by path then line order)
+>     new_events = []
+>     if os.path.isdir(DATA_DIR):
+>         paths = []
+>         for root, dirs, files in os.walk(DATA_DIR):
+>             dirs.sort()
+>             files.sort()
+>             for fn in files:
+>                 paths.append(os.path.join(root, fn))
+>         paths.sort()
+>         for path in paths:
+>             try:
+>                 with open(path, "r", encoding="utf-8", errors="ignore") as f:
+>                     for line in f:
+>                         if not line.strip():
+>                             continue
+>                         try:
+>                             obj = json.loads(line)
+>                         except json.JSONDecodeError:
+>                             continue
+>                         ev = validate_event(obj)
+>                         if ev is None:
+>                             continue
+>                         eid = ev["event_id"]
+>                         # Idempotency: skip if already applied or already in WAL from prior run
+>                         if eid in applied_ids or eid in wal_ids:
+>                             continue
+>                         new_events.append(ev)
+>             except (OSError, IOError):
+>                 continue
+>
+>     # Append new events to WAL atomically as a batch (append-only via full-file rewrite)
+>     if new_events:
+>         lines = [json.dumps(ev, separators=(",", ":")) for ev in new_events]
+>         append_to_wal_atomic(WAL_PATH, lines)
+>         for ev in new_events:
+>             wal_ids.add(ev["event_id"])  # for completeness
+>
+>     # Apply any WAL events not yet in applied index, in WAL order (canonical)
+>     wal_events, wal_ids = read_wal_events(WAL_PATH)
+>     for ev in wal_events:
+>         eid = ev["event_id"]
+>         if eid in applied_ids:
+>             continue
+>         amt = ev["amount"] if ev["op"] == "credit" else -ev["amount"]
+>         balances[ev["account"]] = balances.get(ev["account"], 0) + amt
+>         applied_ids.add(eid)
+>
+>     # Persist applied events index atomically (sorted for determinism)
+>     write_applied_idx_atomic(IDX_PATH, applied_ids)
+>
+>     # Persist balances snapshot atomically with sorted keys
+>     write_balances_atomic(BAL_PATH, balances)
+>
+>
+> if __name__ == "__main__":
+>     try:
+>         main()
+>     except Exception as e:
+>         # Ensure required files exist in failure mode
+>         try:
+>             os.makedirs(OUTPUT_DIR, exist_ok=True)
+>         except Exception:
+>             pass
+>         try:
+>             ensure_file(WAL_PATH)
+>         except Exception:
+>             pass
+>         try:
+>             ensure_file(IDX_PATH)
+>         except Exception:
+>             pass
+>         if not os.path.exists(BAL_PATH):
+>             try:
+>                 write_balances_atomic(BAL_PATH, {})
+>             except Exception:
+>                 pass
+>         print(f"Error: {e}", file=sys.stderr)
+>         sys.exit(1)
+> PY
+root@376415d8d2b9:/app# chmod +x /app/ledger.py
+root@376415d8d2b9:/app# /usr/bin/python3 /app/ledger.py
+root@376415d8d2b9:/app# ls -la /app/output
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 20:48 .
+drwxr-xr-x 1 root root 4096 Dec 29 20:48 ..
+-rw-r--r-- 1 root root    0 Dec 29 20:48 applied_events.idx
+-rw-r--r-- 1 root root    3 Dec 29 20:48 balances.json
+-rw-r--r-- 1 root root    0 Dec 29 20:48 ledger.log
+root@376415d8d2b9:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx
+0 /app/output/ledger.log
+0 /app/output/applied_events.idx
+0 total
+root@376415d8d2b9:/app# head -n 5 /app/output/ledger.log | sed -n '1,5p'
+root@376415d8d2b9:/app# cat /app/output/balances.json
+{}
+root@376415d8d2b9:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

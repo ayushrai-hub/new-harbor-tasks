@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tests
+plugins: benchmark-4.0.0, cov-4.1.0, json-ctrf-0.3.5
+collecting ... collected 29 items
+
+../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks PASSED [  3%]
+../tests/test_outputs.py::test_all_negative PASSED                       [  6%]
+../tests/test_outputs.py::test_whitespace_only_lines_ignored PASSED      [ 10%]
+../tests/test_outputs.py::test_empty_file PASSED                         [ 13%]
+../tests/test_outputs.py::test_large_numbers PASSED                      [ 17%]
+../tests/test_outputs.py::test_non_integer_lines_are_ignored PASSED      [ 20%]
+../tests/test_outputs.py::test_missing_file_non_zero_exit PASSED         [ 24%]
+../tests/test_outputs.py::test_permission_denied PASSED                  [ 27%]
+../tests/test_outputs.py::test_large_file PASSED                         [ 31%]
+../tests/test_outputs.py::test_max_int64 PASSED                          [ 34%]
+../tests/test_outputs.py::test_invalid_arguments 

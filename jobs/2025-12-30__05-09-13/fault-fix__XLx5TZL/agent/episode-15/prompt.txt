@@ -1,0 +1,35 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# rm -rf /app/output /data/commands/*
+root@6cf2f3977c7c:/app# cat > /data/commands/test.json << 'EOF'
+> {"cmd_id": "1", "key": "x", "op": "set", "value": 10}
+> {"cmd_id": "2", "key": "x", "op": "add", "value": 5}
+> {"cmd_id": "3", "key": "y", "op": "set", "value": 20}
+> EOF
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py && echo "=== After first run ===" && cat /app/output/snapshots/1/state.json && cat /app/output/applied.idx
+=== After first run ===
+{
+  "x": 15,
+  "y": 20
+}1
+2
+3
+root@6cf2f3977c7c:/app# ls -la /app/output/commands.wal && truncate -s 100 /app/output/commands.wal && ls -la /app/output/commands.wal
+-rw-r--r-- 1 root root 266 Dec 29 23:45 /app/output/commands.wal
+-rw-r--r-- 1 root root 100 Dec 29 23:45 /app/output/commands.wal
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1 && echo "=== After recovery ===" && cat /app/output/CURRENT && cat /app/output/snapshots/1/state.json
+ && cat /app/output/applied.idx
+Warning: Truncated checksum in WAL, ignoring rest
+=== After recovery ===
+1
+{
+  "x": 15,
+  "y": 20
+}1
+2
+3
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1 && echo "=== After third run (idempotency check) ===" && cat /app/output/CURRENT
+Warning: Truncated checksum in WAL, ignoring rest
+=== After third run (idempotency check) ===
+1
+root@6cf2f3977c7c:/app#

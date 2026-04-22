@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@5c07b7a7f1e1:/app# ls -la /app
+total 12
+drwxr-xr-x 1 root root 4096 Jan  7 00:48 .
+drwxr-xr-x 1 root root 4096 Jan  7 04:14 ..
+-rw-r--r-- 1 root root 1810 Jan  7 00:48 ledger.log
+root@5c07b7a7f1e1:/app# python3 /app/solve.py
+python3: can't open file '/app/solve.py': [Errno 2] No such file or directory
+root@5c07b7a7f1e1:/app# wc -l /app/output.txt
+wc: /app/output.txt: No such file or directory
+root@5c07b7a7f1e1:/app# head -n 20 /app/output.txt
+head: cannot open '/app/output.txt' for reading: No such file or directory
+root@5c07b7a7f1e1:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

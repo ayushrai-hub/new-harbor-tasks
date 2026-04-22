@@ -1,0 +1,115 @@
+New Terminal Output:
+
+root@f9e6c87de26b:/app# cat > /usr/local/bin/mysql_backup.sh << 'EOF'
+> #!/bin/bash
+> set -euo pipefail
+>
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+>
+> BACKUP_DIR="/backups/mysql"
+> LOG_DIR="/var/log/mysql-backup"
+> LOCK_FILE="/tmp/mysql-backup.lock"
+>
+> MYSQLDUMP="$(command -v mysqldump || true)"
+> GZIP="/usr/bin/gzip"
+> FLOCK="/usr/bin/flock"
+> DATEBIN="/bin/date"
+> MKDIRBIN="/bin/mkdir"
+> RMBIN="/bin/rm"
+>
+> # Ensure directories exist
+> "$MKDIRBIN" -p "$BACKUP_DIR" "$LOG_DIR"
+>
+> # Timestamp with nanoseconds for uniqueness
+> ts=$("$DATEBIN" +%Y%m%d_%H%M%S_%N)
+> backup_file="$BACKUP_DIR/mysql_backup_${ts}.sql.gz"
+> log_file="$LOG_DIR/backup_${ts}.log"
+>
+> # Log all output
+> exec >>"$log_file" 2>&1
+>
+> echo "[INFO] Starting MySQL backup at $($DATEBIN -Is)"
+>
+> # Basic validations
+> if [ -z "$MYSQLDUMP" ] || [ ! -x "$MYSQLDUMP" ]; then
+>   echo "[ERROR] mysqldump not found or not executable"
+>   exit 127
+> fi
+> if [ ! -x "$GZIP" ]; then
+>   echo "[ERROR] gzip not found at $GZIP"
+>   exit 127
+> fi
+> if [ ! -x "$FLOCK" ]; then
+>   echo "[ERROR] flock not found at $FLOCK"
+>   exit 127
+> fi
+>
+> umask 077
+>
+> # Acquire lock to prevent concurrent runs
+> exec 9>"$LOCK_FILE"
+> $FLOCK -n 9 || { echo "[WARN] Another backup process is running. Exiting."; exit 1; }
+>
+> cleanup() {
+>   ec=$?
+>   if [ $ec -ne 0 ]; then
+>     echo "[ERROR] Backup failed with exit code $ec at $($DATEBIN -Is)"
+>     [ -f "$backup_file" ] && "$RMBIN" -f -- "$backup_file" || true
+>   else
+>     echo "[INFO] Backup finished successfully at $($DATEBIN -Is)"
+>     echo "[INFO] Backup file: $backup_file"
+>   fi
+> }
+> trap cleanup EXIT
+>
+> # Run backup: keep stderr out of the compressed stream so errors go to logs
+> "$MYSQLDUMP" --all-databases | "$GZIP" -c > "$backup_file"
+>
+> # Verify gzip validity
+> if ! "$GZIP" -t "$backup_file"; then
+>   echo "[ERROR] Created backup is not a valid gzip file"
+>   exit 2
+> fi
+>
+> exit 0
+> EOF
+root@f9e6c87de26b:/app# chmod 0755 /usr/local/bin/mysql_backup.sh
+root@f9e6c87de26b:/app# cat > /etc/cron.d/mysql-backup << 'EOF'
+> SHELL=/bin/bash
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+>
+> # Run daily at 2:00 AM
+> 0 2 * * * root /usr/local/bin/mysql_backup.sh
+>
+> EOF
+root@f9e6c87de26b:/app# chmod 0644 /etc/cron.d/mysql-backup
+root@f9e6c87de26b:/app# head -n 20 /etc/cron.d/mysql-backup
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Run daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh
+
+root@f9e6c87de26b:/app# env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin SHELL=/bin/bash /usr/local/bin/mysql_backup.sh || echo EXIT:$?
+root@f9e6c87de26b:/app# ls -l /backups/mysql | tail -n +1
+total 16
+-rw------- 1 root root 267 Dec 24 15:34 mysql_backup_20251224_153431_660471262.sql.gz
+-rw------- 1 root root 267 Dec 24 15:34 mysql_backup_20251224_153434_998398972.sql.gz
+-rw------- 1 root root 267 Dec 24 15:34 mysql_backup_20251224_153435_301952139.sql.gz
+-rw------- 1 root root 267 Dec 24 15:35 mysql_backup_20251224_153535_203628097.sql.gz
+root@f9e6c87de26b:/app# latest=$(ls -1t /backups/mysql/*.sql.gz 2>/dev/null | head -n1); echo "$latest"; [ -n "$latest" ] && /usr/bin/gzip -t "$latest" && echo
+OK || echo NOFILE
+/backups/mysql/mysql_backup_20251224_153535_203628097.sql.gz
+OK
+root@f9e6c87de26b:/app# /usr/bin/flock -n /tmp/mysql-backup.lock -c 'sleep 3' &
+[1] 730
+root@f9e6c87de26b:/app# sleep 0.1; env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin SHELL=/bin/bash /usr/local/bin/mysql_backup.sh; echo
+ EXIT:$?
+asciinema: recording finished
+asciinema: asciicast saved to /logs/agent/recording.cast
+root@f9e6c87de26b:/app# logfile=$(ls -1t /var/log/mysql-backup/backup_*.log 2>/dev/null | head -n1); echo "$logfile"; [ -n "$logfile" ] && tail -n +1 "$logfile"
+ | sed -n '1,120p'
+/var/log/mysql-backup/backup_20251224_153538_527899084.log
+[INFO] Starting MySQL backup at 2025-12-24T15:35:38+00:00
+[WARN] Another backup process is running. Exiting.
+root@f9e6c87de26b:/app#

@@ -1,0 +1,110 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 2,
+            "failed": 6,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766521611.3716378,
+            "stop": 1766521611.603262
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.000781832999962262,
+                "start": 1766521611.4876602,
+                "stop": 1766521611.488654,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_creates_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.011450999999965461,
+                "start": 1766521611.4887779,
+                "stop": 1766521611.5147479,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_cron_creates_backup():\n        cleanup()\n        before = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n    \n        result = run_cron_job()\n>       assert result.returncode == 0\nE       AssertionError: assert 2 == 0\nE        +  where 2 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=2, stdout='', stderr='/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail\\n').returncode\n\n/tests/test_outputs.py:62: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_backup_is_valid_gzip",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0020096260000741495,
+                "start": 1766521611.5148897,
+                "stop": 1766521611.5194964,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_is_valid_gzip():\n        cleanup()\n        result = run_cron_job()\n>       assert result.returncode == 0\nE       AssertionError: assert 2 == 0\nE        +  where 2 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=2, stdout='', stderr='/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail\\n').returncode\n\n/tests/test_outputs.py:83: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_logs_created_and_meaningful",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0010696670000243103,
+                "start": 1766521611.5196185,
+                "stop": 1766521611.5260081,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_logs_created_and_meaningful():\n        cleanup()\n        run_cron_job()\n    \n        logs = list(LOG_DIR.glob(\"*.log\"))\n>       assert len(logs) == 1\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:102: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.003936208999959945,
+                "start": 1766521611.526319,
+                "stop": 1766521611.5379412,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_multiple_runs_create_unique_files():\n        cleanup()\n    \n        for _ in range(3):\n            run_cron_job()\n    \n        backups = list(BACKUP_DIR.glob(\"*.sql.gz\"))\n        names = [b.name for b in backups]\n    \n>       assert len(backups) == 3\nE       assert 0 == 3\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:122: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_locking_allows_only_one_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.05684579199999007,
+                "start": 1766521611.5382247,
+                "stop": 1766521611.5973685,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_locking_allows_only_one_backup():\n        cleanup()\n        before = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n    \n        p1 = subprocess.Popen([\"/usr/local/bin/mysql_backup.sh\"])\n        time.sleep(0.05)\n        p2 = subprocess.Popen([\"/usr/local/bin/mysql_backup.sh\"])\n    \n        p1.wait(timeout=20)\n        p2.wait(timeout=20)\n    \n        after = set(BACKUP_DIR.glob(\"*.sql.gz\"))\n        created = after - before\n    \n        # EXACTLY ONE proves locking\n>       assert len(created) == 1\nE       assert 0 == 1\nE        +  where 0 = len(set())\n\n/tests/test_outputs.py:145: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_failure_is_logged_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0033359999999902357,
+                "start": 1766521611.5975246,
+                "stop": 1766521611.6026223,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_failure_is_logged_and_no_backup_created():\n        cleanup()\n    \n        # Temporarily break mysqldump input\n        backup_sql = MOCK_SQL.with_suffix(\".bak\")\n        MOCK_SQL.rename(backup_sql)\n    \n        try:\n            run_cron_job()\n    \n            backups = list(BACKUP_DIR.glob(\"*.sql.gz\"))\n            assert backups == []\n    \n            logs = list(LOG_DIR.glob(\"*.log\"))\n>           assert any(\"error\" in l.read_text().lower() for l in logs)\nE           assert False\nE            +  where False = any(<generator object test_failure_is_logged_and_no_backup_created.<locals>.<genexpr> at 0xffff8700ca00>)\n\n/tests/test_outputs.py:166: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration",
+                "status": "passed",
+                "duration": 0.0003445419999934529,
+                "start": 1766521611.6027188,
+                "stop": 1766521611.603132,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

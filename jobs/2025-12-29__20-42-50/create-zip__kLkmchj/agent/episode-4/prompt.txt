@@ -1,0 +1,60 @@
+New Terminal Output:
+
+root@f94accdb8c7a:/app# cat > /app/verify_signature.py << 'EOF'
+> #!/usr/bin/env python3
+> import hashlib
+> from pathlib import Path
+> from cryptography.hazmat.primitives import hashes, serialization
+> from cryptography.hazmat.primitives.asymmetric import padding
+> from cryptography.hazmat.backends import default_backend
+>
+> # Load public key
+> with open('/keys/public.pem', 'rb') as f:
+>     public_key = serialization.load_pem_public_key(
+>         f.read(),
+>         backend=default_backend()
+>     )
+>
+> # Calculate archive hash
+> with open('/app/output/archive.zip', 'rb') as f:
+>     archive_hash = hashlib.sha256(f.read()).digest()
+>
+> # Read signature
+> with open('/app/output/archive.sig', 'rb') as f:
+>     signature = f.read()
+>
+> # Verify signature
+> try:
+>     public_key.verify(
+>         signature,
+>         archive_hash,
+>         padding.PSS(
+>             mgf=padding.MGF1(hashes.SHA256()),
+>             salt_length=padding.PSS.MAX_LENGTH
+>         ),
+>         hashes.SHA256()
+>     )
+>     print("Signature verification: SUCCESS")
+> except Exception as e:
+>     print(f"Signature verification: FAILED - {e}")
+> EOF
+root@f94accdb8c7a:/app# python3 /app/verify_signature.py
+Signature verification: SUCCESS
+root@f94accdb8c7a:/app# sha256sum /app/output/archive.zip /app/output/manifest.json /app/output/archive.sig
+8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85  /app/output/archive.zip
+a74bf4f7faf9ec77531c9f9ffcde6fcca1da7746d19aef5077984a558cb93a0d  /app/output/manifest.json
+c672b07edb12eca6c8695837886e8058faa8a283e7554219c8d660df0e1881eb  /app/output/archive.sig
+root@f94accdb8c7a:/app# cp /app/output/archive.zip /tmp/archive1.zip && cp /app/output/manifest.json /tmp/manifest1.json && cp /app/output/archive.sig /tmp/arch
+ive1.sig
+root@f94accdb8c7a:/app# python3 /app/create_archive.py
+Archive created: /app/output/archive.zip
+Manifest created: /app/output/manifest.json
+Signature created: /app/output/archive.sig
+root@f94accdb8c7a:/app# sha256sum /app/output/archive.zip /app/output/manifest.json
+8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85  /app/output/archive.zip
+a74bf4f7faf9ec77531c9f9ffcde6fcca1da7746d19aef5077984a558cb93a0d  /app/output/manifest.json
+root@f94accdb8c7a:/app# diff /tmp/archive1.zip /app/output/archive.zip && echo "Archive is deterministic!"
+Archive is deterministic!
+root@f94accdb8c7a:/app# diff /tmp/manifest1.json /app/output/manifest.json && echo "Manifest is deterministic!"
+Manifest is deterministic!
+root@f94accdb8c7a:/app#

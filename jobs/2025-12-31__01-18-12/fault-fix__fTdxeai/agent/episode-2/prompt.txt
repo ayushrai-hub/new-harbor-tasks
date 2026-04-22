@@ -1,0 +1,288 @@
+New Terminal Output:
+
+root@271d6c8f591c:/app# cat > /app/snapshot_sm.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> from typing import Dict, Tuple, List, Set
+>
+> DATA_DIR = "/data/commands"
+> OUTPUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUTPUT_DIR, "commands.wal")
+> SNAP_DIR = os.path.join(OUTPUT_DIR, "snapshots")
+> CURRENT_PATH = os.path.join(OUTPUT_DIR, "CURRENT")
+> APPLIED_IDX = os.path.join(OUTPUT_DIR, "applied.idx")
+file=sys.stderr)
+                        continue
+                    cmd_id = obj.get('cmd_id')
+                    key = obj.get('key')
+    >
+> # ---------- Utilities for durable/atomic filesystem ops ----------
+>
+t> def fsync_dir(dirpath: str) -> None:
+>     fd = os.open(dirpath, os.O_RDONLY)
+>     try:
+>         os.fsync(fd)
+>     finally:
+g/invalid>         os.close(fd)
+>
+> def atomic_write_bytes(path: str, data: bytes) -> None:
+>     d = os.path.dirname(path)
+>     tmp = path + ".tmp"
+>     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+           print(f"Skipping: missing/invalid key in {fp>     try:
+ine {l>         os.write(fd, data)
+rr)
+>         os.fsync(fd)
+                     >     finally:
+>         os.close(fd)
+>     os.replace(tmp, path)
+>     fsync_dir(d)
+>
+> def atomic_write_json(path: str, obj) -> None:
+n {fp} lin>     data = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8") + b"\n"
+>     atomic_write_bytes(path, data)
+nstan>
+> # ---------- WAL handling ----------
+  >
+> def read_wal_lines(path: str) -> List[bytes]:
+d value in {fp} line>     if not os.path.exists(path):
+>         return []
+   >     with open(path, 'rb') as f:
+     >         data = f.read()
+m>     if not data:
+>         return []
+y, "op": op>     if data[-1:] != b"\n":
+>         last_nl = data.rfind(b"\n")
+>         if last_nl == -1:
+>             return []
+>         data = data[:last_nl+1]
+>     lines = data.split(b"\n")
+>     if lines and lines[-1] == b"":
+>         lines.pop()
+_current_snapshot_st>     return lines
+[in>
+>
+> def parse_wal_records(lines: List[bytes]) -> List[Dict]:
+>     records = []
+>     for i, line in enumerate(lines, 1):
+>         try:
+>             rec = json.loads(line.decode('utf-8'))
+utf-8') as f:
+            content = f.re>             if not isinstance(rec, dict):
+>                 raise ValueError("record not object")
+>             cmd_id = rec.get('cmd_id')
+t>             key = rec.get('key')
+>             op = rec.get('op')
+ath.join(snap_dir, 'state.json'>             value = rec.get('value')
+>             if not isinstance(cmd_id, str):
+ = >                 raise ValueError("cmd_id missing/invalid")
+>             if not isinstance(key, str):
+>                 raise ValueError("key missing/invalid")
+>             if op not in ("set", "add"):
+>                 raise ValueError("op invalid")
+>             if not isinstance(value, int) or isinstance(value, bool):
+>                 raise ValueError("value invalid")
+>             records.append({"cmd_id": cmd_id, "key": key, "op": op, "value": value})
+>         except Exception as e:
+>             print(f"WAL corrupted record at line {i}: {e}; skipping", file=sys.stderr)
+>             continue
+if current_ver >= 0 e>     return records
+>
+>
+> def append_wal_records(path: str, recs: List[Dict]) -> None:
+>     if not recs:
+(SNAP_DIR,>         return
+))>     fd = os.open(path, os.O_WRONLY | os.O_APPEND)
+>     try:
+>         for rec in recs:
+p>             line = json.dumps(rec, sort_keys=True, separators=(",", ":")).encode('utf-8') + b"\n"
+>             os.write(fd, line)
+>         os.fsync(fd)
+            pass
+    >     finally:
+os.rm>         os.close(fd)
+>
+> # ---------- Command files scanning ----------
+>
+> def list_command_files() -> List[str]:
+>     if not os.path.exists(DATA_DIR) or not os.path.isdir(DATA_DIR):
+>         print("/data/commands/ does not exist", file=sys.stderr)
+>         sys.exit(1)
+>     files = []
+>     for name in os.listdir(DATA_DIR):
+>         p = os.path.join(DATA_DIR, name)
+>         if os.path.isfile(p):
+>             files.append(p)
+y>     files.sort()
+nc_dir(tmp_dir)
+ >     return files
+>
+>
+   os.replace(tmp_d> def iter_valid_commands(files: List[str]):
+>     for fp in files:
+R>         try:
+ENT_PATH, str>             with open(fp, 'rb') as f:
+>                 line_no = 0
+>                 for raw in f:
+>                     line_no += 1
+c>                     try:
+>                         s = raw.decode('utf-8')
+t]) -> Tuple[Dict[str, int], List[str]]:
+    state: Dict[str, int] = {}
+ >                     except UnicodeDecodeError:
+>                         print(f"Skipping invalid UTF-8 in {fp} line {line_no}", file=sys.stderr)
+>                         continue
+>                     s = s.rstrip('\n')
+>                     if not s:
+>                         continue
+al = rec[>                     try:
+>                         obj = json.loads(s)
+>                     except Exception:
+>                         print(f"Skip
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+turn (ver, state)
+>     except Exception:
+>         return (0, {})
+>
+ublish_snapshot(state, c>
+> def publish_snapshot(state: Dict[str, int], current_ver: int) -> int:
+ == '__>     cur_ver, cur_state = read_current_snapshot_state()
+>     if cur_ver == current_ver and state == cur_state and current_ver != 0:
+>         return current_ver
+>     next_ver = current_ver + 1 if current_ver >= 0 else 1
+>     tmp_dir = os.path.join(SNAP_DIR, f".tmp-{next_ver}")
+>     ver_dir = os.path.join(SNAP_DIR, str(next_ver))
+>     if os.path.exists(tmp_dir):
+>         try:
+>             for name in os.listdir(tmp_dir):
+>                 try:
+>                     os.remove(os.path.join(tmp_dir, name))
+>                 except Exception:
+>                     pass
+>             os.rmdir(tmp_dir)
+>         except Exception:
+>             pass
+>     os.makedirs(tmp_dir, exist_ok=True)
+>     state_path = os.path.join(tmp_dir, 'state.json')
+>     data = json.dumps(state, sort_keys=True, separators=(",", ":")).encode('utf-8') + b"\n"
+>     fd = os.open(state_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+>     try:
+>         os.write(fd, data)
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>     fsync_dir(tmp_dir)
+>     os.replace(tmp_dir, ver_dir)
+>     fsync_dir(SNAP_DIR)
+>     atomic_write_bytes(CURRENT_PATH, str(next_ver).encode('utf-8') + b"\n")
+>     return next_ver
+>
+> # ---------- State replay ----------
+>
+> def replay_state(records: List[Dict]) -> Tuple[Dict[str, int], List[str]]:
+>     state: Dict[str, int] = {}
+>     seen: Set[str] = set()
+>     applied_order: List[str] = []
+>     for rec in records:
+>         cid = rec['cmd_id']
+>         if cid in seen:
+>             continue
+>         seen.add(cid)
+>         applied_order.append(cid)
+>         key = rec['key']
+>         op = rec['op']
+>         val = rec['value']
+>         if op == 'set':
+>             state[key] = val
+>         elif op == 'add':
+>             state[key] = state.get(key, 0) + val
+>     return state, applied_order
+>
+> # ---------- Main pipeline ----------
+>
+> def ensure_output_dirs():
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>     os.makedirs(SNAP_DIR, exist_ok=True)
+>
+>
+> def main():
+>     # Check input directory BEFORE creating any outputs
+>     if not os.path.exists(DATA_DIR) or not os.path.isdir(DATA_DIR):
+>         print("/data/commands/ does not exist", file=sys.stderr)
+>         return 1
+>
+>     ensure_output_dirs()
+>
+>     files = list_command_files()  # list_command_files re-validates existence
+>
+>     # Read existing WAL
+>     wal_lines = read_wal_lines(WAL_PATH)
+>     wal_records = parse_wal_records(wal_lines)
+>     wal_cmd_ids: Set[str] = set()
+>     for r in wal_records:
+>         if r['cmd_id'] not in wal_cmd_ids:
+>             wal_cmd_ids.add(r['cmd_id'])
+>
+>     # Collect first occurrences from input deterministically
+>     first_occurrence: Dict[str, Tuple[Tuple[str, int], Dict]] = {}
+>     for fp, line_no, cmd in iter_valid_commands(files):
+>         cid = cmd['cmd_id']
+>         order_key = (fp, line_no)
+>         if cid not in first_occurrence:
+>             first_occurrence[cid] = (order_key, cmd)
+>         else:
+>             if order_key < first_occurrence[cid][0]:
+>                 first_occurrence[cid] = (order_key, cmd)
+>
+>     # Determine new records to append
+>     to_append: List[Tuple[Tuple[str, int], Dict]] = []
+>     for cid, (okey, cmd) in first_occurrence.items():
+>         if cid not in wal_cmd_ids:
+>             to_append.append((okey, cmd))
+>     to_append.sort(key=lambda x: x[0])
+>
+>     # Ensure WAL exists
+>     if not os.path.exists(WAL_PATH):
+>         try:
+>             fd = os.open(WAL_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+>             os.close(fd)
+>             fsync_dir(OUTPUT_DIR)
+>         except FileExistsError:
+>             pass
+>
+>     new_recs = [cmd for _, cmd in to_append]
+>     append_wal_records(WAL_PATH, new_recs)
+>
+>     # Re-read WAL and build state
+>     wal_lines2 = read_wal_lines(WAL_PATH)
+>     wal_records2 = parse_wal_records(wal_lines2)
+>
+>     state, applied_order = replay_state(wal_records2)
+>
+>     applied_bytes = ("\n".join(applied_order) + "\n").encode('utf-8')
+>     atomic_write_bytes(APPLIED_IDX, applied_bytes)
+>
+>     current_ver, current_state = read_current_snapshot_state()
+>     if state == current_state and current_ver != 0:
+>         return 0
+>     publish_snapshot(state, current_ver if current_ver >= 0 else 0)
+>     return 0
+>
+> if __name__ == '__main__':
+>     sys.exit(main())
+> PY
+root@271d6c8f591c:/app# rmdir /app/output/snapshots
+root@271d6c8f591c:/app# ls -la /app/output
+total 8
+drwxr-xr-x 2 root root 4096 Dec 30 19:52 .
+drwxr-xr-x 1 root root 4096 Dec 30 19:51 ..
+root@271d6c8f591c:/app# python3 /app/snapshot_sm.py; echo EXIT_CODE:$?
+/data/commands/ does not exist
+EXIT_CODE:1
+root@271d6c8f591c:/app# ls -la /app/output
+total 8
+drwxr-xr-x 2 root root 4096 Dec 30 19:52 .
+drwxr-xr-x 1 root root 4096 Dec 30 19:51 ..
+root@271d6c8f591c:/app#

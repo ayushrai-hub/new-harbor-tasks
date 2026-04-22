@@ -1,0 +1,85 @@
+New Terminal Output:
+
+root@5e41c1febfc8:/app# sed -n '1,200p' /usr/local/bin/mysql_backup.sh
++ sed -n 1,200p /usr/local/bin/mysql_backup.sh
+#!/bin/bash
+set -euo pipefail
+
+# Minimal PATH for cron; also use absolute paths below
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+LOG_DIR=/var/log/mysql-backup
+BACKUP_DIR=/backups/mysql
+LOCK_FILE=/tmp/mysql-backup.lock
+
+# Ensure directories exist
+/bin/mkdir -p "$LOG_DIR" "$BACKUP_DIR"
+
+LOG_FILE="$LOG_DIR/mysql-backup.log"
+
+# Open logfile for appending and duplicate stdout/stderr to it
+exec >>"$LOG_FILE" 2>&1
+
+echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Starting MySQL backup"
+
+# Create lock (fd 200) to prevent concurrent runs
+exec 200>"$LOCK_FILE"
+/usr/bin/flock -n 200 || { echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Another backup process is running. Exiting."; exit 1; }
+
+# Generate high-precision timestamped filename
+TS=$(/bin/date -u +%Y%m%d-%H%M%S-%N)
+HOSTNAME=$(/bin/hostname -s 2>/dev/null || echo host)
+BASENAME="mysql-backup-${HOSTNAME}-${TS}.sql.gz"
+OUTFILE="$BACKUP_DIR/$BASENAME"
+
+# Use a temp file to avoid partial files on failure
+TMPFILE=$(/bin/mktemp -p "$BACKUP_DIR" .tmp.XXXXXXXX.sql.gz)
+cleanup() { /bin/rm -f "$TMPFILE"; }
+trap cleanup EXIT
+
+# Perform dump and compress
+echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Running mysqldump and gzip"
+if ! /usr/bin/env -i PATH="$PATH" /bin/sh -c "\"$(command -v mysqldump)\" --all-databases" | /bin/gzip -c >"$TMPFILE"; then
+  echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Backup failed"
+  exit 2
+fi
+
+# Verify gzip file is valid
+if ! /bin/gzip -t "$TMPFILE"; then
+  echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Gzip verification failed"
+  exit 3
+fi
+
+# Move into place atomically
+/bin/mv -n "$TMPFILE" "$OUTFILE" || { echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Output file exists (race or clock skew): $OUTFILE"; exit 4; }
+# Disarm cleanup
+trap - EXIT
+
+echo "[$(TZ=UTC /bin/date -u +%Y-%m-%dT%H:%M:%S.%N%z)] Backup complete: $OUTFILE"
+
+exit 0
+root@5e41c1febfc8:/app# flock -n /tmp/mysql-backup.lock -c 'sleep 2' & sleep 0.1; /usr/local/bin/mysql_backup.sh; echo exit_code:$?
+[1] 698
++ sleep 0.1
++ flock -n /tmp/mysql-backup.lock -c 'sleep 2'
++ /usr/local/bin/mysql_backup.sh
++ echo exit_code:1
+exit_code:1
+root@5e41c1febfc8:/app# tail -n 20 /var/log/mysql-backup/mysql-backup.log
++ tail -n 20 /var/log/mysql-backup/mysql-backup.log
+[2025-12-24T11:12:29.913100625+0000] Starting MySQL backup
+[2025-12-24T11:12:29.919646291+0000] Running mysqldump and gzip
+[2025-12-24T11:12:29.923317666+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111229-915787125.sql.gz
+[2025-12-24T11:12:31.623402459+0000] Starting MySQL backup
+[2025-12-24T11:12:31.627829376+0000] Running mysqldump and gzip
+[2025-12-24T11:12:31.633179209+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111231-625133542.sql.gz
+[2025-12-24T11:12:32.618716918+0000] Starting MySQL backup
+[2025-12-24T11:12:32.621095626+0000] Running mysqldump and gzip
+[2025-12-24T11:12:32.623845293+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111232-619607834.sql.gz
+[2025-12-24T11:12:32.722775959+0000] Starting MySQL backup
+[2025-12-24T11:12:32.728083418+0000] Running mysqldump and gzip
+[2025-12-24T11:12:32.731981918+0000] Backup complete: /backups/mysql/mysql-backup-5e41c1febfc8-20251224-111232-724706418.sql.gz
+[2025-12-24T11:13:47.083835841+0000] Starting MySQL backup
+[2025-12-24T11:13:47.085016966+0000] Another backup process is running. Exiting.
+[1]+  Done                    flock -n /tmp/mysql-backup.lock -c 'sleep 2'
+root@5e41c1febfc8:/app#

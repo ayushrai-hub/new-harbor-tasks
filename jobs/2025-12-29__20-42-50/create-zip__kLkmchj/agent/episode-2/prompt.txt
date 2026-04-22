@@ -1,0 +1,265 @@
+New Terminal Output:
+
+root@f94accdb8c7a:/app# cat > /app/create_archive.py << 'EOF'
+> #!/usr/bin/env python3
+> import os
+> import json
+> import hashlib
+> import zipfile
+> import stat
+> import unicodedata
+> from pathlib import Path
+> from cryptography.hazmat.primitives import hashes, serialization
+> from cryptography.hazmat.primitives.asymmetric import padding
+> from cryptography.hazmat.backends import default_backend
+>
+> # Constants
+> INPUT_DIR = Path('/data/input')
+> OUTPUT_DIR = Path('/app/output')
+> ARCHIVE_PATH = OUTPUT_DIR / 'archive.zip'
+     zinfo = zipfile.ZipInfo(zip_path)
+                zinfo.date_time = ZIP_EPOCH
+                zinfo.external_attr = (0o755 | stat.S_IFDIR) << 16
+                zinfo.compress_type = zipfile.ZIP_STORED
+                zinfo.extra = b''
+                zf.writestr(zinfo, '')
+
+            elif entry['type'] == 'symlink':
+                # Symlink stored as file containing target path
+                zinfo = zipfile.ZipInfo(path)
+                zinfo.date_time = ZIP_EPOCH
+                zinfo.external_attr = 0o120777 << 16  # Symlink permissions
+                zinfo.compress_type = zipfile.ZIP_STORED
+                zinfo.extra = b''
+                target = normalize_path(entry['target'])
+                zf.writestr(zinfo, target.encode('utf-8'))
+
+            elif entry['type'] == 'file':
+                # Regular file
+                zinfo = zipfile.ZipInfo(path)
+                zinfo.date_time = ZIP_EPOCH
+                zinfo.external_attr = 0o644 << 16  # Regular file permissions
+                zinfo.compress_type = zipfile.ZIP_DEFLATED
+                zinfo.extra = b''
+                with open(entry['abs_path'], 'rb') as f:
+                    zf.writestr(zinfo, f.read())
+
+def calculate_file_hash(file_path):
+    """Calculate SHA256 hash of a file."""
+    sha256 = hashlib.sha256()
+    with open(file_path, 'rb') as f:
+        while chunk := f.read(8192):
+            sha256.update(chunk)
+    return sha256.hexdigest()
+
+def generate> MANIFEST_PATH = OUTPUT_DIR / 'manifest.json'
+> SIGNATURE_PATH = OUTPUT_DIR / 'archive.sig'
+> PRIVATE_KEY_PATH = Path('/keys/private.pem')
+>
+> # ZIP epoch timestamp (1980-01-01 00:00:00)
+> ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
+>
+> def normalize_path(path):
+>     """Normalize path to UTF-8 NFC form with forward slashes."""
+>     path_str = str(path)
+>     # Normalize to NFC
+>     normalized = unicodedata.normalize('NFC', path_str)
+>     # Ensure forward slashes
+>     normalized = normalized.replace('\\', '/')
+ entry['type'] == 'directory'>     return normalized
+>
+> def collect_entries(input_dir):
+      >     """Collect all entries from input directory."""
+>     entries = []
+
+ >
+     >     for root, dirs, files in os.walk(input_dir, topdown=True):
+>         root_path = Path(root)
+>
+>         # Sort directories and files for consistent ordering
+>         dirs.sort()
+>         files.sort()
+>
+sh
+    archive_hash = calculat>         # Get relative path from input directory
+>         if root_path == input_dir:
+>             rel_root = Path('')
+>         else:
+>             rel_root = root_path.relative_to(input_dir)
+>
+signa>         # Add files
+>         for file in files:
+>             file_path = root_path / file
+>             rel_path = file_path.relative_to(input_dir)
+>
+>             if file_path.is_symlink():
+,>                 entries.append({
+>                     'type': 'symlink',
+>                     'path': normalize_path(rel_path),
+>                     'abs_path': file_path,
+>                     'target': os.readlink(file_path)
+>                 })
+            archiv>             else:
+>                 entries.append({
+>                     'type': 'file',
+>                     'path': normalize_path(rel_path),
+>                     'abs_path': file_path
+>                 })
+>
+>         # Add directories (including empty ones)
+>         for dir_name in dirs:
+>             dir_path = root_path / dir_name
+>             rel_path = dir_path.relative_to(input_dir)
+>
+>             if not dir_path.is_symlink():
+>                 entries.append({
+ >                     'type': 'directory',
+C>                     'path': normalize_path(rel_path),
+st>                     'abs_path': dir_path
+>                 })
+>
+>     # Sort entries lexicographically by path
+>     entries.sort(key=lambda x: x['path'])
+>
+inist>     return entries
+>
+ic JSON formatting
+ > def create_deterministic_zip(entries, output_path):
+>     """Create deterministic ZIP archive."""
+>     with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+>         for entry in entries:
+ th>             path = entry['path']
+>
+>             if entry['type'] == 'directory':
+>                 # Directory entries must end with /
+>                 zip_path = path + '/'
+>                 zinfo = zipfile.ZipInfo(zip_path)
+>                 zinfo.date_time = ZIP_EPOCH
+>                 zinfo.external_attr = (0o755 | stat.S_IFDIR) << 16
+>                 zinfo.compress_type = zipfile.ZIP_STORED
+>                 zinfo.extra = b''
+>                 zf.writestr(zinfo, '')
+>
+>             elif entry['type'] == 'symlink':
+>                 # Symlink stored as file containing target path
+>                 zinfo = zipfile.ZipInfo(path)
+>                 zinfo.date_time = ZIP_EPOCH
+>                 zinfo.external_attr = 0o120777 << 16  # Symlink permissions
+>                 zinfo.compress_type = zipfile.ZIP_STORED
+>                 zinfo.extra = b''
+>                 target = normalize_path(entry['target'])
+>                 zf.writestr(zinfo, target.encode('utf-8'))
+>
+>             elif entry['type'] == 'file':
+>                 # Regular file
+>                 zinfo = zipfile.ZipInfo(path)
+>                 zinfo.date_time = ZIP_EPOCH
+>                 zinfo.external_attr = 0o644 << 16  # Regular file permissions
+>                 zinfo.compress_type = zipfile.ZIP_DEFLATED
+>                 zinfo.extra = b''
+>                 with open(entry['abs_path'], 'rb') as f:
+>                     zf.writestr(zinfo, f.read())
+>
+> def calculate_file_hash(file_path):
+>     """Calculate SHA256 hash of a file."""
+>     sha256 = hashlib.sha256()
+>     with open(file_path, 'rb') as f:
+>         while chunk := f.read(8192):
+>             sha256.update(chunk)
+>     return sha256.hexdigest()
+>
+> def generate_manifest(entries, archive_path):
+>     """Generate manifest JSON."""
+>     paths = []
+>
+>     for entry in entries:
+>         path_info = {
+>             'path': entry['path'],
+>             'type': entry['type']
+>         }
+>
+>         if entry['type'] == 'file':
+>             path_info['permissions'] = '0644'
+>             path_info['sha256'] = calculate_file_hash(entry['abs_path'])
+>             path_info['size'] = entry['abs_path'].stat().st_size
+>         elif entry['type'] == 'directory':
+>             path_info['permissions'] = '0755'
+>             path_info['size'] = 0
+>         elif entry['type'] == 'symlink':
+>             path_info['permissions'] = 'lrwxrwxrwx'
+>             path_info['target'] = normalize_path(entry['target'])
+>
+>         paths.append(path_info)
+>
+>     # Calculate archive hash
+>     archive_hash = calculate_file_hash(archive_path)
+>
+>     manifest = {
+>         'archive_hash': archive_hash,
+>         'paths': paths
+>     }
+>
+>     return manifest
+>
+> def sign_archive(archive_path, private_key_path, signature_path):
+>     """Sign archive using RSA-PSS."""
+>     # Load private key
+>     with open(private_key_path, 'rb') as f:
+>         private_key = serialization.load_pem_private_key(
+>             f.read(),
+>             password=None,
+>             backend=default_backend()
+>         )
+>
+>     # Calculate archive hash
+>     archive_hash = hashlib.sha256()
+>     with open(archive_path, 'rb') as f:
+>         while chunk := f.read(8192):
+>             archive_hash.update(chunk)
+>     hash_bytes = archive_hash.digest()
+>
+>     # Sign the hash using RSA-PSS
+>     signature = private_key.sign(
+>         hash_bytes,
+>         padding.PSS(
+>             mgf=padding.MGF1(hashes.SHA256()),
+>             salt_length=padding.PSS.MAX_LENGTH
+>         ),
+>         hashes.SHA256()
+>     )
+>
+>     # Write signature
+>     with open(signature_path, 'wb') as f:
+>         f.write(signature)
+>
+> def main():
+>     # Collect all entries from input directory
+>     entries = collect_entries(INPUT_DIR)
+>
+>     # Create deterministic ZIP archive
+>     create_deterministic_zip(entries, ARCHIVE_PATH)
+>
+>     # Generate manifest
+>     manifest = generate_manifest(entries, ARCHIVE_PATH)
+>
+>     # Write manifest with deterministic JSON formatting
+>     with open(MANIFEST_PATH, 'w', encoding='utf-8') as f:
+>         json.dump(manifest, f, indent=2, sort_keys=True, ensure_ascii=False)
+>         f.write('\n')  # Add trailing newline
+>
+>     # Sign the archive
+>     sign_archive(ARCHIVE_PATH, PRIVATE_KEY_PATH, SIGNATURE_PATH)
+>
+>     print(f"Archive created: {ARCHIVE_PATH}")
+>     print(f"Manifest created: {MANIFEST_PATH}")
+>     print(f"Signature created: {SIGNATURE_PATH}")
+>
+> if __name__ == '__main__':
+>     main()
+> EOF
+root@f94accdb8c7a:/app# chmod +x /app/create_archive.py
+root@f94accdb8c7a:/app# python3 /app/create_archive.py
+Archive created: /app/output/archive.zip
+Manifest created: /app/output/manifest.json
+Signature created: /app/output/archive.sig
+root@f94accdb8c7a:/app#

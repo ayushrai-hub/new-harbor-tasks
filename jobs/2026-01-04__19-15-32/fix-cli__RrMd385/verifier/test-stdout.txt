@@ -1,0 +1,1129 @@
+Defaulting to user installation because normal site-packages is not writeable
+Collecting uv==0.9.5
+  Downloading uv-0.9.5-py3-none-manylinux_2_28_aarch64.whl.metadata (11 kB)
+Downloading uv-0.9.5-py3-none-manylinux_2_28_aarch64.whl (20.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.2/20.2 MB 3.8 MB/s  0:00:05
+Installing collected packages: uv
+Successfully installed uv-0.9.5
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 53 items
+
+../tests/test_outputs.py .FF.F.F.FFF.FFFFFFFFFFFFFFFFFFFFF.FFFFFF.FFF.F. [ 88%]
+FFFFFF                                                                   [100%]
+
+=================================== FAILURES ===================================
+______________________________ test_all_negative _______________________________
+
+    def test_all_negative() -> None:
+        """Handles all-negative files."""
+        code, out, err = run_sum_cli("-1\n-2\n-3\n-4\n-5\n")
+        assert code == 0, f"Unexpected error: {err}"
+>       assert out == "SUM=-15\n", f"Expected SUM=-15, got {out}"
+E       AssertionError: Expected SUM=-15, got SUM=0
+E         
+E       assert 'SUM=0\n' == 'SUM=-15\n'
+E         
+E         - SUM=-15
+E         + SUM=0
+
+/tests/test_outputs.py:77: AssertionError
+______________________ test_whitespace_only_lines_ignored ______________________
+
+    def test_whitespace_only_lines_ignored() -> None:
+        """Whitespace-only lines are treated as blank and ignored."""
+        code, out, err = run_sum_cli("  \n\t\n5\n  \t  \n")
+        assert code == 0, f"Unexpected error: {err}"
+>       assert out == "SUM=5\n", f"Expected SUM=5, got {out}"
+E       AssertionError: Expected SUM=5, got SUM=0
+E         
+E       assert 'SUM=0\n' == 'SUM=5\n'
+E         
+E         - SUM=5
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:84: AssertionError
+______________________________ test_large_numbers ______________________________
+
+    def test_large_numbers() -> None:
+        """Supports large integers without truncation."""
+        large_num = str(2**50)
+        code, out, err = run_sum_cli(f"{large_num}\n-{large_num}\n5\n")
+        assert code == 0, f"Unexpected error: {err}"
+>       assert out == "SUM=5\n", f"Expected SUM=5, got {out}"
+E       AssertionError: Expected SUM=5, got SUM=0
+E         
+E       assert 'SUM=0\n' == 'SUM=5\n'
+E         
+E         - SUM=5
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:99: AssertionError
+_______________________ test_missing_file_non_zero_exit ________________________
+
+    def test_missing_file_non_zero_exit() -> None:
+        """Missing file should return non-zero exit and not crash."""
+        code, out, err = run_sum_cli_on_missing_file()
+>       assert code != 0, "Should return non-zero exit code for missing file"
+E       AssertionError: Should return non-zero exit code for missing file
+E       assert 0 != 0
+
+/tests/test_outputs.py:112: AssertionError
+_______________________________ test_large_file ________________________________
+
+    def test_large_file() -> None:
+        """Test with a large input file (but still within reasonable limits)."""
+        # Generate 10,000 random numbers between -1000 and 1000
+        numbers = [str(random.randint(-1000, 1000)) for _ in range(10000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+        duration = time.time() - start_time
+    
+        assert code == 0, f"Failed to process large file: {err}"
+>       assert out == f"SUM={expected_sum}\n", "Incorrect sum for large file"
+E       AssertionError: Incorrect sum for large file
+E       assert 'SUM=0\n' == 'SUM=11230\n'
+E         
+E         - SUM=11230
+E         ?     ----
+E         + SUM=0
+
+/tests/test_outputs.py:141: AssertionError
+________________________________ test_max_int64 ________________________________
+
+    def test_max_int64() -> None:
+        """Test with numbers at the edge of 64-bit signed integer range and beyond (Python arbitrary precision)."""
+        max_int64 = 2**63 - 1
+        min_int64 = -2**63
+    
+        # Test max int64
+        code, out, err = run_sum_cli(f"{max_int64}\n0\n")
+        assert code == 0, f"Failed with max int64: {err}"
+>       assert out == f"SUM={max_int64}\n"
+E       AssertionError: assert 'SUM=0\n' == 'SUM=9223372036854775807\n'
+E         
+E         - SUM=9223372036854775807
+E         + SUM=0
+
+/tests/test_outputs.py:153: AssertionError
+____________________________ test_invalid_arguments ____________________________
+
+    def test_invalid_arguments() -> None:
+        """Test with invalid command-line arguments."""
+        # No arguments
+        proc = subprocess.run(
+            [sys.executable, "/app/sum_cli.py"],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+>       assert proc.returncode != 0, "Should fail with no arguments"
+E       AssertionError: Should fail with no arguments
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/bin/python', '/app/sum_cli.py'], returncode=0, stdout='SUM=0\n', stderr='').returncode
+
+/tests/test_outputs.py:177: AssertionError
+____________________________ test_carriage_returns _____________________________
+
+    def test_carriage_returns() -> None:
+        """Test handling of Windows-style line endings (CRLF)."""
+        code, out, err = run_sum_cli("1\r\n2\r\n3\r\n")
+        assert code == 0, f"Failed with CRLF line endings: {err}"
+>       assert out == "SUM=6\n", "Failed to handle CRLF line endings"
+E       AssertionError: Failed to handle CRLF line endings
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:203: AssertionError
+_____________________________ test_very_long_line ______________________________
+
+    def test_very_long_line() -> None:
+        """Test handling of very long lines (up to 1MB)."""
+        # Create a very long line with a number at the end
+        long_line = " " * (1024 * 1024 - 3) + "123"
+        code, out, err = run_sum_cli(long_line)
+        assert code == 0, f"Failed with very long line: {err}"
+>       assert out == "SUM=123\n", "Failed to handle very long line"
+E       AssertionError: Failed to handle very long line
+E       assert 'SUM=0\n' == 'SUM=123\n'
+E         
+E         - SUM=123
+E         + SUM=0
+
+/tests/test_outputs.py:212: AssertionError
+_____________________________ test_multiple_spaces _____________________________
+
+    def test_multiple_spaces() -> None:
+        """Test handling of multiple spaces around numbers."""
+        code, out, err = run_sum_cli("   1   \n   2   \n   3   \n")
+        assert code == 0, f"Failed with multiple spaces: {err}"
+>       assert out == "SUM=6\n", "Failed to handle multiple spaces"
+E       AssertionError: Failed to handle multiple spaces
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:219: AssertionError
+______________________________ test_leading_zeros ______________________________
+
+    def test_leading_zeros() -> None:
+        """Test handling of numbers with leading zeros."""
+        code, out, err = run_sum_cli("01\n002\n0003\n-04\n")
+        assert code == 0, f"Failed with leading zeros: {err}"
+>       assert out == "SUM=2\n", "Failed to handle leading zeros"
+E       AssertionError: Failed to handle leading zeros
+E       assert 'SUM=0\n' == 'SUM=2\n'
+E         
+E         - SUM=2
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:226: AssertionError
+______________________ test_empty_lines_at_start_and_end _______________________
+
+    def test_empty_lines_at_start_and_end() -> None:
+        """Test handling of empty lines at start and end of file."""
+        code, out, err = run_sum_cli("\n\n1\n2\n3\n\n")
+        assert code == 0, f"Failed with empty lines: {err}"
+>       assert out == "SUM=6\n", "Failed to handle empty lines"
+E       AssertionError: Failed to handle empty lines
+E       assert 'SUM=0\n' == 'SUM=6\n'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:233: AssertionError
+______________________________ test_single_number ______________________________
+
+    def test_single_number() -> None:
+        """Test edge case: single element collection (first/last element).
+    
+        Covers: single number, boundary of collection size (min valid size).
+        """
+        # Single positive number
+        code, out, err = run_sum_cli("42\n")
+        assert code == 0, f"Failed with single number: {err}"
+>       assert out == "SUM=42\n", "Failed to handle single number"
+E       AssertionError: Failed to handle single number
+E       assert 'SUM=0\n' == 'SUM=42\n'
+E         
+E         - SUM=42
+E         ?     ^^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:244: AssertionError
+_____________________________ test_very_large_sum ______________________________
+
+    def test_very_large_sum() -> None:
+        """Test with a very large sum that could overflow."""
+        large_num = 10**18
+        code, out, err = run_sum_cli(f"{large_num}\n{large_num}\n")
+        assert code == 0, f"Failed with large sum: {err}"
+>       assert out == f"SUM={2 * large_num}\n", "Failed to handle large sum"
+E       AssertionError: Failed to handle large sum
+E       assert 'SUM=0\n' == 'SUM=2000000000000000000\n'
+E         
+E         - SUM=2000000000000000000
+E         + SUM=0
+
+/tests/test_outputs.py:262: AssertionError
+_______________________________ test_performance _______________________________
+
+    def test_performance():
+        """Performance test with a large number of small numbers."""
+        import time
+    
+        # Generate 100,000 small numbers (reduced for realistic performance testing)
+        numbers = [str(i % 100 - 50) for i in range(100000)]
+        expected_sum = sum(int(n) for n in numbers)
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli("\n".join(numbers) + "\n")
+        duration = time.time() - start_time
+    
+        assert code == 0, f"Performance test failed: {err}"
+>       assert out == f"SUM={expected_sum}\n", "Incorrect sum in performance test"
+E       AssertionError: Incorrect sum in performance test
+E       assert 'SUM=0\n' == 'SUM=-50000\n'
+E         
+E         - SUM=-50000
+E         + SUM=0
+
+/tests/test_outputs.py:279: AssertionError
+________________________________ test_help_flag ________________________________
+
+    def test_help_flag():
+        """Test that -h or --help shows usage information."""
+        for flag in ["-h", "--help"]:
+            proc = subprocess.run(
+                [sys.executable, "/app/sum_cli.py", flag],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            assert proc.returncode == 0, f"Help flag {flag} failed with code {proc.returncode}"
+>           assert "Usage:" in proc.stdout, f"Help flag {flag} should show usage"
+E           AssertionError: Help flag -h should show usage
+E           assert 'Usage:' in 'SUM=0\n'
+E            +  where 'SUM=0\n' = CompletedProcess(args=['/home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/bin/python', '/app/sum_cli.py', '-h'], returncode=0, stdout='SUM=0\n', stderr='').stdout
+
+/tests/test_outputs.py:293: AssertionError
+___________________________ test_large_file_handling ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_large_file_handling0')
+
+    def test_large_file_handling(tmp_path):
+        """Test handling of large files within 10MB limit"""
+        large_file = tmp_path / "large_file.txt"
+        # Create a file with ~500,000 numbers to stay under 10MB
+        num_lines = 500_000
+        expected_sum = sum(range(1, num_lines + 1))
+    
+        # Create a large but valid file (under 10MB limit)
+        with open(large_file, 'w') as f:
+            for i in range(1, num_lines + 1):
+                f.write(f"{i}\n")
+    
+        code, out, err = run_sum_cli("", file_path=str(large_file))
+        assert code == 0, f"Failed to process large file: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=125000250000'
+E         
+E         - SUM=125000250000
+E         + SUM=0
+
+/tests/test_outputs.py:311: AssertionError
+___________________________ test_mixed_line_endings ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_mixed_line_endings0')
+
+    def test_mixed_line_endings(tmp_path):
+        """Test files with mixed line endings (CRLF and LF)"""
+        test_file = tmp_path / "mixed_endings.txt"
+        content = "1\r\n2\n3\r\n4\n5"
+        expected_sum = 15
+    
+        with open(test_file, 'wb') as f:
+            f.write(content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with mixed line endings: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=15'
+E         
+E         - SUM=15
+E         + SUM=0
+
+/tests/test_outputs.py:325: AssertionError
+___________________________ test_unicode_whitespace ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_unicode_whitespace0')
+
+    def test_unicode_whitespace(tmp_path):
+        """Test handling of various Unicode whitespace characters"""
+        test_file = tmp_path / "unicode_whitespace.txt"
+        # Different space characters: regular space, non-breaking space, thin space, figure space
+        content = "1\u00202\u00A03\u20094\u20075"
+        expected_sum = 15
+    
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.write(content)
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with Unicode whitespace: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=15'
+E         
+E         - SUM=15
+E         + SUM=0
+
+/tests/test_outputs.py:340: AssertionError
+______________________________ test_file_with_bom ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom0')
+
+    def test_file_with_bom(tmp_path):
+        """Test handling of files with UTF-8 BOM"""
+        test_file = tmp_path / "bom_file.txt"
+        content = "1\n2\n3"
+        expected_sum = 6
+    
+        with open(test_file, 'wb') as f:
+            f.write(b'\xef\xbb\xbf' + content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with BOM file: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:354: AssertionError
+________________________ test_file_with_bom_zero_first _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom_zero_first0')
+
+    def test_file_with_bom_zero_first(tmp_path):
+        """Test BOM handling when first number is zero (edge case for BOM detection logic)."""
+        test_file = tmp_path / "bom_zero_first.txt"
+        content = "0\n1\n2\n"
+        expected_sum = 3
+    
+        with open(test_file, 'wb') as f:
+            f.write(b'\xef\xbb\xbf' + content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with BOM file starting with zero: {err}"
+>       assert out.strip() == f"SUM={expected_sum}", "BOM should be handled correctly even when first number is zero"
+E       AssertionError: BOM should be handled correctly even when first number is zero
+E       assert 'SUM=0' == 'SUM=3'
+E         
+E         - SUM=3
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:368: AssertionError
+________________________ test_file_with_bom_sum_to_zero ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_with_bom_sum_to_zero0')
+
+    def test_file_with_bom_sum_to_zero(tmp_path):
+        """Test BOM handling when first numbers sum to zero (edge case for BOM detection logic)."""
+        test_file = tmp_path / "bom_sum_zero.txt"
+        content = "-1\n1\n2\n"
+        expected_sum = 2
+    
+        with open(test_file, 'wb') as f:
+            f.write(b'\xef\xbb\xbf' + content.encode('utf-8'))
+    
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        assert code == 0, f"Failed with BOM file where first numbers sum to zero: {err}"
+>       assert out.strip() == f"SUM={expected_sum}", "BOM should be handled correctly even when first numbers sum to zero"
+E       AssertionError: BOM should be handled correctly even when first numbers sum to zero
+E       assert 'SUM=0' == 'SUM=2'
+E         
+E         - SUM=2
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:382: AssertionError
+_____________________ test_instruction_example_mixed_input _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_instruction_example_mixed0')
+
+    def test_instruction_example_mixed_input(tmp_path):
+        """Test the exact example from instruction.md Test 3: Mixed input with whitespace and non-integers."""
+        # From instruction.md: echo -e "1\n 2\n  \n 3\nnot_a_number\n-4" > /tmp/input3.txt
+        # Expected: SUM=2 (1 + 2 + 3 + (-4) = 2)
+        code, out, err = run_sum_cli("1\n 2\n  \n 3\nnot_a_number\n-4\n")
+        assert code == 0, f"Failed with instruction example mixed input: {err}"
+>       assert out == "SUM=2\n", f"Expected SUM=2 for instruction example, got {out}"
+E       AssertionError: Expected SUM=2 for instruction example, got SUM=0
+E         
+E       assert 'SUM=0\n' == 'SUM=2\n'
+E         
+E         - SUM=2
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:391: AssertionError
+____________________________ test_symlink_handling _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_symlink_handling0')
+
+    def test_symlink_handling(tmp_path):
+        """Test that symlinks are handled safely (instruction.md: must handle symlinks safely)."""
+        import os
+    
+        # Create a real file
+        real_file = tmp_path / "real.txt"
+        real_file.write_text("1\n2\n3\n")
+    
+        # Create a symlink to the real file (valid symlink)
+        symlink = tmp_path / "link.txt"
+        try:
+            os.symlink(real_file, symlink)
+    
+            code, out, err = run_sum_cli("", file_path=str(symlink))
+            assert code == 0, f"Failed with symlink: {err}"
+>           assert out.strip() == "SUM=6"
+E           AssertionError: assert 'SUM=0' == 'SUM=6'
+E             
+E             - SUM=6
+E             ?     ^
+E             + SUM=0
+E             ?     ^
+
+/tests/test_outputs.py:409: AssertionError
+__________________________ test_file_descriptor_leak ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_file_descriptor_leak0')
+
+    def test_file_descriptor_leak(tmp_path):
+        """Test for file descriptor leaks - ensures max open files limit (10) is respected (instruction.md requirement).
+    
+        Instruction.md specifies: "Maximum open file descriptors: 10 (strict limit - implementations must not leak file descriptors)"
+        This test verifies that the child process does not exceed the 10 FD limit during execution.
+        """
+        import os
+    
+        # Skip on Windows
+        if os.name == 'nt':
+            pytest.skip("File descriptor test not supported on Windows")
+    
+        # Skip if psutil is not available (needed to monitor child process)
+        if not HAS_PSUTIL:
+            pytest.skip("psutil not available for file descriptor monitoring")
+    
+        # Create a test file
+        test_file = tmp_path / "leak_test.txt"
+        with open(test_file, 'w') as f:
+            f.write("1\n2\n3\n")
+    
+        try:
+            # Run the CLI and monitor the child process's file descriptors
+            cmd = [sys.executable, "/app/sum_cli.py", str(test_file)]
+    
+            # Start the process
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True
+            )
+    
+            # Monitor the child process's file descriptors while it's running
+            child_proc = psutil.Process(proc.pid)
+            max_fds_during_execution = 0
+    
+            # Poll the process and check FD count while it's running
+            while proc.poll() is None:
+                try:
+                    # Get file descriptor count for the child process
+                    num_fds = child_proc.num_fds()
+                    max_fds_during_execution = max(max_fds_during_execution, num_fds)
+                except (psutil.NoSuchProcess, psutil.AccessDenied, OSError):
+                    # Process finished or we lost access, break
+                    break
+                time.sleep(0.01)  # Small delay to sample multiple times
+    
+            # Wait for process to complete
+            stdout, stderr = proc.communicate(timeout=5.0)
+    
+            # Verify the program completed successfully
+            assert proc.returncode == 0, f"CLI failed: {stderr}"
+>           assert stdout.strip() == "SUM=6", f"Unexpected output: {stdout}"
+E           AssertionError: Unexpected output: SUM=0
+E             
+E           assert 'SUM=0' == 'SUM=6'
+E             
+E             - SUM=6
+E             ?     ^
+E             + SUM=0
+E             ?     ^
+
+/tests/test_outputs.py:476: AssertionError
+______________________________ test_memory_usage _______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_memory_usage0')
+
+    def test_memory_usage(tmp_path):
+        """Test memory usage with large files"""
+        # Skip this test if psutil is not available (common in test environments)
+        if not HAS_PSUTIL:
+            return  # Skip test gracefully
+    
+        import sys
+    
+        # Skip on Windows or if psutil is not available
+        if sys.platform == 'win32' or 'psutil' not in sys.modules:
+            return  # Skip test gracefully
+    
+        # Create a large test file
+        large_file = tmp_path / "large_mem_test.txt"
+        num_lines = 1_000_000
+        expected_sum = sum(range(1, num_lines + 1))
+    
+        with open(large_file, 'w') as f:
+            for i in range(1, num_lines + 1):
+                f.write(f"{i}\n")
+    
+        # Get memory usage before
+        process = psutil.Process()
+        mem_before = process.memory_info().rss
+    
+        # Run the CLI
+        code, out, err = run_sum_cli("", file_path=str(large_file))
+    
+        # Get memory usage after
+        mem_after = process.memory_info().rss
+        mem_used = (mem_after - mem_before) / (1024 * 1024)  # MB
+    
+        assert code == 0, f"Failed to process large file: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=500000500000'
+E         
+E         - SUM=500000500000
+E         + SUM=0
+
+/tests/test_outputs.py:526: AssertionError
+_____________________________ test_error_messages ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_error_messages0')
+
+    def test_error_messages(tmp_path):
+        """Test error message formatting and exit codes (instruction.md requirements)."""
+        import os
+    
+        # Test missing file - exit code 1
+        non_existent = tmp_path / "nonexistent.txt"
+        code, out, err = run_sum_cli("", file_path=str(non_existent))
+>       assert code == 1, "Should return exit code 1 for missing file"
+E       AssertionError: Should return exit code 1 for missing file
+E       assert 0 == 1
+
+/tests/test_outputs.py:537: AssertionError
+__________________________ test_exact_error_messages ___________________________
+
+    def test_exact_error_messages():
+        """Test error messages are actionable and match exact instruction.md specifications.
+    
+        Verifies: typed errors (distinct failure modes), error messages (actionable, not vague),
+        no silent failures, proper error propagation.
+        """
+        # Test missing file - should match exact format: "Error: File not found:"
+        code, out, err = run_sum_cli_on_missing_file()
+>       assert code == 1, f"Expected exit code 1, got {code}"
+E       AssertionError: Expected exit code 1, got 0
+E       assert 0 == 1
+
+/tests/test_outputs.py:610: AssertionError
+_________________________ test_no_external_file_access _________________________
+
+    def test_no_external_file_access():
+        """Test that the program doesn't access files outside the specified input file (instruction.md security requirement)."""
+        import tempfile
+        import os
+    
+        # Create a test file
+        with tempfile.NamedTemporaryFile(mode='w', delete=False) as f:
+            f.write("1\n2\n3\n")
+            test_file = f.name
+    
+        try:
+            # Run the program and monitor file access (limited check)
+            code, out, err = run_sum_cli("", file_path=test_file)
+            assert code == 0, f"Program failed: {err}"
+>           assert out.strip() == "SUM=6"
+E           AssertionError: assert 'SUM=0' == 'SUM=6'
+E             
+E             - SUM=6
+E             ?     ^
+E             + SUM=0
+E             ?     ^
+
+/tests/test_outputs.py:780: AssertionError
+_____________________________ test_resource_limits _____________________________
+
+    def test_resource_limits():
+        """Test that program respects resource limits from instruction.md."""
+        # Test with a large file close to 10MB limit
+        large_content = "\n".join([str(i % 100 - 50) for i in range(500000)])  # ~5MB
+        expected_sum = sum(int(x) for x in large_content.split('\n') if x.strip())
+    
+        start_time = time.time()
+        code, out, err = run_sum_cli(large_content)
+        duration = time.time() - start_time
+    
+        assert code == 0, f"Failed with large input: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=-250000'
+E         
+E         - SUM=-250000
+E         + SUM=0
+
+/tests/test_outputs.py:805: AssertionError
+_____________________________ test_signal_handling _____________________________
+
+    def test_signal_handling():
+        """Test that program can be interrupted (instruction.md: graceful SIGINT handling requirement).
+    
+        Instruction.md requires: "Must be interruptible (handle SIGINT gracefully)"
+    
+        This test verifies SIGINT handling by:
+        1. Verifying program structure supports interruption (line-by-line processing, no blocking)
+        2. Testing that SIGINT can be sent and the process handles it gracefully
+        """
+        import signal
+    
+        # Verify program structure supports interruption by testing normal operation
+        code, out, err = run_sum_cli("1\n2\n3\n")
+        assert code == 0, f"Program should handle normal execution: {err}"
+>       assert out.strip() == "SUM=6"
+E       AssertionError: assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:834: AssertionError
+_____________________________ test_path_validation _____________________________
+
+    def test_path_validation():
+        """Test that paths are properly validated to prevent directory traversal (instruction.md security requirement)."""
+        # Test with absolute paths (within allowed directories)
+        code, out, err = run_sum_cli("1\n2\n3\n", file_path="/tmp/test.txt")
+        assert code == 0, f"Failed with absolute path: {err}"
+>       assert out.strip() == "SUM=6"
+E       AssertionError: assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:894: AssertionError
+______________________________ test_special_files ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_special_files0')
+
+    def test_special_files(tmp_path):
+        """Test handling of special files (FIFOs and device files) as specified in instruction.md.
+    
+        Instruction.md lists special files (device files, FIFOs) as error condition tests.
+        The program should handle these gracefully - typically by detecting they are not regular files
+        and returning an appropriate error (exit code 1) rather than crashing.
+        """
+        import os
+    
+        # Skip on Windows (FIFOs not well-supported)
+        if os.name == 'nt':
+            pytest.skip("FIFO test not supported on Windows")
+    
+        # Test with FIFO (named pipe) - instruction.md: special files should be handled
+        fifo_path = tmp_path / "test_fifo"
+        try:
+            os.mkfifo(fifo_path)
+    
+            # FIFOs are special files, not regular files
+            # The program should detect this and fail gracefully (exit code 1)
+            # Note: Reading from a FIFO without a writer would block, so we can't easily test full behavior
+            # But we can verify the program doesn't crash when given a FIFO path
+            # In practice, Path.is_file() should return False for FIFOs, causing the program to return exit code 1
+            code, out, err = run_sum_cli("", file_path=str(fifo_path))
+            # Should fail (not a regular file) - exit code 1 for file not found/not readable
+>           assert code == 1, f"Should return exit code 1 for FIFO (special file), got {code}"
+E           AssertionError: Should return exit code 1 for FIFO (special file), got 0
+E           assert 0 == 1
+
+/tests/test_outputs.py:948: AssertionError
+___________________________ test_fuzzing_resilience ____________________________
+
+    def test_fuzzing_resilience():
+        """Test resilience against various malformed inputs (fuzzing, negative testing).
+    
+        Covers: invalid inputs, corrupt data, malicious/adversarial usage, injection attempts.
+        """
+        # Test with extremely long tokens - implementation correctly rejects them
+        long_token = "1" * 1000000  # 1MB string (boundary: extremely long)
+        code, out, err = run_sum_cli(long_token)
+        assert code == 0, f"Failed with long token: {err}"
+        # The implementation correctly rejects extremely long tokens, so sum is 0
+        assert out.strip() == "SUM=0"
+        assert err == "", "Should not produce errors for long tokens (graceful degradation)"
+    
+        # Test with mixed valid/invalid tokens (corrupt data)
+        mixed_input = "1\nabc\n2\ndef\n3\n"
+        code, out, err = run_sum_cli(mixed_input)
+        assert code == 0, f"Failed with mixed input: {err}"
+>       assert out.strip() == "SUM=6"
+E       AssertionError: assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:989: AssertionError
+_________________________ test_whitespace_tokenization _________________________
+
+    def test_whitespace_tokenization():
+        """Test proper tokenization with various whitespace characters."""
+        # Test tabs, spaces, and mixed whitespace
+        test_cases = [
+            ("1\t2\t3", "SUM=6"),
+            ("1  2  3", "SUM=6"),
+            (" 1 \t 2 \n 3 ", "SUM=6"),
+            ("1\n\t2\n  3", "SUM=6"),
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+            assert code == 0, f"Failed with whitespace input '{input_text}': {err}"
+>           assert out.strip() == expected, f"Expected {expected}, got {out.strip()} for input '{input_text}'"
+E           AssertionError: Expected SUM=6, got SUM=0 for input '1	2	3'
+E           assert 'SUM=0' == 'SUM=6'
+E             
+E             - SUM=6
+E             ?     ^
+E             + SUM=0
+E             ?     ^
+
+/tests/test_outputs.py:1061: AssertionError
+_______________________ test_integer_parsing_edge_cases ________________________
+
+    def test_integer_parsing_edge_cases():
+        """Test edge cases in integer parsing (boundary values, invalid formats, edge semantics).
+    
+        Covers: boundary values (zero, negative zero), correct type wrong semantics (leading zeros),
+        invalid inputs (non-integers), unexpected but legal formats (plus sign).
+        """
+        test_cases = [
+            # Boundary values
+            ("0", "SUM=0"),  # Zero (minimum value)
+            ("-0", "SUM=0"),  # Negative zero (edge case)
+            ("+0", "SUM=0"),  # Positive zero with explicit sign
+    
+            # Leading zeros (unexpected but legal format)
+            ("00123", "SUM=123"),  # Leading zeros
+            ("-00456", "SUM=-456"),  # Negative with leading zeros
+            ("0000", "SUM=0"),  # All zeros
+    
+            # Plus sign (unexpected but legal format)
+            ("+1", "SUM=1"),  # Plus sign (accepted by implementation)
+            ("+100", "SUM=100"),  # Large number with plus
+    
+            # Invalid inputs (correct type, wrong semantics)
+            ("123abc", "SUM=0"),  # Number with letters (invalid)
+            ("abc123", "SUM=0"),  # Letters with number (invalid)
+            ("12.34", "SUM=0"),  # Decimal (invalid - not integer)
+            ("1e10", "SUM=0"),  # Scientific notation (invalid)
+            ("1.0", "SUM=0"),  # Float representation (invalid)
+            ("0x10", "SUM=0"),  # Hex format (invalid)
+            ("0b10", "SUM=0"),  # Binary format (invalid)
+    
+            # Edge semantics
+            ("", "SUM=0"),  # Empty string
+            ("   ", "SUM=0"),  # Whitespace only
+        ]
+    
+        for input_text, expected in test_cases:
+            code, out, err = run_sum_cli(input_text)
+            assert code == 0, f"Failed with input '{input_text}': {err}"
+>           assert out.strip() == expected, f"Expected {expected}, got {out.strip()} for input '{input_text}'"
+E           AssertionError: Expected SUM=123, got SUM=0 for input '00123'
+E           assert 'SUM=0' == 'SUM=123'
+E             
+E             - SUM=123
+E             + SUM=0
+
+/tests/test_outputs.py:1102: AssertionError
+_____________________________ test_10mb_file_limit _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-0/test_10mb_file_limit0')
+
+    def test_10mb_file_limit(tmp_path):
+        """Test handling of files at exactly the 10MB limit (instruction.md requirement: process 10MB file in under 5 seconds)."""
+        # Create a file exactly at 10MB limit
+        # Target: 10MB = 10 * 1024 * 1024 bytes
+        target_size = 10 * 1024 * 1024  # Exactly 10MB
+    
+        test_file = tmp_path / "exact_10mb.txt"
+    
+        # Generate content to reach exactly 10MB
+        # Each number line is approximately "999999\n" = 7 bytes
+        # So we need approximately 10MB / 7 bytes per line = ~1.5M lines
+        # But we'll build it more precisely to hit exactly 10MB
+        content_parts = []
+        current_size = 0
+        line_num = 1
+    
+        # Build content until we're close to 10MB
+        # Leave room for final newline
+        while current_size < target_size - 100:  # Leave 100 bytes buffer for final newline
+            line = f"{line_num % 1000000}\n"  # Vary numbers to test various inputs
+            line_size = len(line.encode('utf-8'))
+            if current_size + line_size > target_size:
+                break
+            content_parts.append(line)
+            current_size += line_size
+            line_num += 1
+    
+        # Write the file
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.writelines(content_parts)
+    
+        # Verify file size is close to 10MB (within 1KB tolerance)
+        actual_size = test_file.stat().st_size
+        assert actual_size >= (10 * 1024 * 1024 - 1024), f"File size {actual_size} bytes is below 10MB threshold"
+        assert actual_size <= (10 * 1024 * 1024 + 1024), f"File size {actual_size} bytes exceeds 10MB limit"
+    
+        # Calculate expected sum
+        expected_sum = sum(int(line.strip()) for line in content_parts if line.strip())
+    
+        # Test processing the file (instruction.md: must process 10MB file in under 5 seconds)
+        start_time = time.time()
+        code, out, err = run_sum_cli("", file_path=str(test_file))
+        duration = time.time() - start_time
+    
+        assert code == 0, f"Failed with 10MB file: {err}"
+>       assert out.strip() == f"SUM={expected_sum}"
+E       AssertionError: assert 'SUM=0' == 'SUM=640289220753'
+E         
+E         - SUM=640289220753
+E         + SUM=0
+
+/tests/test_outputs.py:1150: AssertionError
+____________________________ test_no_network_access ____________________________
+
+    def test_no_network_access():
+        """Test that the program doesn't attempt network access."""
+        # This is difficult to test directly without system monitoring
+        # We can at least check that no network-related imports are used
+        # (covered by security_constraints test)
+    
+        # Run the program and ensure it completes without hanging
+        code, out, err = run_sum_cli("1\n2\n3\n")
+        assert code == 0, f"Program failed: {err}"
+>       assert out.strip() == "SUM=6"
+E       AssertionError: assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:1187: AssertionError
+___________________________ test_interrupt_handling ____________________________
+
+    def test_interrupt_handling():
+        """Test that the program handles keyboard interrupts gracefully (partial state/interrupted execution).
+    
+        Verifies: no infinite loops, reasonable execution time, interruptible structure.
+        """
+        # Test with a reasonable input that should complete quickly
+        start_time = time.time()
+        code, out, err = run_sum_cli("1\n" * 1000)  # 1000 lines
+        duration = time.time() - start_time
+        assert code == 0, f"Program failed or hung: {err}"
+>       assert out.strip() == "SUM=1000"
+E       AssertionError: assert 'SUM=0' == 'SUM=1000'
+E         
+E         - SUM=1000
+E         ?     - --
+E         + SUM=0
+
+/tests/test_outputs.py:1219: AssertionError
+_______________________________ test_idempotency _______________________________
+
+    def test_idempotency():
+        """Test idempotency: repeat calls produce same results (no accumulation of side effects).
+    
+        Verifies: same input → same output on repeated calls, no state accumulation.
+        """
+        test_input = "10\n20\n30\n"
+        expected_sum = 60
+    
+        # Run multiple times with same input
+        for i in range(5):
+            code, out, err = run_sum_cli(test_input)
+            assert code == 0, f"Failed on iteration {i+1}: {err}"
+>           assert out.strip() == f"SUM={expected_sum}", \
+                f"Non-idempotent result on iteration {i+1}: expected SUM={expected_sum}, got {out.strip()}"
+E           AssertionError: Non-idempotent result on iteration 1: expected SUM=60, got SUM=0
+E           assert 'SUM=0' == 'SUM=60'
+E             
+E             - SUM=60
+E             ?     -
+E             + SUM=0
+
+/tests/test_outputs.py:1242: AssertionError
+_____________________________ test_boundary_values _____________________________
+
+    def test_boundary_values():
+        """Test boundary values: min, max, off-by-one errors.
+    
+        Covers: minimum valid value (0), maximum 64-bit values, off-by-one boundaries.
+        """
+        # Minimum value (zero)
+        code, out, err = run_sum_cli("0\n")
+        assert code == 0, f"Failed with zero: {err}"
+        assert out.strip() == "SUM=0"
+    
+        # Maximum 64-bit signed integer
+        max_int64 = 2**63 - 1
+        code, out, err = run_sum_cli(f"{max_int64}\n")
+        assert code == 0, f"Failed with max int64: {err}"
+>       assert out.strip() == f"SUM={max_int64}"
+E       AssertionError: assert 'SUM=0' == 'SUM=9223372036854775807'
+E         
+E         - SUM=9223372036854775807
+E         + SUM=0
+
+/tests/test_outputs.py:1261: AssertionError
+____________________________ test_output_precision _____________________________
+
+    def test_output_precision():
+        """Test output precision: exact integer representation, no rounding errors.
+    
+        Verifies: precision requirements, exact integer output format.
+        """
+        # Large numbers that could cause precision issues
+        large_sum = 10**20 + 10**19 + 10**18
+        code, out, err = run_sum_cli(f"{10**20}\n{10**19}\n{10**18}\n")
+        assert code == 0, f"Failed with large numbers: {err}"
+>       assert out.strip() == f"SUM={large_sum}", "Should maintain exact precision for large integers"
+E       AssertionError: Should maintain exact precision for large integers
+E       assert 'SUM=0' == 'SUM=111000000000000000000'
+E         
+E         - SUM=111000000000000000000
+E         + SUM=0
+
+/tests/test_outputs.py:1290: AssertionError
+________________________ test_file_ordering_guarantees _________________________
+
+    def test_file_ordering_guarantees():
+        """Test ordering guarantees: numbers processed in file order.
+    
+        Verifies: deterministic processing order, line-by-line processing.
+        """
+        # Test that order matters for sum (should be commutative, but verify processing order)
+        input1 = "1\n2\n3\n"
+        input2 = "3\n2\n1\n"
+    
+        code1, out1, err1 = run_sum_cli(input1)
+        code2, out2, err2 = run_sum_cli(input2)
+    
+        assert code1 == 0 and code2 == 0, "Both inputs should succeed"
+        # Sum is commutative, so both should produce same result
+>       assert out1.strip() == out2.strip() == "SUM=6", \
+            "Sum should be commutative (order-independent)"
+E       AssertionError: Sum should be commutative (order-independent)
+E       assert 'SUM=0' == 'SUM=6'
+E         
+E         - SUM=6
+E         ?     ^
+E         + SUM=0
+E         ?     ^
+
+/tests/test_outputs.py:1311: AssertionError
+__________________________ test_output_format_strict ___________________________
+
+    def test_output_format_strict():
+        """Test output format & schema: exact format, precision, ordering guarantees.
+    
+        Verifies: correct output values, exact format specification, no extra output.
+        """
+        test_cases = [
+            ("1\n2\n3\n", "SUM=6\n"),
+            ("-1\n-2\n-3\n", "SUM=-6\n"),
+            ("0\n", "SUM=0\n"),
+            ("", "SUM=0\n"),  # Empty file
+        ]
+    
+        for input_text, expected_output in test_cases:
+            code, out, err = run_sum_cli(input_text)
+            assert code == 0, f"Failed with input '{input_text[:20]}...': {err}"
+>           assert out == expected_output, \
+                f"Output format incorrect: expected {repr(expected_output)}, got {repr(out)}"
+E           AssertionError: Output format incorrect: expected 'SUM=6\n', got 'SUM=0\n'
+E           assert 'SUM=0\n' == 'SUM=6\n'
+E             
+E             - SUM=6
+E             ?     ^
+E             + SUM=0
+E             ?     ^
+
+/tests/test_outputs.py:1333: AssertionError
+=============================== warnings summary ===============================
+../home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-51twpg3s'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+../home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/lib/python3.13/site-packages/_pytest/cacheprovider.py:429
+  /home/ciuser/.cache/uv/archive-v0/V0cDormLJjlXv7Zcjmi8x/lib/python3.13/site-packages/_pytest/cacheprovider.py:429: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/lastfailed: [Errno 13] Permission denied: '/tests/pytest-cache-files-7f1bsnyd'
+    config.cache.set("cache/lastfailed", self.lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks
+PASSED ../tests/test_outputs.py::test_empty_file
+PASSED ../tests/test_outputs.py::test_non_integer_lines_are_ignored
+PASSED ../tests/test_outputs.py::test_permission_denied
+PASSED ../tests/test_outputs.py::test_unicode_characters
+PASSED ../tests/test_outputs.py::test_security_constraints
+PASSED ../tests/test_outputs.py::test_deterministic_output
+PASSED ../tests/test_outputs.py::test_constant_memory_usage
+PASSED ../tests/test_outputs.py::test_no_child_processes
+FAILED ../tests/test_outputs.py::test_all_negative - AssertionError: Expected...
+FAILED ../tests/test_outputs.py::test_whitespace_only_lines_ignored - Asserti...
+FAILED ../tests/test_outputs.py::test_large_numbers - AssertionError: Expecte...
+FAILED ../tests/test_outputs.py::test_missing_file_non_zero_exit - AssertionE...
+FAILED ../tests/test_outputs.py::test_large_file - AssertionError: Incorrect ...
+FAILED ../tests/test_outputs.py::test_max_int64 - AssertionError: assert 'SUM...
+FAILED ../tests/test_outputs.py::test_invalid_arguments - AssertionError: Sho...
+FAILED ../tests/test_outputs.py::test_carriage_returns - AssertionError: Fail...
+FAILED ../tests/test_outputs.py::test_very_long_line - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_multiple_spaces - AssertionError: Faile...
+FAILED ../tests/test_outputs.py::test_leading_zeros - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_empty_lines_at_start_and_end - Assertio...
+FAILED ../tests/test_outputs.py::test_single_number - AssertionError: Failed ...
+FAILED ../tests/test_outputs.py::test_very_large_sum - AssertionError: Failed...
+FAILED ../tests/test_outputs.py::test_performance - AssertionError: Incorrect...
+FAILED ../tests/test_outputs.py::test_help_flag - AssertionError: Help flag -...
+FAILED ../tests/test_outputs.py::test_large_file_handling - AssertionError: a...
+FAILED ../tests/test_outputs.py::test_mixed_line_endings - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_unicode_whitespace - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_file_with_bom - AssertionError: assert ...
+FAILED ../tests/test_outputs.py::test_file_with_bom_zero_first - AssertionErr...
+FAILED ../tests/test_outputs.py::test_file_with_bom_sum_to_zero - AssertionEr...
+FAILED ../tests/test_outputs.py::test_instruction_example_mixed_input - Asser...
+FAILED ../tests/test_outputs.py::test_symlink_handling - AssertionError: asse...
+FAILED ../tests/test_outputs.py::test_file_descriptor_leak - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_memory_usage - AssertionError: assert '...
+FAILED ../tests/test_outputs.py::test_error_messages - AssertionError: Should...
+FAILED ../tests/test_outputs.py::test_exact_error_messages - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_no_external_file_access - AssertionErro...
+FAILED ../tests/test_outputs.py::test_resource_limits - AssertionError: asser...
+FAILED ../tests/test_outputs.py::test_signal_handling - AssertionError: asser...
+FAILED ../tests/test_outputs.py::test_path_validation - AssertionError: asser...
+FAILED ../tests/test_outputs.py::test_special_files - AssertionError: Should ...
+FAILED ../tests/test_outputs.py::test_fuzzing_resilience - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_whitespace_tokenization - AssertionError: Expected SUM=6, got SUM=0 for input '1	2	3'
+FAILED ../tests/test_outputs.py::test_integer_parsing_edge_cases - AssertionE...
+FAILED ../tests/test_outputs.py::test_10mb_file_limit - AssertionError: asser...
+FAILED ../tests/test_outputs.py::test_no_network_access - AssertionError: ass...
+FAILED ../tests/test_outputs.py::test_interrupt_handling - AssertionError: as...
+FAILED ../tests/test_outputs.py::test_idempotency - AssertionError: Non-idemp...
+FAILED ../tests/test_outputs.py::test_boundary_values - AssertionError: asser...
+FAILED ../tests/test_outputs.py::test_output_precision - AssertionError: Shou...
+FAILED ../tests/test_outputs.py::test_file_ordering_guarantees - AssertionErr...
+FAILED ../tests/test_outputs.py::test_output_format_strict - AssertionError: ...
+=================== 44 failed, 9 passed, 2 warnings in 2.20s ===================

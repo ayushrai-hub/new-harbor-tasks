@@ -1,0 +1,90 @@
+{
+    "id": "f14a460a-123e-4ecd-b5a3-3116abbc4ed2",
+    "task_name": "fix-cli",
+    "trial_name": "fix-cli__eTpmiv2",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-28__07-50-04/fix-cli__eTpmiv2",
+    "task_id": {
+        "path": "harbor_tasks/fix-cli"
+    },
+    "source": null,
+    "task_checksum": "466263bf7153881538ef2022127330f65bfe7f0249253c9f05fec17ea176cd5a",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/fix-cli",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "fix-cli__eTpmiv2",
+        "trials_dir": "jobs/2025-12-28__07-50-04",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/@openai-tbench/gpt-5",
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "4c853303-9030-4f3e-b56a-de39c7f58845"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@openai-tbench/gpt-5",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 0,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 0,
+        "cost_usd": null,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 1,
+            "api_request_times_msec": []
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2025-12-28T07:50:04.176213",
+    "finished_at": "2025-12-28T07:50:31.614395",
+    "environment_setup": {
+        "started_at": "2025-12-28T07:50:04.180176",
+        "finished_at": "2025-12-28T07:50:05.447097"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-28T07:50:05.448336",
+        "finished_at": "2025-12-28T07:50:11.920836"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-28T07:50:11.921025",
+        "finished_at": "2025-12-28T07:50:12.227428"
+    },
+    "verifier": {
+        "started_at": "2025-12-28T07:50:12.227568",
+        "finished_at": "2025-12-28T07:50:29.840553"
+    }
+}

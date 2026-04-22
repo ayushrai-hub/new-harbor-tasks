@@ -1,0 +1,79 @@
+Defaulting to user installation because normal site-packages is not writeable
+Collecting uv==0.9.5
+  Downloading uv-0.9.5-py3-none-manylinux_2_28_aarch64.whl.metadata (11 kB)
+Downloading uv-0.9.5-py3-none-manylinux_2_28_aarch64.whl (20.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 20.2/20.2 MB 3.9 MB/s  0:00:05
+Installing collected packages: uv
+Successfully installed uv-0.9.5
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 54 items
+
+../tests/test_outputs.py ............................................... [ 87%]
+.......                                                                  [100%]
+
+=============================== warnings summary ===============================
+../home/ciuser/.cache/uv/archive-v0/_n6TQcLQxIsIOdS1RS4rE/lib/python3.13/site-packages/_pytest/cacheprovider.py:475
+  /home/ciuser/.cache/uv/archive-v0/_n6TQcLQxIsIOdS1RS4rE/lib/python3.13/site-packages/_pytest/cacheprovider.py:475: PytestCacheWarning: could not create cache path /tests/.pytest_cache/v/cache/nodeids: [Errno 13] Permission denied: '/tests/pytest-cache-files-dty_734m'
+    config.cache.set("cache/nodeids", sorted(self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_sums_integers_including_negative_and_blanks
+PASSED ../tests/test_outputs.py::test_all_negative
+PASSED ../tests/test_outputs.py::test_whitespace_only_lines_ignored
+PASSED ../tests/test_outputs.py::test_empty_file
+PASSED ../tests/test_outputs.py::test_large_numbers
+PASSED ../tests/test_outputs.py::test_non_integer_lines_are_ignored
+PASSED ../tests/test_outputs.py::test_missing_file_non_zero_exit
+PASSED ../tests/test_outputs.py::test_permission_denied
+PASSED ../tests/test_outputs.py::test_large_file
+PASSED ../tests/test_outputs.py::test_max_int64
+PASSED ../tests/test_outputs.py::test_invalid_arguments
+PASSED ../tests/test_outputs.py::test_unicode_characters
+PASSED ../tests/test_outputs.py::test_carriage_returns
+PASSED ../tests/test_outputs.py::test_very_long_line
+PASSED ../tests/test_outputs.py::test_multiple_spaces
+PASSED ../tests/test_outputs.py::test_leading_zeros
+PASSED ../tests/test_outputs.py::test_empty_lines_at_start_and_end
+PASSED ../tests/test_outputs.py::test_single_number
+PASSED ../tests/test_outputs.py::test_very_large_sum
+PASSED ../tests/test_outputs.py::test_performance
+PASSED ../tests/test_outputs.py::test_help_flag
+PASSED ../tests/test_outputs.py::test_large_file_handling
+PASSED ../tests/test_outputs.py::test_mixed_line_endings
+PASSED ../tests/test_outputs.py::test_unicode_whitespace
+PASSED ../tests/test_outputs.py::test_file_with_bom
+PASSED ../tests/test_outputs.py::test_file_with_bom_zero_first
+PASSED ../tests/test_outputs.py::test_file_with_bom_sum_to_zero
+PASSED ../tests/test_outputs.py::test_instruction_example_mixed_input
+PASSED ../tests/test_outputs.py::test_symlink_handling
+PASSED ../tests/test_outputs.py::test_file_descriptor_leak
+PASSED ../tests/test_outputs.py::test_memory_usage
+PASSED ../tests/test_outputs.py::test_error_messages
+PASSED ../tests/test_outputs.py::test_exact_error_messages
+PASSED ../tests/test_outputs.py::test_security_constraints
+PASSED ../tests/test_outputs.py::test_no_multiprocessing
+PASSED ../tests/test_outputs.py::test_no_external_file_access
+PASSED ../tests/test_outputs.py::test_resource_limits
+PASSED ../tests/test_outputs.py::test_signal_handling
+PASSED ../tests/test_outputs.py::test_path_validation
+PASSED ../tests/test_outputs.py::test_special_files
+PASSED ../tests/test_outputs.py::test_fuzzing_resilience
+PASSED ../tests/test_outputs.py::test_deterministic_output
+PASSED ../tests/test_outputs.py::test_whitespace_tokenization
+PASSED ../tests/test_outputs.py::test_integer_parsing_edge_cases
+PASSED ../tests/test_outputs.py::test_10mb_file_limit
+PASSED ../tests/test_outputs.py::test_constant_memory_usage
+PASSED ../tests/test_outputs.py::test_no_network_access
+PASSED ../tests/test_outputs.py::test_no_child_processes
+PASSED ../tests/test_outputs.py::test_interrupt_handling
+PASSED ../tests/test_outputs.py::test_idempotency
+PASSED ../tests/test_outputs.py::test_boundary_values
+PASSED ../tests/test_outputs.py::test_output_precision
+PASSED ../tests/test_outputs.py::test_file_ordering_guarantees
+PASSED ../tests/test_outputs.py::test_output_format_strict
+======================== 54 passed, 1 warning in 16.26s ========================

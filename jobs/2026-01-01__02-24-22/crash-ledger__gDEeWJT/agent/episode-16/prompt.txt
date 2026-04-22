@@ -1,0 +1,37 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# python3 /tmp/verify.py
+=== Final Verification ===
+✓ Balances file: Valid JSON with 48 accounts
+✓ Keys sorted: True
+✓ Applied events: 125 events
+✓ Event IDs sorted: True
+✓ No duplicate event IDs
+✓ WAL entries: 125 events
+✓ All WAL entries are valid JSON with correct field order
+✓ Applied events count matches WAL entries count
+
+=== All Verifications Passed ===
+Total accounts: 48
+Total events processed: 125
+Sample balances: alice=95, bob=110, charlie=100
+root@d8c84060402f:/app# cp /app/output/ledger.log /tmp/wal_backup.log
+root@d8c84060402f:/app# cp /app/output/balances.json /tmp/bal_backup.json
+root@d8c84060402f:/app# rm /app/output/balances.json /app/output/applied_events.idx
+root@d8c84060402f:/app# echo 'Testing recovery from WAL only...'
+Testing recovery from WAL only...
+root@d8c84060402f:/app# python3 /app/ledger.py
+root@d8c84060402f:/app# wc -l /app/output/* && echo '---' && diff /tmp/bal_backup.json /app/output/balances.json && echo 'Recovery test PASSED!'
+  125 /app/output/applied_events.idx
+    0 /app/output/balances.json
+  125 /app/output/ledger.log
+  250 total
+---
+Recovery test PASSED!
+root@d8c84060402f:/app# python3 /app/ledger.py && echo 'Idempotency test...' && wc -l /app/output/*
+Idempotency test...
+  125 /app/output/applied_events.idx
+    0 /app/output/balances.json
+  125 /app/output/ledger.log
+  250 total
+root@d8c84060402f:/app#

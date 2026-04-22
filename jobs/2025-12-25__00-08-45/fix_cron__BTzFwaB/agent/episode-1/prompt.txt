@@ -1,0 +1,228 @@
+New Terminal Output:
+
+root@998fab91b7d9:/app# set -e
+root@998fab91b7d9:/app# ls -l /usr/local/bin/mysql_backup.sh /etc/cron.d/mysql-backup || true
+-rw-r--r-- 1 root root  162 Dec 23 20:08 /etc/cron.d/mysql-backup
+-rwxr-xr-x 1 root root 1329 Dec 23 20:08 /usr/local/bin/mysql_backup.sh
+root@998fab91b7d9:/app# echo '--- /usr/local/bin/mysql_backup.sh ---'
+--- /usr/local/bin/mysql_backup.sh ---
+root@998fab91b7d9:/app# sed -n '1,200p' /usr/local/bin/mysql_backup.sh 2>/dev/null || true
+#!/bin/sh
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+# Ensure directories exist with proper permissions
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$LOG_DIR"
+
+# Acquire exclusive lock to prevent concurrent executions
+exec 3>"$LOCK_FILE"
+flock -x 3
+
+# Log to file
+exec > "$LOG_DIR/backup_$DATE.log" 2>&1
+
+echo "Starting MySQL backup at $(date)"
+
+# Use absolute paths for all commands
+/usr/bin/mysqldump --all-databases --single-transaction --quick --lock-tables=false | /bin/gzip > "$BACKUP_FILE"
+
+# Verify backup file was created and has content
+if [ ! -f "$BACKUP_FILE" ] || [ ! -s "$BACKUP_FILE" ]; then
+    echo "ERROR: Backup file was not created or is empty" >&2
+    exit 1
+fi
+
+# Verify backup is a valid gzip file
+if ! /bin/gzip -t "$BACKUP_FILE" 2>/dev/null; then
+    echo "ERROR: Backup file is not a valid gzip file" >&2
+    exit 1
+fi
+
+echo "Backup completed successfully at $(date)"
+echo "Backup file: $BACKUP_FILE"
+echo "Backup size: $(/bin/ls -lh "$BACKUP_FILE" | awk '{print $5}')"
+
+# Release lock automatically when script exits
+exit 0
+root@998fab91b7d9:/app# echo '--- /etc/cron.d/mysql-backup ---'
+--- /etc/cron.d/mysql-backup ---
+root@998fab91b7d9:/app# sed -n '1,200p' /etc/cron.d/mysql-backup 2>/dev/null || true
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@998fab91b7d9:/app# ls -ld /backups/mysql /var/log/mysql-backup || true
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 /backups/mysql
+drwxr-xr-x 2 root root 4096 Dec 24 09:48 /var/log/mysql-backup
+root@998fab91b7d9:/app# command -v mysqldump || true
+/usr/bin/mysqldump
+root@998fab91b7d9:/app# which mysqldump || true
+/usr/bin/mysqldump
+root@998fab91b7d9:/app# type -a mysqldump || true
+mysqldump is /usr/bin/mysqldump
+mysqldump is /bin/mysqldump
+root@998fab91b7d9:/app# mkdir -p /var/log/mysql-backup /backups/mysql
+root@998fab91b7d9:/app# cat > /usr/local/bin/mysql_backup.sh <<'EOF'
+> #!/bin/bash
+> set -Eeuo pipefail
+> IFS=$'\n\t'
+>
+> # Environment
+> export PATH='/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+>
+> # Constants
+> LOCKFILE='/tmp/mysql-backup.lock'
+> BACKUP_DIR='/backups/mysql'
+> LOG_DIR='/var/log/mysql-backup'
+> LOG_FILE="$LOG_DIR/backup.log"
+> DATE_CMD='/bin/date'
+> MKDIR_CMD='/bin/mkdir'
+> GZIP_CMD='/usr/bin/gzip'
+> FLOCK_CMD='/usr/bin/flock'
+> TEE_CMD='/usr/bin/tee'
+> BASENAME_CMD='/usr/bin/basename'
+> STAT_CMD='/usr/bin/stat'
+>
+> # Detect mysqldump absolute path (mock may reside in /usr/local/bin)
+> MYSQLDUMP_CMD='/usr/bin/mysqldump'
+> if [ ! -x "$MYSQLDUMP_CMD" ]; then
+>   if [ -x /usr/local/bin/mysqldump ]; then
+>     MYSQLDUMP_CMD='/usr/local/bin/mysqldump'
+>   elif command -v mysqldump >/dev/null 2>&1; then
+>     MYSQLDUMP_CMD="$(command -v mysqldump)"
+>   fi
+> fi
+>
+> # Ensure directories exist
+> $MKDIR_CMD -p "$BACKUP_DIR"
+> $MKDIR_CMD -p "$LOG_DIR"
+>
+> # Redirect all stderr to the log file
+> exec 2>>"$LOG_FILE"
+>
+> log() {
+>   # Prepend timestamp to messages and append to log
+>   local ts
+>   ts="$($DATE_CMD -u +'%Y-%m-%dT%H:%M:%S.%NZ')"
+>   printf '%s %s\n' "$ts" "$*" >>"$LOG_FILE"
+> }
+>
+> fail() {
+>   log "ERROR: $*"
+>   exit 1
+> }
+>
+> # Trap to log unexpected errors
+> trap 'rc=$?; log "Backup failed with exit code $rc"; exit $rc' ERR
+>
+> # Acquire lock
+> exec 9>"$LOCKFILE"
+> if ! $FLOCK_CMD -n 9; then
+>   log "Another backup process is already running (lock: $LOCKFILE)."
+>   exit 1
+> fi
+>
+> log "Starting MySQL backup"
+>
+> # Generate a high-precision timestamp
+> TS="$($DATE_CMD -u +'%Y%m%d-%H%M%S.%N')"
+> # Compose filename with nanoseconds for uniqueness
+> ARCHIVE="$BACKUP_DIR/mysql-backup-$TS.sql.gz"
+>
+> # Verify mysqldump availability
+> [ -x "$MYSQLDUMP_CMD" ] || fail "mysqldump not found or not executable"
+> [ -x "$GZIP_CMD" ] || fail "gzip not found"
+>
+> # Perform the dump, compressing on the fly
+> # Use --all-databases for the mock; adjust flags as needed
+> if ! "$MYSQLDUMP_CMD" --all-databases | "$GZIP_CMD" -c > "$ARCHIVE"; then
+>   fail "mysqldump or gzip pipeline failed"
+> fi
+>
+> # Basic validation: ensure non-empty gzip archive and valid header
+> if [ ! -s "$ARCHIVE" ]; then
+>   fail "Created archive is empty: $ARCHIVE"
+> fi
+>
+> # Verify gzip integrity (quiet)
+> if ! /usr/bin/gzip -t "$ARCHIVE" 2>>"$LOG_FILE"; then
+>   fail "Gzip integrity check failed for $ARCHIVE"
+> fi
+>
+> size_bytes=$($STAT_CMD -c %s "$ARCHIVE" 2>/dev/null || echo 0)
+> log "Backup completed successfully: $ARCHIVE (${size_bytes} bytes)"
+>
+> exit 0
+> EOF
+root@998fab91b7d9:/app# chmod 0755 /usr/local/bin/mysql_backup.sh
+root@998fab91b7d9:/app# sed -n '1,200p' /etc/cron.d/mysql-backup 2>/dev/null || true
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@998fab91b7d9:/app# cat > /etc/cron.d/mysql-backup <<'EOF'
+> SHELL=/bin/bash
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+>
+> # m h  dom mon dow  user  command
+> 0 3 * * * root /usr/local/bin/mysql_backup.sh
+>
+> EOF
+root@998fab91b7d9:/app# chmod 0644 /etc/cron.d/mysql-backup
+root@998fab91b7d9:/app# ls -l /etc/cron.d/mysql-backup
+-rw-r--r-- 1 root root 164 Dec 24 18:40 /etc/cron.d/mysql-backup
+root@998fab91b7d9:/app# ls -l /usr/local/bin/mysql_backup.sh
+-rwxr-xr-x 1 root root 2368 Dec 24 18:40 /usr/local/bin/mysql_backup.sh
+root@998fab91b7d9:/app# echo 'Testing script in minimal PATH environment...'
+Testing script in minimal PATH environment...
+root@998fab91b7d9:/app# env -i HOME=/root USER=root SHELL=/bin/bash PATH=/usr/bin:/bin /usr/local/bin/mysql_backup.sh; echo EXIT:$?
+EXIT:0
+root@998fab91b7d9:/app# ls -l /backups/mysql | tail -n 5
+total 4
+-rw-r--r-- 1 root root 267 Dec 24 18:40 mysql-backup-20251224-184025.684919590.sql.gz
+root@998fab91b7d9:/app# LATEST=$(ls -1t /backups/mysql/*.sql.gz 2>/dev/null | head -n1); echo "$LATEST"; /usr/bin/gzip -t "$LATEST" && echo 'gzip ok'
+/backups/mysql/mysql-backup-20251224-184025.684919590.sql.gz
+gzip ok
+root@998fab91b7d9:/app# echo 'Testing uniqueness by running twice quickly...'
+Testing uniqueness by running twice quickly...
+root@998fab91b7d9:/app# /usr/local/bin/mysql_backup.sh; /usr/local/bin/mysql_backup.sh; ls -1t /backups/mysql/*.sql.gz | head -n3
+/backups/mysql/mysql-backup-20251224-184028.153077216.sql.gz
+/backups/mysql/mysql-backup-20251224-184028.142776883.sql.gz
+/backups/mysql/mysql-backup-20251224-184025.684919590.sql.gz
+root@998fab91b7d9:/app# echo 'Testing locking with concurrent runs...'
+Testing locking with concurrent runs...
+root@998fab91b7d9:/app# (/usr/local/bin/mysql_backup.sh &) ; (/usr/local/bin/mysql_backup.sh &) ; wait; tail -n 50 /var/log/mysql-backup/backup.log
+2025-12-24T18:40:25.684267965Z Starting MySQL backup
+2025-12-24T18:40:25.689058840Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184025.684919590.sql.gz (267 bytes)
+2025-12-24T18:40:28.142055258Z Starting MySQL backup
+2025-12-24T18:40:28.145889758Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184028.142776883.sql.gz (267 bytes)
+2025-12-24T18:40:28.151242675Z Starting MySQL backup
+2025-12-24T18:40:28.157027841Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184028.153077216.sql.gz (267 bytes)
+root@998fab91b7d9:/app# echo 'Show log dir:'; ls -l /var/log/mysql-backup; tail -n 50 /var/log/mysql-backup/backup.log
+Show log dir:
+total 4
+-rw-r--r-- 1 root root 857 Dec 24 18:40 backup.log
+2025-12-24T18:40:25.684267965Z Starting MySQL backup
+2025-12-24T18:40:25.689058840Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184025.684919590.sql.gz (267 bytes)
+2025-12-24T18:40:28.142055258Z Starting MySQL backup
+2025-12-24T18:40:28.145889758Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184028.142776883.sql.gz (267 bytes)
+2025-12-24T18:40:28.151242675Z Starting MySQL backup
+2025-12-24T18:40:28.157027841Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184028.153077216.sql.gz (267 bytes)
+2025-12-24T18:40:30.280939301Z Another backup process is already running (lock: /tmp/mysql-backup.lock).
+2025-12-24T18:40:30.280721759Z Starting MySQL backup
+2025-12-24T18:40:30.285910592Z Backup completed successfully: /backups/mysql/mysql-backup-20251224-184030.282324842.sql.gz (267 bytes)
+root@998fab91b7d9:/app#

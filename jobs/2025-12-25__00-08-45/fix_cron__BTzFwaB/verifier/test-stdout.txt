@@ -1,0 +1,180 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 21 items
+
+../tests/test_outputs.py .............FFFF..F.                           [100%]
+
+=================================== FAILURES ===================================
+_ test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing _
+
+    def test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing():
+        """Test that failures return non-zero, create a log, and do not create backups.
+    
+        This validates correct failure semantics for cron reliability: errors must be visible (logs)
+        and must not silently succeed or leave partial/corrupt backups.
+        A failure here indicates silent failure or incorrect exit codes that break monitoring.
+        """
+        backup_sql = MOCK_SQL.with_suffix(".bak")
+        MOCK_SQL.rename(backup_sql)
+        try:
+            result = _run_backup()
+            assert result.returncode != 0
+>           assert _list_backups() == []
+E           AssertionError: assert [PosixPath('/...8926.sql.gz')] == []
+E             
+E             Left contains one more item: PosixPath('/backups/mysql/mysql-backup-20251224-184401.857758926.sql.gz')
+E             Use -v to get more diff
+
+/tests/test_outputs.py:491: AssertionError
+___ test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left ____
+
+    def test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left():
+        """Test that empty mysqldump output causes failure and cleanup.
+    
+        This validates defensive behavior against a common real-world failure mode where a dump command
+        exits successfully but produces empty output; the script must reject empty backups.
+        A failure here indicates the script may generate unusable backups that appear successful.
+        """
+        wrapper = """#!/bin/sh
+    exit 0
+    """
+        with _replace_executable(Path("/usr/bin/mysqldump"), wrapper):
+            result = _run_backup()
+>           assert result.returncode != 0
+E           AssertionError: assert 0 != 0
+E            +  where 0 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=0, stdout='', stderr='').returncode
+
+/tests/test_outputs.py:511: AssertionError
+________ test_corrupted_gzip_is_detected_and_partial_output_is_removed _________
+
+    def test_corrupted_gzip_is_detected_and_partial_output_is_removed():
+        """Test that gzip corruption is detected and partial outputs are removed.
+    
+        This validates that the script verifies gzip integrity and cleans up any invalid output,
+        preventing corrupt archives from being retained as "successful" backups.
+        A failure here indicates the script can leave corrupted artifacts in the backup directory.
+        """
+        gzip_wrapper = """#!/bin/sh
+    if [ "$1" = "-t" ]; then
+      exit 1
+    fi
+    printf '%s' 'not-a-gzip'
+    exit 0
+    """
+        with _replace_executable(Path("/bin/gzip"), gzip_wrapper):
+            result = _run_backup()
+            assert result.returncode != 0
+>           assert _list_backups() == []
+E           AssertionError: assert [PosixPath('/...9301.sql.gz')] == []
+E             
+E             Left contains one more item: PosixPath('/backups/mysql/mysql-backup-20251224-184401.890249301.sql.gz')
+E             Use -v to get more diff
+
+/tests/test_outputs.py:534: AssertionError
+______ test_locking_prevents_concurrent_backup_creation_deterministically ______
+
+    def test_locking_prevents_concurrent_backup_creation_deterministically():
+        """Test deterministic lock contention prevents multiple concurrent backups.
+    
+        This validates that when one invocation is in progress (holding the lock), a second invocation
+        does not proceed to create an additional backup concurrently. The test uses FIFO-based IPC to
+        coordinate overlap without sleeps or scheduling assumptions.
+        A failure here indicates the locking mechanism is ineffective and concurrent cron runs could conflict.
+        """
+        mysqldump_path = Path("/usr/bin/mysqldump")
+        unique = str(os.getpid())
+        started_fifo = Path(f"/tmp/mysqldump_started.{unique}.fifo")
+        cont_fifo = Path(f"/tmp/mysqldump_continue.{unique}.fifo")
+        for p in (started_fifo, cont_fifo):
+            p.unlink(missing_ok=True)
+            os.mkfifo(p)
+    
+        fd_started = os.open(started_fifo, os.O_RDWR)
+        fd_cont = os.open(cont_fifo, os.O_RDWR)
+        p1: subprocess.Popen[str] | None = None
+        p2: subprocess.Popen[str] | None = None
+        try:
+            wrapper = f"""#!/bin/sh
+    printf 'started\n' > {started_fifo}
+    IFS= read -r _ < {cont_fifo}
+    exec {mysqldump_path}.real "$@"
+    """
+            with _replace_executable(mysqldump_path, wrapper):
+                p1 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())
+    
+                readable, _, _ = select.select([fd_started], [], [], 5.0)
+                assert readable, "Timed out waiting for mysqldump wrapper to signal 'started'"
+                started = os.read(fd_started, 64).decode("utf-8", errors="replace")
+                assert "started" in started
+    
+                p2 = subprocess.Popen([str(SCRIPT_PATH)], env=_cron_like_env())
+    
+                # If p2 reaches mysqldump (and thus the wrapper) while p1 is blocked, locking is broken.
+                readable2, _, _ = select.select([fd_started], [], [], 0.5)
+                if readable2:
+                    os.read(fd_started, 256)
+                    # Unblock any wrapper instances so we can terminate cleanly.
+                    os.write(fd_cont, b"go\n")
+                    os.write(fd_cont, b"go\n")
+                    raise AssertionError("Second invocation reached mysqldump while first was in progress")
+    
+>               assert _list_backups() == []
+E               AssertionError: assert [PosixPath('/...8760.sql.gz')] == []
+E                 
+E                 Left contains one more item: PosixPath('/backups/mysql/mysql-backup-20251224-184401.899218760.sql.gz')
+E                 Use -v to get more diff
+
+/tests/test_outputs.py:584: AssertionError
+_ test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created __
+
+    def test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created():
+        """Test that backup directory permission errors fail safely with non-zero exit.
+    
+        This validates that if the script cannot write into the backup destination directory,
+        it fails with a non-zero exit code and does not leave partial backup artifacts.
+        A failure here indicates the script may silently succeed or leave corrupt partial files.
+        """
+        mv_wrapper = """#!/bin/sh
+    for arg in "$@"; do
+      case "$arg" in
+        /backups/mysql/*)
+          echo "mv: cannot move '$1' to '$2': Permission denied" >&2
+          exit 1
+          ;;
+      esac
+    done
+    exec /bin/mv.real "$@"
+    """
+        with _replace_executable(Path("/bin/mv"), mv_wrapper):
+            result = _run_backup()
+>           assert result.returncode != 0
+E           AssertionError: assert 0 != 0
+E            +  where 0 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=0, stdout='', stderr='').returncode
+
+/tests/test_outputs.py:680: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_environment_prerequisites
+PASSED ../tests/test_outputs.py::test_constraints_no_non_shell_languages_or_package_installs_are_used
+PASSED ../tests/test_outputs.py::test_constraints_no_network_access_tooling_or_urls_are_used
+PASSED ../tests/test_outputs.py::test_constraints_mysql_server_not_installed_or_running
+PASSED ../tests/test_outputs.py::test_script_enables_fail_fast_error_handling
+PASSED ../tests/test_outputs.py::test_script_does_not_source_shell_profiles
+PASSED ../tests/test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline
+PASSED ../tests/test_outputs.py::test_cron_daemon_executes_job_creating_backup
+PASSED ../tests/test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero
+PASSED ../tests/test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands
+PASSED ../tests/test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log
+PASSED ../tests/test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite
+PASSED ../tests/test_outputs.py::test_backup_filenames_include_high_precision_timestamp
+PASSED ../tests/test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup
+PASSED ../tests/test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup
+PASSED ../tests/test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created
+FAILED ../tests/test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing
+FAILED ../tests/test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left
+FAILED ../tests/test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed
+FAILED ../tests/test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically
+FAILED ../tests/test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created
+======================== 5 failed, 16 passed in 36.98s =========================

@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@5cd52bf2bce1:/app# head -3 /app/output/ledger.log
+{"event_id":"empty-id","op":"credit","account":"test","amount":100}
+{"event_id":"valid-006","op":"credit","account":"acc_with-special.chars","amount":1000}
+{"event_id":"valid-007","op":"credit","account":"café","amount":50}
+root@5cd52bf2bce1:/app# tail -3 /app/output/ledger.log
+{"event_id":"evt-004","op":"credit","account":"alice","amount":200}
+{"event_id":"evt-005","op":"credit","account":"Charlie","amount":75}
+{"event_id":"valid-011","op":"credit","account":"realtest","amount":50}
+root@5cd52bf2bce1:/app# echo 'CORRUPTED LINE' >> /app/output/ledger.log
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"Alice":70,"Charlie":75,"acc_with-special.chars":1000,"alice":200,"bigtest":2147483647,"bob":50,"café":20,"realtest":50,"test":100,"账户":100}root@5cd52bf2bce1
+:/app# ls -la /app/ | grep -E '\.py$|\.sh$'
+-rwxr-xr-x 1 root root 7319 Dec 29 22:20 ledger.py
+root@5cd52bf2bce1:/app#

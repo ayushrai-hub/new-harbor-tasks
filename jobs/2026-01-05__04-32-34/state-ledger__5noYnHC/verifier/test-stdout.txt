@@ -1,0 +1,50 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 39 items
+
+../tests/test_outputs.py .......................................         [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_1_basic_flow
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_2_missing_open
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_3_missing_close
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_4_state_underflow
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_5_state_overflow
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_6_duplicates
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_account_9_defaults
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_malformed_records_discarded
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_ops_before_open_discarded
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_complex_tiebreaking
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_tiebreak
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_invariant_1_processing_tie_order
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_earliest_time_tiebreak
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_close_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+============================== 39 passed in 0.11s ==============================

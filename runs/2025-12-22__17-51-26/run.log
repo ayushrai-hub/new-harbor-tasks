@@ -1,0 +1,29 @@
+Processing tasks in duration order (longest first):
++-----+-------------+------------+------------+
+|   # | Task Name   | Duration   | Source     |
++=====+=============+============+============+
+|   1 | hello-world | 9m 0s      | calculated |
++-----+-------------+------------+------------+
+Total tasks: 1
+Starting harness run
+Run ID: 2025-12-22__17-51-26
+Running task: hello-world
+Running docker compose command: docker compose -p hello-world-1-of-1-2025-12-22__17-51-26 -f /Users/ayushrai/Downloads/snorkel-ai/tasks/hello-world/docker-compose.yaml build
+Running docker compose command: docker compose -p hello-world-1-of-1-2025-12-22__17-51-26 -f /Users/ayushrai/Downloads/snorkel-ai/tasks/hello-world/docker-compose.yaml up -d
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/agent.cast', 'Enter'] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Sending keys: ['bash /oracle/solution.sh', '; tmux wait -S done', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: inf
+Blocking command completed in 0.17s.
+Starting recording.
+Sending keys: ['asciinema rec --stdin /logs/tests.cast', 'Enter'] min_timeout_sec: 3.0 max_timeout_sec: 180.0
+Sending keys: ['clear', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Sending keys: ['bash ', '/tests/run-tests.sh', '; tmux wait -S done', 'Enter'] min_timeout_sec: 0.0 max_timeout_sec: 180.0
+Blocking command completed in 0.09s.
+Stopping recording.
+Sending keys: ['C-d'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Stopping recording.
+Sending keys: ['C-d'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Running docker compose command: docker compose -p hello-world-1-of-1-2025-12-22__17-51-26 -f /Users/ayushrai/Downloads/snorkel-ai/tasks/hello-world/docker-compose.yaml down
+Running docker compose command: docker compose -p hello-world-1-of-1-2025-12-22__17-51-26 -f /Users/ayushrai/Downloads/snorkel-ai/tasks/hello-world/docker-compose.yaml down --rmi all --volumes
+Error parsing results for task hello-world: No short test summary info found in the provided content.. It's possible that the tests failed to run. Inspect /Users/ayushrai/Downloads/snorkel-ai/runs/2025-12-22__17-51-26/hello-world/hello-world.1-of-1.2025-12-22__17-51-26/panes/post-test.txt for more information.

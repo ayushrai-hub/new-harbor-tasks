@@ -1,0 +1,315 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# cat > /app/ledger.py << 'LEDGER_EOF'
+> #!/usr/bin/env python3
+> import json
+> import os
+> import sys
+> from pathlib import Path
+> from collections import defaultdict
+>
+> # Paths
+> EVENTS_DIR = Path("/data/events")
+> OUTPUT_DIR = Path("/app/output")
+> WAL_PATH = OUTPUT_DIR / "ledger.log"
+> BALANCES_PATH = OUTPUT_DIR / "balances.json"
+> APPLIED_EVENTS_PATH = OUTPUT_DIR / "applied_events.idx"
+>
+> def atomic_write(path, content, is_binary=False):
+>     """Write content to file atomically using temp file + rename + sync."""
+>     temp_path = path.parent / f"{path.name}.tmp"
+uired fields
+                if all(k in event for k in ['event_id', 'op', 'account', 'amount']):
+                    wal_entries.append(event)
+            except (json.JSONDecodeError, ValueError):
+                # Skip corrupted entries
+                continue
+    return wal_entries
+
+def append_to_wal(event):
+    """Append event to WAL atomically."""
+    # Read existing WAL
+    existing_content = ""
+    if WAL_PATH.exists():
+        with open(WAL_PATH, 'r', encoding='utf-8') as f:
+            existing_content = f.read()
+
+    # Append new event as compact JSON
+    event_json = json.dumps(event, ensure_ascii=False, separators=(',', ':'))
+    new_content = existing_content + event_json + '\n'
+
+    # Write atomically
+    atomic_write(WAL_PATH, new_content)
+
+def load_balances():
+    """Load balances from file or return empty dict."""
+    if not BALANCES_PATH.exists():
+        return {}
+
+    try:
+        with open(BALANCES_PATH, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except (json.JSONDecodeError, ValueError):
+        # Corrupted balances file - start fresh
+        return {}
+
+def save_balances(balances):
+    """Save balances atomically with sorted keys."""
+    # Sort keys alphabetically (case-sensitive)
+    sorted_balances = {k: balances[k] for k in sorted(balances.keys())}
+    content = json.dumps(sorted_balances, ensure_ascii=False, separators=(',', ':'))
+    atomic_write(BALANCES_PATH, content)
+
+def validate_event(event_data):
+    """Validate event according to strict requirements."""
+    # Check all required fields exist
+    required_fields = ['event_id', 'op', 'account', 'amount']
+    if not all(field in event_data for field in required_fields):
+        return False
+
+    # Check field types
+    if not isinstance(event_data['event_id'], str):
+        return False
+    if not isinstance(event_data['op'], str):
+        return False
+    if not isinstance(event_data['account'], str):
+        return False
+    if not isinstance(event_data['amount'], int):
+        return False
+
+    # Check op is exactly "credit" or "debit"
+    if event_data['op'] not in ['credit', 'debit']:
+        return False
+
+    # Check amount is positive
+    if event_data['amount'] <= 0:
+        return False
+
+    # Check event_id is non-empty
+    if len(event_data['event_id']) == 0:
+        return False
+
+    # Check account is non-empty
+    if len(event_data['account']) == 0:
+        return False
+
+    return True
+
+def apply_event(balances, event):
+    """Apply event to balances."""
+    account = event['account']
+    amo>     mode = 'wb' if is_binary else 'w'
+>     encoding = None if is_binary else 'utf-8'
+>
+>     with open(temp_path, mode, encoding=encoding) as f:
+>         f.write(content)
+>         f.flush()
+>         os.fsync(f.fileno())
+>
+>     os.rename(temp_path, path)
+>     # Sync directory to ensure rename is durable
+>     dir_fd = os.open(path.parent, os.O_RDONLY)
+>     os.fsync(dir_fd)
+>     os.close(dir_fd)
+>
+> def load_applied_events():
+>     """Load set of applied event IDs from index file."""
+>     if not APPLIED_EVENTS_PATH.exists():
+>         return set()
+>
+>     applied = set()
+>     with open(APPLIED_EVENTS_PATH, 'r', encoding='utf-8') as f:
+>         for line in f:
+>             line = line.strip()
+>             if line:  # Skip empty lines
+>                 applied.add(line)
+  >     return applied
+>
+> def save_applied_events(applied_events):
+>     """Save applied events index atomically in sorted order."""
+>     # Sort event IDs alphabetically (case-sensitive)
+# Get all event files in lexicographic order
+    even>     sorted_events = sorted(applied_events)
+e>     content = '\n'.join(sorted_events)
+>     if sorted_events:
+>         content += '\n'
+is run (for duplicate de>     atomic_write(APPLIED_EVENTS_PATH, content)
+>
+e> def load_wal():
+>     """Load all valid entries from WAL."""
+>     if not WAL_PATH.exists():
+>         return []
+>
+>     wal_entries = []
+>     with open(WAL_PATH, 'r', encoding='utf-8') as f:
+>         for line in f:
+>             line = line.strip()
+>             if not line:
+>                 continue
+   >             try:
+>                 event = json.loads(line)
+>                 # Validate event has all required fields
+           continue
+
+                    # Try to parse JSON
+                    tr>                 if all(k in event for k in ['event_id', 'op'
+[... output limited to 10000 bytes; 69 interior bytes omitted ...]
+ as compact JSON
+nue
+    >     event_json = json.dumps(event, ensure_ascii=False, separators=(',', ':'))
+>     new_content = existing_content + event_json + '\n'
+>
+>     # Write atomically
+>     atomic_write(WAL_PATH, new_content)
+_wal(even>
+> def load_balances():
+>     """Load balances from file or return empty dict."""
+>     if not BALANCES_PATH.exists():
+>         return {}
+>
+>     try:
+>         with open(BALANCES_PATH, 'r', encoding='utf-8') as f:
+>             return json.load(f)
+>     except (json.JSONDecodeError, ValueError):
+>         # Corrupted balances file - start fresh
+>         return {}
+>
+> def save_balances(balances):
+      continue
+
+    # Sav>     """Save balances atomically with sorted keys."""
+>     # Sort keys alphabetically (case-sensitive)
+>     sorted_balances = {k: balances[k] for k in sorted(balances.keys())}
+>     content = json.dumps(sorted_balances, ensure_ascii=False, separators=(',', ':'))
+>     atomic_write(BALANCES_PATH, content)
+>
+> def validate_event(event_data):
+>     """Validate event according to strict requirements."""
+>     # Check all required fields exist
+>     required_fields = ['event_id', 'op', 'account', 'amount']
+>     if not all(field in event_data for field in required_fields):
+>         return False
+>
+>     # Check field types
+>     if not isinstance(event_data['event_id'], str):
+>         return False
+>     if not isinstance(event_data['op'], str):
+>         return False
+>     if not isinstance(event_data['account'], str):
+>         return False
+>     if not isinstance(event_data['amount'], int):
+>         return False
+>
+>     # Check op is exactly "credit" or "debit"
+>     if event_data['op'] not in ['credit', 'debit']:
+>         return False
+>
+>     # Check amount is positive
+>     if event_data['amount'] <= 0:
+>         return False
+>
+>     # Check event_id is non-empty
+>     if len(event_data['event_id']) == 0:
+>         return False
+>
+>     # Check account is non-empty
+>     if len(event_data['account']) == 0:
+>         return False
+>
+>     return True
+>
+> def apply_event(balances, event):
+>     """Apply event to balances."""
+>     account = event['account']
+>     amount = event['amount']
+>     op = event['op']
+>
+>     if account not in balances:
+>         balances[account] = 0
+>
+>     if op == 'credit':
+>         balances[account] += amount
+>     else:  # debit
+>         balances[account] -= amount
+>
+> def recover_from_wal(applied_events):
+>     """Recover balances from WAL based on applied events."""
+>     balances = {}
+>     wal_entries = load_wal()
+>
+>     for event in wal_entries:
+>         event_id = event.get('event_id')
+>         if event_id and event_id in applied_events:
+>             apply_event(balances, event)
+>
+>     return balances
+>
+> def process_events():
+>     """Main event processing logic."""
+>     # Check if events directory exists
+>     if not EVENTS_DIR.exists():
+>         sys.exit(1)
+>
+>     # Load existing state
+>     applied_events = load_applied_events()
+>
+>     # Recover from WAL
+>     balances = recover_from_wal(applied_events)
+>
+>     # Get all event files in lexicographic order
+>     event_files = sorted([f for f in EVENTS_DIR.iterdir() if f.is_file()])
+>
+>     # Track event IDs seen in this run (for duplicate detection within this run)
+>     seen_event_ids = set(applied_events)
+>
+>     # Process each file in order
+>     for event_file in event_files:
+>         try:
+>             with open(event_file, 'r', encoding='utf-8') as f:
+>                 for line in f:
+>                     # Skip empty lines
+>                     if not line.strip():
+>                         continue
+>
+>                     # Try to parse JSON
+>                     try:
+>                         event = json.loads(line)
+>                     except (json.JSONDecodeError, ValueError):
+>                         # Invalid JSON - skip
+>                         continue
+>
+>                     # Validate event
+>                     if not validate_event(event):
+>                         continue
+>
+>                     event_id = event['event_id']
+>
+>                     # Check if already applied (duplicate)
+>                     if event_id in seen_event_ids:
+>                         continue
+>
+>                     # Mark as seen
+>                     seen_event_ids.add(event_id)
+>
+>                     # Write to WAL first
+>                     append_to_wal(event)
+>
+>                     # Apply to balances
+>                     apply_event(balances, event)
+>
+>                     # Mark as applied
+>                     applied_events.add(event_id)
+>                     save_applied_events(applied_events)
+>         except Exception:
+>             # Skip files that can't be read
+>             continue
+>
+>     # Save final balances
+>     save_balances(balances)
+>
+> if __name__ == '__main__':
+>     process_events()
+> LEDGER_EOF
+root@d8c84060402f:/app# chmod +x /app/ledger.py
+root@d8c84060402f:/app# python3 /app/ledger.py
+root@d8c84060402f:/app#

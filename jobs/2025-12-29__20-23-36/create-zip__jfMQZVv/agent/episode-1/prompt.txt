@@ -1,0 +1,164 @@
+Current terminal state:
+New Terminal Output:
+
+root@c87df0651d91:/app# python3 - << 'PY'
+> import os, stat, json, hashlib, zipfile
+> from pathlib import Path, PurePosixPath
+> from cryptography.hazmat.primitives import hashes, serialization
+> from cryptography.hazmat.primitives.asymmetric import padding, utils
+>
+> INPUT_DIR = '/data/input'
+> OUTPUT_DIR = '/app/output'
+> ARCHIVE_PATH = os.path.join(OUTPUT_DIR, 'archive.zip')
+> MANIFEST_PATH = os.path.join(OUTPUT_DIR, 'manifest.json')
+> SIG_PATH = os.path.join(OUTPUT_DIR, 'archive.sig')
+> PRIV_KEY_PATH = '/keys/private.pem'
+>
+> os.makedirs(OUTPUT_DIR, exist_ok=True)
+>
+> # Gather entries deterministically without following symlinks
+> entries = []  # list of {path, type, abs}
+>
+> def walk(abs_dir: str, rel_posix: str):
+>     try:
+>         with os.scandir(abs_dir) as it:
+>             # We don't rely on this ordering for determinism (we sort later), but it doesn't hurt
+>             for entry in it:
+>                 name = entry.name
+>                 rel_child = f"{rel_posix}/{name}" if rel_posix else name
+>                 abs_child = os.path.join(abs_dir, name)
+>                 try:
+>                     mode = os.lstat(abs_child).st_mode
+>                 except FileNotFoundError:
+>                     continue
+>                 if stat.S_ISLNK(mode):
+>                     entries.append({'path': rel_child, 'type': 'symlink', 'abs': abs_child})
+>                 elif stat.S_ISDIR(mode):
+>                     entries.append({'path': rel_child, 'type': 'directory', 'abs': abs_child})
+>                     walk(abs_child, rel_child)
+>                 elif stat.S_ISREG(mode):
+>                     entries.append({'path': rel_child, 'type': 'file', 'abs': abs_child})
+>                 else:
+>                     # Skip other special files
+>                     pass
+>     except FileNotFoundError:
+>         pass
+>
+> walk(INPUT_DIR, '')
+>
+> # Sort lexicographically by relative POSIX path
+> entries.sort(key=lambda e: e['path'])
+>
+> # Create deterministic ZIP
+> EPOCH = (1980, 1, 1, 0, 0, 0)
+>
+> def file_bytes_iter(path, chunk_size=1024 * 1024):
+>     with open(path, 'rb') as f:
+>         while True:
+>             b = f.read(chunk_size)
+>             if not b:
+>                 break
+>             yield b
+>
+> with zipfile.ZipFile(ARCHIVE_PATH, mode='w', compression=zipfile.ZIP_DEFLATED, compresslevel=9, strict_timestamps=True) as zf:
+>     for e in entries:
+>         rel = e['path']
+>         # enforce POSIX path in ZIP
+>         zip_name = str(PurePosixPath(rel))
+>         zinfo = zipfile.ZipInfo()
+>         if e['type'] == 'directory':
+>             if not zip_name.endswith('/'):
+>                 zip_name += '/'
+>         zinfo.filename = zip_name
+>         zinfo.date_time = EPOCH
+>         zinfo.create_system = 3  # Unix
+>         zinfo.extra = b""  # minimal extra fields
+>         zinfo.flag_bits = 0x800  # UTF-8
+>         if e['type'] == 'file':
+>             mode = 0o100644
+>             zinfo.compress_type = zipfile.ZIP_DEFLATED
+>             zinfo.external_attr = (mode << 16)
+>             # Read full content for writestr
+>             data = b''.join(file_bytes_iter(e['abs']))
+>             zf.writestr(zinfo, data)
+>         elif e['type'] == 'directory':
+>             mode = 0o040755
+>             zinfo.compress_type = zipfile.ZIP_STORED
+>             # DOS directory attribute bit in lower 16 bits for compatibility
+>             zinfo.external_attr = (mode << 16) | 0x10
+>             zf.writestr(zinfo, b'')
+>         else:  # symlink
+>             mode = 0o120777
+>             zinfo.compress_type = zipfile.ZIP_STORED
+>             zinfo.external_attr = (mode << 16)
+>             target = os.readlink(e['abs'])
+>             zf.writestr(zinfo, target.encode('utf-8'))
+>
+> # Compute archive hash (and reuse digest for signature)
+> archive_sha256 = hashlib.sha256()
+> for b in file_bytes_iter(ARCHIVE_PATH):
+>     archive_sha256.update(b)
+> archive_digest = archive_sha256.digest()
+> archive_hash_hex = archive_sha256.hexdigest()
+>
+> # Build manifest paths array
+> paths_manifest = []
+> for e in entries:
+>     item = {
+>         'path': str(PurePosixPath(e['path'])),
+>         'type': e['type']
+>     }
+>     if e['type'] == 'file':
+>         item['permissions'] = '0644'
+>         h = hashlib.sha256()
+>         for b in file_bytes_iter(e['abs']):
+>             h.update(b)
+>         item['sha256'] = h.hexdigest()
+>     elif e['type'] == 'directory':
+>         item['permissions'] = '0755'
+>     else:  # symlink
+>         item['permissions'] = 'lrwxrwxrwx'
+>         item['target'] = os.readlink(e['abs'])
+>     paths_manifest.append(item)
+>
+> # Write manifest deterministically
+> manifest = {
+>     'archive_hash': archive_hash_hex,
+>     'paths': paths_manifest
+> }
+> with open(MANIFEST_PATH, 'w', encoding='utf-8') as f:
+>     json.dump(manifest, f, indent=2, sort_keys=True, ensure_ascii=False)
+>     f.write('\n')
+>
+> # Sign the SHA256 digest of the archive using RSA-PSS SHA256
+> with open(PRIV_KEY_PATH, 'rb') as f:
+>     private_key = serialization.load_pem_private_key(f.read(), password=None)
+>
+> signature = private_key.sign(
+>     archive_digest,
+>     padding.PSS(
+>         mgf=padding.MGF1(hashes.SHA256()),
+>         salt_length=padding.PSS.MAX_LENGTH
+>     ),
+>     utils.Prehashed(hashes.SHA256())
+> )
+>
+> with open(SIG_PATH, 'wb') as f:
+>     f.write(signature)
+>
+> print('Created:', ARCHIVE_PATH)
+> print('Created:', MANIFEST_PATH)
+> print('Created:', SIG_PATH)
+> PY
+Created: /app/output/archive.zip
+Created: /app/output/manifest.json
+Created: /app/output/archive.sig
+root@c87df0651d91:/app# ls -l /app/output
+total 12
+-rw-r--r-- 1 root root 256 Dec 29 14:56 archive.sig
+-rw-r--r-- 1 root root  22 Dec 29 14:56 archive.zip
+-rw-r--r-- 1 root root 104 Dec 29 14:56 manifest.json
+root@c87df0651d91:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

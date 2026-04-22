@@ -1,0 +1,176 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 17,
+            "passed": 16,
+            "failed": 1,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767019492.402433,
+            "stop": 1767019492.4667728
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_archive_exists",
+                "status": "passed",
+                "duration": 0.0004141249810345471,
+                "start": 1767019492.4495535,
+                "stop": 1767019492.4501634,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_exists",
+                "status": "passed",
+                "duration": 0.0001739159633871168,
+                "start": 1767019492.4502604,
+                "stop": 1767019492.4505007,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_signature_exists",
+                "status": "passed",
+                "duration": 0.0001430409902241081,
+                "start": 1767019492.4505708,
+                "stop": 1767019492.4507706,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_valid_json",
+                "status": "passed",
+                "duration": 0.00016012502601370215,
+                "start": 1767019492.4508555,
+                "stop": 1767019492.451069,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_archive_hash_matches_manifest",
+                "status": "passed",
+                "duration": 0.0001814159913919866,
+                "start": 1767019492.4511318,
+                "stop": 1767019492.451373,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_archive_deterministic",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00031379100983031094,
+                "start": 1767019492.4514349,
+                "stop": 1767019492.45943,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_archive_deterministic():\n        \"\"\"Test that the archive is byte-for-byte deterministic by checking consistency.\"\"\"\n        archive_path = Path(\"/app/output/archive.zip\")\n    \n        # Read archive\n        with open(archive_path, \"rb\") as f:\n            archive_data = f.read()\n    \n        # Archive should not be empty\n        assert len(archive_data) > 0, \"Archive is empty\"\n    \n        # Archive should be valid ZIP\n        try:\n            with zipfile.ZipFile(archive_path, 'r') as zf:\n                # Should be able to read the ZIP\n                file_list = zf.namelist()\n>               assert len(file_list) > 0, \"Archive contains no files\"\nE               AssertionError: Archive contains no files\nE               assert 0 > 0\nE                +  where 0 = len([])\n\n/tests/test_outputs.py:86: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_archive_file_ordering",
+                "status": "passed",
+                "duration": 0.00036045900196768343,
+                "start": 1767019492.4595447,
+                "stop": 1767019492.4599724,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_paths_match_archive",
+                "status": "passed",
+                "duration": 0.0017864159890450537,
+                "start": 1767019492.460329,
+                "stop": 1767019492.462417,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_file_hashes",
+                "status": "passed",
+                "duration": 0.00023345803492702544,
+                "start": 1767019492.4625282,
+                "stop": 1767019492.4628243,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_permissions",
+                "status": "passed",
+                "duration": 0.00014329300029203296,
+                "start": 1767019492.4628983,
+                "stop": 1767019492.4630969,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_symlink_targets",
+                "status": "passed",
+                "duration": 0.00042133399983868003,
+                "start": 1767019492.4632008,
+                "stop": 1767019492.4639096,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_signature_verifies",
+                "status": "passed",
+                "duration": 0.0012072090175934136,
+                "start": 1767019492.4639957,
+                "stop": 1767019492.4652808,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_archive_contains_all_input_files",
+                "status": "passed",
+                "duration": 0.0002058320096693933,
+                "start": 1767019492.4653654,
+                "stop": 1767019492.4656339,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_archive_timestamps_normalized",
+                "status": "passed",
+                "duration": 0.0001566259888932109,
+                "start": 1767019492.4657114,
+                "stop": 1767019492.465921,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_archive_no_extra_fields",
+                "status": "passed",
+                "duration": 0.00013116697664372623,
+                "start": 1767019492.465983,
+                "stop": 1767019492.4661639,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_manifest_lexicographically_ordered",
+                "status": "passed",
+                "duration": 0.0001365409989375621,
+                "start": 1767019492.4662223,
+                "stop": 1767019492.4664135,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_output_directory_structure",
+                "status": "passed",
+                "duration": 0.00016362499445676804,
+                "start": 1767019492.466476,
+                "stop": 1767019492.4666865,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

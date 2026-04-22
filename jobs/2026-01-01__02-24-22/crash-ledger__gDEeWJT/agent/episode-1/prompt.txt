@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# ls -la /data/events/ | head -30
+total 84
+drwxr-xr-x 1 root root 4096 Dec 31 20:50 .
+drwxr-xr-x 1 root root 4096 Dec 31 20:50 ..
+-rw-r--r-- 1 root root  603 Dec 31 20:50 boundaries.ndjson
+-rw-r--r-- 1 root root 1237 Dec 31 20:50 complex.ndjson
+-rw-r--r-- 1 root root  645 Dec 31 20:50 consolidation.ndjson
+-rw-r--r-- 1 root root  878 Dec 31 20:50 duplicate_stress.ndjson
+-rw-r--r-- 1 root root    0 Dec 31 20:50 empty.ndjson
+-rw-r--r-- 1 root root  297 Dec 31 20:50 events1.ndjson
+-rw-r--r-- 1 root root  365 Dec 31 20:50 events2.ndjson
+-rw-r--r-- 1 root root  517 Dec 31 20:50 events3.ndjson
+-rw-r--r-- 1 root root  595 Dec 31 20:50 events4.ndjson
+-rw-r--r-- 1 root root  935 Dec 31 20:50 events5.ndjson
+-rw-r--r-- 1 root root  526 Dec 31 20:50 events6.ndjson
+-rw-r--r-- 1 root root  523 Dec 31 20:50 events7.ndjson
+-rw-r--r-- 1 root root  676 Dec 31 20:50 events8.ndjson
+-rw-r--r-- 1 root root  989 Dec 31 20:50 final.ndjson
+-rw-r--r-- 1 root root  397 Dec 31 20:50 incomplete.ndjson
+-rw-r--r-- 1 root root  641 Dec 31 20:50 interleaved.ndjson
+-rw-r--r-- 1 root root  491 Dec 31 20:50 invalid.ndjson
+-rw-r--r-- 1 root root  492 Dec 31 20:50 long_names.ndjson
+-rw-r--r-- 1 root root  567 Dec 31 20:50 special_chars.ndjson
+root@d8c84060402f:/app# ls -la /app/output/
+total 8
+drwxr-xr-x 2 root root 4096 Dec 31 20:50 .
+drwxr-xr-x 1 root root 4096 Dec 31 20:50 ..
+root@d8c84060402f:/app# wc -l /data/events/*.ndjson 2>/dev/null | tail -5
+    8 /data/events/interleaved.ndjson
+    8 /data/events/invalid.ndjson
+    4 /data/events/long_names.ndjson
+    6 /data/events/special_chars.ndjson
+  145 total
+root@d8c84060402f:/app#
+
+
+
+
+
+

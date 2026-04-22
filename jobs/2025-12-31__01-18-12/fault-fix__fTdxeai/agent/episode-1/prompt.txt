@@ -1,0 +1,277 @@
+New Terminal Output:
+
+root@271d6c8f591c:/app# cat > /app/snapshot_sm.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import errno
+> from typing import Dict, Tuple, List, Set
+>
+> DATA_DIR = "/data/commands"
+> OUTPUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUTPUT_DIR, "commands.wal")
+> SNAP_DIR = os.path.join(OUTPUT_DIR, "snapshots")
+> CURRENT_PATH = os.path.join(OUTPUT_DIR, "CURRENT")
+> APPLIED_IDX = os.path.join(OUTPUT_DIR, "applied.idx")
+>
+> # ---------- Utilities for durable/atomic filesystem ops ----------
+>
+> def fsync_path(path: str) -> None:
+>     fd = os.open(path, os.O_RDONLY)
+>     try:
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>
+> def fsync_dir(dirpath: str) -> None:
+>     fd = os.open(dirpath, os.O_RDONLY)
+>     try:
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>
+> def atomic_write_bytes(path: str, data: bytes) -> None:
+>     d = os.path.dirname(path)
+>     tmp = path + ".tmp"
+>     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+>     try:
+>         os.write(fd, data)
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>     os.replace(tmp, path)
+>     # fsync containing directory to persist rename
+>     fsync_dir(d)
+>
+ > def atomic_write_json(path: str, obj) -> None:
+>     # Deterministic JSON: UTF-8, sorted keys, no spaces
+>     data = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8") + b"\n"
+>     atomic_write_bytes(path, data)
+>
+ > # ---------- WAL handling ----------
+>
+> def read_wal_lines(path: str) -> List[bytes]:
+stderr>     if not os.path.exists(path):
+>         return []
+  >     with open(path, 'rb') as f:
+:>         data = f.read()
+>     if not data:
+int(f"Skipping>         return []
+>     # Only accept complete lines ending with \n to detect/ignore truncated tail
+
+ >     if data[-1:] != b"\n":
+>         last_nl = data.rfind(b"\n")
+>         if last_nl == -1:
+>             # Entire file is partial/corrupt; ignore all
+>             return []
+>         data = data[:last_nl+1]
+>     # Split into lines including newline stripped
+>     lines = data.split(b"\n")
+>     # Last split element after trailing newline is b''; drop it
+>     if lines and lines[-1] == b"":
+n>         lines.pop()
+>     return lines
+eld (fp, >
+>
+i> def parse_wal_records(lines: List[bytes]) -> List[Dict]:
+>     records = []
+>     for i, line in enumerate(lines, 1):
+>         try:
+>             rec = json.loads(line.decode('utf-8'))
+>             # Validate required fields and types
+ha>             if not isinstance(rec, dict):
+>                 raise ValueError("record not object")
+>             cmd_id = rec.get('cmd_id')
+i>             key = rec.get('key')
+>             op = rec.get('op')
+>             value = rec.get('value')
+>             if not isinstance(cmd_id, str):
+>                 raise ValueError("cmd_id missing/invalid")
+>             if not isinstance(key, str):
+>                 raise ValueError("key missing/invalid")
+>             if op not in ("set", "add"):
+>                 raise ValueError("op invalid")
+>             if not isinstance(value, int) or isinstance(value, bool):
+>                 raise ValueError("value invalid")
+>             records.append({"cmd_id": cmd_id, "key": key, "op": op, "value": value})
+>         except Exception as e:
+>             print(f"WAL corrupted record at line {i}: {e}; skipping", file=sys.stderr)
+>             continue
+>     return records
+>
+>
+ (> def append_wal_records(path: str, recs: List[Dict]) -> None:
+s >     if not recs:
+>         return
+>     # Open with O_APPEND to ensure appends; writes are single os.write calls per record
+>     fd = os.open(path, os.O_WRONLY | os.O_APPEND)
+>     try:
+>         for rec in recs:
+e =>             line = json.dumps(rec, sort_keys=True, separators=(",", ":")).encode('utf-8') + b"\n"
+ve>             # Single write syscall to minimize risk of torn record
+>             os.write(fd, line)
+>         os.fsync(fd)  # durable
+>     finally:
+>         os.close(fd)
+>
+er> # ---------- Command files scanning ----------
+(ne>
+> def list_command_files() -> List[str]:
+>     if not os.path.exists(DATA_DIR) or not os.path.isdir(DATA_DIR):
+t>         print("/data/commands/ does not exist", file=sys.stderr)
+>         sys.exit(1)
+>     files = []
+>     for name in os.listdir(DATA_DIR):
+>         p = os.path.join(DATA_DIR, name)
+ve(os.pa>         if os.path.isfile(p):
+>             files.append(p)
+>     files.sort()  # deterministic order
+ pass
+            os.>     return files
+>
+>
+> def iter_valid_commands(files: List[str]):
+>     # Yields tuples: (filepath, line_no, command_dict)
+>     for fp in files:
+ os.path.join(tmp_dir, '>         try:
+>             with open(fp, 'rb') as f:
+>                 line_no = 0
+>                 for raw in f:
+>                     line_no += 1
+>                     try:
+>                         s = raw.decode('utf-8')
+>                     except UnicodeDecodeError:
+>                         print(f"Sk
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+('utf-8') + b"\n"
+>     fd = os.open(state_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+>     try:
+>         os.write(fd, data)
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>     # fsync tmp dir to persist file creation
+>     fsync_dir(tmp_dir)
+>     # Atomically publish directory
+>     os.replace(tmp_dir, ver_dir)
+>     fsync_dir(SNAP_DIR)
+>     # Update CURRENT atomically
+>     atomic_write_bytes(CURRENT_PATH, str(next_ver).encode('utf-8') + b"\n")
+>     return next_ver
+>
+> # ---------- State replay ----------
+>
+> def replay_state(records: List[Dict]) -> Tuple[Dict[str, int], List[str]]:
+>     state: Dict[str, int] = {}
+>     seen: Set[str] = set()
+>     applied_order: List[str] = []
+>     for rec in records:
+>         cid = rec['cmd_id']
+>         if cid in seen:
+>             continue
+>         seen.add(cid)
+>         applied_order.append(cid)
+>         key = rec['key']
+>         op = rec['op']
+>         val = rec['value']
+>         if op == 'set':
+>             state[key] = val
+>         elif op == 'add':
+>             state[key] = state.get(key, 0) + val
+>     return state, applied_order
+>
+> # ---------- Main pipeline ----------
+>
+> def ensure_output_dirs():
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>     os.makedirs(SNAP_DIR, exist_ok=True)
+>
+>
+> def main():
+>     ensure_output_dirs()
+>
+>     files = list_command_files()
+>
+>     # Read existing WAL
+>     wal_lines = read_wal_lines(WAL_PATH)
+>     wal_records = parse_wal_records(wal_lines)
+>     wal_cmd_ids: Set[str] = set()
+>     for r in wal_records:
+>         if r['cmd_id'] not in wal_cmd_ids:
+>             wal_cmd_ids.add(r['cmd_id'])
+>         # duplicates in WAL are tolerated but ignored on replay
+>
+>     # Collect first occurrences from input deterministically
+>     first_occurrence: Dict[str, Tuple[Tuple[str, int], Dict]] = {}
+>     for fp, line_no, cmd in iter_valid_commands(files):
+>         cid = cmd['cmd_id']
+>         order_key = (fp, line_no)
+>         if cid not in first_occurrence:
+>             first_occurrence[cid] = (order_key, cmd)
+>         else:
+>             # keep earliest by order_key
+>             if order_key < first_occurrence[cid][0]:
+>                 first_occurrence[cid] = (order_key, cmd)
+>
+>     # Determine new records to append (those not already in WAL)
+>     to_append: List[Tuple[Tuple[str, int], Dict]] = []
+>     for cid, (okey, cmd) in first_occurrence.items():
+>         if cid not in wal_cmd_ids:
+>             to_append.append((okey, cmd))
+>     # Deterministic order by (filepath, line_no)
+>     to_append.sort(key=lambda x: x[0])
+>
+>     # If WAL doesn't exist, create it exclusively to avoid races; otherwise ensure it exists
+>     if not os.path.exists(WAL_PATH):
+>         # Create empty WAL file atomically to claim it
+>         try:
+>             fd = os.open(WAL_PATH, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+>             os.close(fd)
+>             fsync_dir(OUTPUT_DIR)
+>         except FileExistsError:
+>             pass
+>
+>     # Append new records
+>     new_recs = [cmd for _, cmd in to_append]
+>     append_wal_records(WAL_PATH, new_recs)
+>
+>     # Re-read WAL to build exact applied order and state
+>     wal_lines2 = read_wal_lines(WAL_PATH)
+>     wal_records2 = parse_wal_records(wal_lines2)
+>
+>     state, applied_order = replay_state(wal_records2)
+>
+>     # Write applied.idx deterministically (one cmd_id per line in WAL replay order, no duplicates)
+>     applied_bytes = ("\n".join(applied_order) + ("\n" if applied_order or True else "")).encode('utf-8')
+>     atomic_write_bytes(APPLIED_IDX, applied_bytes)
+>
+>     # Snapshot handling: if CURRENT points to identical state, keep it, else publish next version
+>     current_ver, current_state = read_current_snapshot_state()
+>     if state == current_state and current_ver != 0:
+>         # Nothing to do
+>         return 0
+>     # Determine baseline version to increment from (use current_ver if valid, else 0)
+>     new_ver = publish_snapshot(state, current_ver if current_ver >= 0 else 0)
+>     return 0
+>
+> if __name__ == '__main__':
+>     sys.exit(main())
+> PY
+root@271d6c8f591c:/app# python3 /app/snapshot_sm.py
+/data/commands/ does not exist
+root@271d6c8f591c:/app# ls -la /app/output
+total 12
+drwxr-xr-x 3 root root 4096 Dec 30 19:51 .
+drwxr-xr-x 1 root root 4096 Dec 30 19:51 ..
+drwxr-xr-x 2 root root 4096 Dec 30 19:51 snapshots
+root@271d6c8f591c:/app# echo 'WAL preview:' && head -n 5 /app/output/commands.wal || true
+WAL preview:
+head: cannot open '/app/output/commands.wal' for reading: No such file or directory
+root@271d6c8f591c:/app# echo 'Applied index:' && head -n 5 /app/output/applied.idx || true
+Applied index:
+head: cannot open '/app/output/applied.idx' for reading: No such file or directory
+root@271d6c8f591c:/app# echo 'CURRENT:' && cat /app/output/CURRENT && echo && echo 'Snapshot tree:' && find /app/output/snapshots -maxdepth 2 -type f -print
+CURRENT:
+cat: /app/output/CURRENT: No such file or directory
+root@271d6c8f591c:/app#

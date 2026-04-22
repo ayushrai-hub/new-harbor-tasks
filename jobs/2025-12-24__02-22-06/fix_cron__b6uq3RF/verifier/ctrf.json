@@ -1,0 +1,98 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 8,
+            "passed": 6,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766523139.3677108,
+            "stop": 1766523140.7816896
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0008538749998479034,
+                "start": 1766523139.8330498,
+                "stop": 1766523139.834234,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_creates_backup",
+                "status": "passed",
+                "duration": 0.23124891699990258,
+                "start": 1766523139.8346114,
+                "stop": 1766523140.066298,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_is_valid_gzip",
+                "status": "passed",
+                "duration": 0.012251501000037024,
+                "start": 1766523140.0668173,
+                "stop": 1766523140.0793085,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_logs_created_and_meaningful",
+                "status": "passed",
+                "duration": 0.012245417000258385,
+                "start": 1766523140.0794952,
+                "stop": 1766523140.091968,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0335282490004829,
+                "start": 1766523140.092194,
+                "stop": 1766523140.165074,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_multiple_runs_create_unique_files():\n        cleanup()\n    \n        for _ in range(3):\n            run_cron_job()\n    \n        backups = list(BACKUP_DIR.glob(\"*.sql.gz\"))\n        names = [b.name for b in backups]\n    \n>       assert len(backups) == 3\nE       AssertionError: assert 1 == 3\nE        +  where 1 = len([PosixPath('/backups/mysql/backup_20251223_205220.sql.gz')])\n\n/tests/test_outputs.py:122: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_locking_allows_only_one_backup",
+                "status": "passed",
+                "duration": 0.5555175829999826,
+                "start": 1766523140.1654973,
+                "stop": 1766523140.7240055,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_failure_is_logged_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.04451108300008855,
+                "start": 1766523140.7287755,
+                "stop": 1766523140.7800095,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_failure_is_logged_and_no_backup_created():\n        cleanup()\n    \n        # Temporarily break mysqldump input\n        backup_sql = MOCK_SQL.with_suffix(\".bak\")\n        MOCK_SQL.rename(backup_sql)\n    \n        try:\n            run_cron_job()\n    \n            backups = list(BACKUP_DIR.glob(\"*.sql.gz\"))\n>           assert backups == []\nE           AssertionError: assert [PosixPath('/...5220.sql.gz')] == []\nE             \nE             Left contains one more item: PosixPath('/backups/mysql/backup_20251223_205220.sql.gz')\nE             Use -v to get more diff\n\n/tests/test_outputs.py:163: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration",
+                "status": "passed",
+                "duration": 0.0004928329999529524,
+                "start": 1766523140.7801259,
+                "stop": 1766523140.7807493,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

@@ -1,0 +1,29 @@
+New Terminal Output:
+
+root@3c20fb64fd12:/app# od -c /app/output.txt | head -5
+0000000   1   0   |   r   0   0   1   |   v   a   u   l   t   _   a   |
+0000020   O   P   E   N   |   0  \n   1   0   |   r   0   0   2   |   v
+0000040   a   u   l   t   _   b   |   O   P   E   N   |   0  \n   1   0
+0000060   |   r   0   0   3   |   v   a   u   l   t   _   c   |   O   P
+0000100   E   N   |   0  \n   2   0   |   r   0   0   4   |   v   a   u
+od: write error
+od: write error: Broken pipe
+root@3c20fb64fd12:/app# tail -1 /app/output.txt | od -c
+0000000   1   1   2   1   |   r   e   p   a   i   r   -   c   l   o   s
+0000020   e   -   x   f   e   r   _   t   g   t   _   c   l   a   m   p
+0000040   |   x   f   e   r   _   t   g   t   _   c   l   a   m   p   |
+0000060   C   L   O   S   E   |   9   5  \n
+0000071
+root@3c20fb64fd12:/app# echo "Output validation complete. Summary:"
+Output validation complete. Summary:
+root@3c20fb64fd12:/app# echo "Total lines: $(wc -l < /app/output.txt)"
+Total lines: 60
+root@3c20fb64fd12:/app# echo "All lines have 5 fields: $(awk -F'|' 'NF==5' /app/output.txt | wc -l)"
+All lines have 5 fields: 60
+root@3c20fb64fd12:/app# echo "No ASSERT operations: $(grep -c ASSERT /app/output.txt || echo 0)"
+No ASSERT operations: 0
+0
+root@3c20fb64fd12:/app# echo "No transaction markers: $(grep -c ':' /app/output.txt || echo 0)"
+No transaction markers: 0
+0
+root@3c20fb64fd12:/app#

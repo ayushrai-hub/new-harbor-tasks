@@ -1,0 +1,38 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# cat /var/log/mysql-backup/backup_20251224_180237_320057180.log
+Starting MySQL backup at Wed Dec 24 18:02:37 UTC 2025
+mysqldump: error: Cannot find database file
+root@fd4bcc41208d:/app# ls -la /tmp/mysql-backup.lock
+-rw-r--r-- 1 root root 0 Dec 24 18:02 /tmp/mysql-backup.lock
+root@fd4bcc41208d:/app# cat /usr/local/bin/mysql_backup.sh | head -20
+#!/bin/bash
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S_%N)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+# Ensure directories exist with proper permissions
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$LOG_DIR"
+
+# Acquire exclusive lock to prevent concurrent executions
+root@fd4bcc41208d:/app# echo "Final verification - simulating actual cron execution..."
+Final verification - simulating actual cron execution...
+root@fd4bcc41208d:/app# su -c '/usr/local/bin/mysql_backup.sh' root
+root@fd4bcc41208d:/app# echo "Exit code: $?"
+Exit code: 0
+root@fd4bcc41208d:/app# ls /backups/mysql/*.sql.gz | wc -l
+7
+root@fd4bcc41208d:/app# echo "All validations complete. Checking final state..."
+All validations complete. Checking final state...
+root@fd4bcc41208d:/app#

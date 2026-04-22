@@ -1,0 +1,305 @@
+New Terminal Output:
+
+root@6c2f1e1e2f3e:/app# cat > /app/build_archive.py << 'SCRIPT_EOF'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import hashlib
+> import zipfile
+> import zlib
+> from pathlib import Path
+> from datetime import datetime
+> from unicodedata import normalize
+> from cryptography.hazmat.primitives import hashes, serialization
+> from cryptography.hazmat.primitives.asymmetric import padding
+> from cryptography.hazmat.backends import default_backend
+>
+> # Constants
+> INPUT_DIR = Path('/data/input')
+> OUTPUT_DIR = Path('/app/output')
+> ARCHIVE_PATH = OUTPUT_DIR / 'archive.zip'
+> MANIFEST_PATH = OUTPUT_DIR / 'manifest.json'
+> SIGNATURE_PATH = OUTPUT_DIR / 'archive.sig'
+> VERIFICATION_PATH = OUTPUT_DIR / 'verification.json'
+> PRIVATE_KEY_PATH = Path('/keys/private.pem')
+me => PUBLIC_KEY_PATH = Path('/keys/public.pem')
+>
+> # ZIP epoch timestamp (1980-01-01 00:00:00)
+> ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
+>
+o> def normalize_path(path):
+>     """Normalize path to UTF-8 NFC and use forward slashes."""
+>     return normalize('NFC', str(path).replace('\\', '/'))
+>
+> def calculate_sha256(file_path):
+>     """Calculate SHA256 hash of a file."""
+>     sha256 = hashlib.sha256()
+>     with open(file_path, 'rb') as f:
+>         for chunk in iter(lambda: f.read(65536), b''):
+>             sha256.update(chunk)
+   with open(abs_pat>     return sha256.hexdigest()
+>
+> def calculate_crc32(file_path):
+>     """Calculate CRC32 checksum of a file."""
+>     crc = 0
+>     with open(file_path, 'rb') as f:
+>         for chunk in iter(lambda: f.read(65536), b''):
+>             crc = zlib.crc32(chunk, crc)
+ive_c>     return format(crc & 0xffffffff, '08x')
+>
+> def calculate_crc32_bytes(data):
+>     """Calculate CRC32 checksum of bytes."""
+0,>     crc = zlib.crc32(data) & 0xffffffff
+}
+    >     return format(crc, '08x')
+>
+
+    # Track duplicates
+    has> def collect_paths():
+>     """Collect all paths from input directory with metadata."""
+>     paths = []
+>
+>     if not INPUT_DIR.exists():
+>         return paths
+>
+  path>     # Walk the directory tree
+>     for root, dirs, files in os.walk(INPUT_DIR, topdown=True):
+>         root_path = Path(root)
+>         rel_root = root_path.relative_to(INPUT_DIR)
+>
+>         # Sort for deterministic order
+>         dirs.sort()
+>         files.sort()
+>
+>         # Add directories
+           sha>         for d in dirs:
+(>             dir_path = root_path / d
+>             rel_path = dir_path.relative_to(INPUT_DIR)
+>             norm_path = normalize_path(rel_path)
+>
+   e>             paths.append({
+_size
+  >                 'abs_path': dir_path,
+>                 'rel_path': norm_path,
+>                 'type': 'directory',
+>                 'is_symlink': dir_path.is_symlink()
+>             })
+t>
+>         # Add files
+essed_size'] = zinfo>         for f in files:
+>             file_path = root_path / f
+>             rel_path = file_path.relative_to(INPUT_DIR)
+_si>             norm_path = normalize_path(rel_path)
+>
+>             if file_path.is_symlink():
+>                 paths.append({
+dup>                     'abs_path': file_path,
+>                     'rel_path': norm_path,
+=>                     'type': 'symlink',
+se:>                     'is_symlink': True
+>                 })
+= None
+            >             else:
+>                 paths.append({
+>                     'abs_path': file_path,
+>                     'rel_path': norm_path,
+>                     'type': 'file',
+>                     'is_symlink': False
+>                 })
+>
+>     # Sort lexicographically by relative path
+>     paths.sort(key=lambda x: x['rel_path'])
+ >
+     >     return paths
+>
+> def create_deterministic_archive(paths):
+s>     """Create a deterministic ZIP archive."""
+>     with zipfile.ZipFile(ARCHIVE_PATH, 'w', zipfile.ZIP_DEFLATED) as zf:
+  >         for path_info in paths:
+>             abs_path = path_info['abs_path']
+>             rel_path = path_info['rel_path']
+ >             path_type = path_info['type']
+>
+>             # Create ZipInfo
+>             if path_type == 'directory':
+>                 # Directories must end with /
+>                 zip_path = rel_path + '/'
+ir = >                 zinfo = zipfile.ZipInfo(zip_path)
+>                 zinfo.external_attr = (0o040755 << 16) | 0x10  # Directory flag
+>                 zinfo.compress_type = zipfile.ZIP_STORED
+>             elif path_type == 'symlink':
+>                 zip_path = rel_path
+>                 zinfo = zipfile.ZipInfo(zip_path)
+>                 zinfo.external_attr = 0o120777 << 16  # Symlink
+ntry['targ>                 zinfo.compress_type = zipfile.ZIP_STORED
+>             else:  # regular file
+>                 zip_path = rel_path
+>                 zinfo = zipfile.ZipInfo(zip_path)
+>                 file_size = abs_path.stat().st_size
+>                 zinfo.external_attr = 0o100644 << 16  # Regular file
+>                 # Use DEFLATED for files >= 64 bytes
+>                 if file_size >= 64:
+>              
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+():
+  >     """Sign the archive using RSA-PSS."""
+>     # Load private key
+V>     with open(PRIVATE_KEY_PATH, 'rb') as f:
+>         private_key = serialization.load_pem_private_key(
+>             f.read(),
+>             password=None,
+>             backend=default_backend()
+EOF
+>         )
+>
+>     # Calculate SHA256 of archive
+>     archive_hash = hashlib.sha256()
+>     with open(ARCHIVE_PATH, 'rb') as f:
+>         for chunk in iter(lambda: f.read(65536), b''):
+>             archive_hash.update(chunk)
+>
+>     # Sign using RSA-PSS
+>     signature = private_key.sign(
+>         archive_hash.digest(),
+>         padding.PSS(
+>             mgf=padding.MGF1(hashes.SHA256()),
+>             salt_length=padding.PSS.MAX_LENGTH
+>         ),
+>         hashes.SHA256()
+>     )
+>
+>     # Write signature
+>     with open(SIGNATURE_PATH, 'wb') as f:
+>         f.write(signature)
+>
+> def verify_all():
+>     """Verify archive, signature, and manifest."""
+>     verification = {
+>         'signature_valid': False,
+>         'archive_integrity': False,
+>         'manifest_consistency': False,
+>         'all_hashes_valid': False,
+>         'verification_timestamp': '1980-01-01T00:00:00Z'
+>     }
+>
+>     # Verify archive integrity
+>     try:
+>         with zipfile.ZipFile(ARCHIVE_PATH, 'r') as zf:
+>             if zf.testzip() is None:
+>                 verification['archive_integrity'] = True
+>     except:
+>         pass
+>
+>     # Verify signature
+>     try:
+>         with open(PUBLIC_KEY_PATH, 'rb') as f:
+>             public_key = serialization.load_pem_public_key(
+>                 f.read(),
+>                 backend=default_backend()
+>             )
+>
+>         with open(SIGNATURE_PATH, 'rb') as f:
+>             signature = f.read()
+>
+>         archive_hash = hashlib.sha256()
+>         with open(ARCHIVE_PATH, 'rb') as f:
+>             for chunk in iter(lambda: f.read(65536), b''):
+>                 archive_hash.update(chunk)
+>
+>         public_key.verify(
+>             signature,
+>             archive_hash.digest(),
+>             padding.PSS(
+>                 mgf=padding.MGF1(hashes.SHA256()),
+>                 salt_length=padding.PSS.MAX_LENGTH
+>             ),
+>             hashes.SHA256()
+>         )
+>         verification['signature_valid'] = True
+>     except:
+>         pass
+>
+>     # Verify manifest consistency
+>     try:
+>         with open(MANIFEST_PATH, 'r') as f:
+>             manifest = json.load(f)
+>
+>         # Check archive hash
+>         actual_hash = calculate_sha256(ARCHIVE_PATH)
+>         if manifest['archive_hash'] == actual_hash:
+>             # Check statistics
+>             with zipfile.ZipFile(ARCHIVE_PATH, 'r') as zf:
+>                 archive_entries = zf.namelist()
+>                 if len(manifest['paths']) == len(archive_entries):
+>                     verification['manifest_consistency'] = True
+>     except:
+>         pass
+>
+>     # Verify all hashes
+>     try:
+>         with open(MANIFEST_PATH, 'r') as f:
+>             manifest = json.load(f)
+>
+>         all_valid = True
+>         with zipfile.ZipFile(ARCHIVE_PATH, 'r') as zf:
+>             for entry in manifest['paths']:
+>                 if entry['type'] == 'file':
+>                     # Read from archive and verify hash
+>                     data = zf.read(entry['path'])
+>                     actual_hash = hashlib.sha256(data).hexdigest()
+>                     if actual_hash != entry['sha256']:
+>                         all_valid = False
+>                         break
+>
+>         verification['all_hashes_valid'] = all_valid
+>     except:
+>         pass
+>
+>     # Write verification file
+>     with open(VERIFICATION_PATH, 'w', encoding='utf-8') as f:
+>         json.dump(verification, f, indent=2, sort_keys=True)
+>         f.write('\n')
+>
+> def main():
+>     """Main execution."""
+>     print("Collecting paths from input directory...")
+>     paths = collect_paths()
+>     print(f"Found {len(paths)} entries")
+>
+>     print("Creating deterministic archive...")
+>     create_deterministic_archive(paths)
+>     print(f"Archive created: {ARCHIVE_PATH}")
+>
+>     print("Generating manifest...")
+>     generate_manifest(paths)
+>     print(f"Manifest created: {MANIFEST_PATH}")
+>
+>     print("Signing archive...")
+>     sign_archive()
+>     print(f"Signature created: {SIGNATURE_PATH}")
+>
+>     print("Verifying all outputs...")
+>     verify_all()
+>     print(f"Verification file created: {VERIFICATION_PATH}")
+>
+>     print("\nDone!")
+>
+> if __name__ == '__main__':
+>     main()
+> SCRIPT_EOF
+root@6c2f1e1e2f3e:/app# chmod +x /app/build_archive.py
+root@6c2f1e1e2f3e:/app# python3 /app/build_archive.py
+Collecting paths from input directory...
+Found 0 entries
+Creating deterministic archive...
+Archive created: /app/output/archive.zip
+Generating manifest...
+Manifest created: /app/output/manifest.json
+Signing archive...
+Signature created: /app/output/archive.sig
+Verifying all outputs...
+Verification file created: /app/output/verification.json
+
+Done!
+root@6c2f1e1e2f3e:/app#

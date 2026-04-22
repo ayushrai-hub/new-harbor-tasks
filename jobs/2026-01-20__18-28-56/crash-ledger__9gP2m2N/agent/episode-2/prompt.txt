@@ -1,0 +1,212 @@
+Current terminal state:
+New Terminal Output:
+
+root@20ab086cd5d1:/app# applypatch << 'PATCH'
+> *** Begin Patch
+> *** Update File: /app/ledger.py
+> @@
+> -from typing import Dict, Set, Optional
+> +from typing import Dict, Set, Optional, Tuple, Iterable
+> @@
+> -def read_text_file_lines(path: str) -> Optional[list]:
+> -    try:
+> -        with open(path, 'r', encoding='utf-8') as f:
+> -            return f.read().splitlines()
+> -    except FileNotFoundError:
+> -        return []
+> -    except Exception:
+> -        # Corrupted file: treat as empty per spec
+> -        return []
+> +def read_text_file_lines(path: str) -> Tuple[Iterable[str], bool]:
+> +    """Return (lines_iterable, ok_flag). ok_flag False if file missing/corrupted."""
+> +    try:
+-        return set()
+-    ids: Set[str] = set()
+-    for line in lines:
+-        s = line.rstrip("\n\r")
+-        if s:
+-            ids.add(s)
+-    return ids
++def load_applied_ids() -> Tuple[Set[str], bool]:
++    lines, ok = read_text_file_lines(IDX_PATH)
++    ids: Set[str] = set()
++    for line in lines:
++        s = line.rstrip("\n\r")
++        if s:
++            ids.add(s)
++    return ids, ok
+@@
+-def replay_balances_from_wal(applied_ids: Set[str]) -> Dict[str, int]:
++def replay_balances_from_wal(applied_ids: Set[str]) -> Dict[str, int]:
+     balances: Dict[str, int] = {}
+     try:
+         with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+             for raw in f:
+                 line = raw.rstrip("\n\r")
+                 if not line.strip():
+                     continue
+                 obj = parse_json_line(line)
+                 if obj is None:
+                     continue
+                 ev = validate_event(obj)
+                 if ev is None:
+                     continue
+                 if ev["event_id"] not in applied_ids:
+                     continue
+                 apply_event(balances, ev)
+     except FileNotFoundError:
+         pass
+     except Exception:
+         # Corrupted WAL: skip invalid lines as above; we've already guarded most errors
+         pass
+     return balances
++
++
++def reconstruct_from_wal() -> Tuple[Set[str], Dict[str, int]]:
++    """When applied_events.idx is missing/corrupted, reconstruct state from WAL.
++    Use first occurrence per event_id in WAL order. Skip invalid/corrupt lines.
++    """
++    balances: Dict[str, int] = {}
++    ids: Set[str] = set()
++    try:
++        with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
++            for raw in f:
++                line = raw.rstrip("\n\r")
++                if not line.strip():
++                    continue
++                obj = parse_json_line(line)
++                if obj is None:
++                    continue
++                ev = validate_event(obj)
++                if ev is None:
+> +        with open(path, 'r', encoding='utf-8') as f:
+> +            return f.read().splitlines(), True
+> +    except FileNotFoundError:
+_ids)
++        write_balances_j> +        return [], False
+> +    except Exception:
+> +        # Corrupted file: treat as empty per spec but mark not ok
+> +        return [], False
+> @@
+> -def load_applied_ids() -> Set[str]:
+> -    lines = read_text_file_lines(IDX_PATH)
+> -    if lines is None:
+> -        return set()
+> -    ids: Set[str] = set()
+> -    for line in lines:
+> -        s = line.rstrip("\n\r")
+> -        if s:
+> -            ids.add(s)
+> -    return ids
+> +def load_applied_ids() -> Tuple[Set[str], bool]:
+> +    lines, ok = read_text_file_lines(IDX_PATH)
+> +    ids: Set[str] = set()
+> +    for line in lines:
+> +        s = line.rstrip("\n\r")
+> +        if s:
+> +            ids.add(s)
+> +    return ids, ok
+> @@
+> -def replay_balances_from_wal(applied_ids: Set[str]) -> Dict[str, int]:
+> +def replay_balances_from_wal(applied_ids: Set[str]) -> Dict[str, int]:
+>      balances: Dict[str, int] = {}
+>      try:
+>          with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+>              for raw in f:
+>                  line = raw.rstrip("\n\r")
+>                  if not line.strip():
+>                      continue
+>                  obj = parse_json_line(line)
+>                  if obj is None:
+>                      continue
+>                  ev = validate_event(obj)
+>                  if ev is None:
+>                      continue
+>                  if ev["event_id"] not in applied_ids:
+>                      continue
+>                  apply_event(balances, ev)
+>      except FileNotFoundError:
+>          pass
+>      except Exception:
+>          # Corrupted WAL: skip invalid lines as above; we've already guarded most errors
+>          pass
+>      return balances
+> +
+> +
+> +def reconstruct_from_wal() -> Tuple[Set[str], Dict[str, int]]:
+> +    """When applied_events.idx is missing/corrupted, reconstruct state from WAL.
+> +    Use first occurrence per event_id in WAL order. Skip invalid/corrupt lines.
+> +    """
+> +    balances: Dict[str, int] = {}
+> +    ids: Set[str] = set()
+> +    try:
+> +        with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+> +            for raw in f:
+> +                line = raw.rstrip("\n\r")
+> +                if not line.strip():
+> +                    continue
+> +                obj = parse_json_line(line)
+> +                if obj is None:
+> +                    continue
+> +                ev = validate_event(obj)
+> +                if ev is None:
+> +                    continue
+> +                eid = ev["event_id"]
+> +                if eid in ids:
+> +                    continue
+> +                ids.add(eid)
+> +                apply_event(balances, ev)
+> +    except FileNotFoundError:
+> +        pass
+> +    except Exception:
+> +        # Best-effort; already skipping invalid lines
+> +        pass
+> +    return ids, balances
+> @@
+> -    # Recovery: load applied ids, load balances.json (ignored for rebuild), replay WAL
+> -    applied_ids = load_applied_ids()
+> -    # Load balances.json if exists and valid, then rebuild from WAL as per spec
+> -    balances = replay_balances_from_wal(applied_ids)
+> +    # Recovery: load applied ids; if missing/corrupted, reconstruct from WAL
+> +    applied_ids, idx_ok = load_applied_ids()
+> +    if not idx_ok:
+> +        applied_ids, balances = reconstruct_from_wal()
+> +        # Heal outputs to reflect recovered state
+> +        write_applied_idx(applied_ids)
+> +        write_balances_json(balances)
+> +    else:
+> +        balances = replay_balances_from_wal(applied_ids)
+> +        # Ensure balances.json matches the replayed state before processing new events
+> +        write_balances_json(balances)
+> @@
+> -    # If directory was empty and no accounts, ensure empty files exist deterministically
+> -    if not applied_ids and not balances:
+> -        # Ensure WAL file exists (may be empty)
+> -        if not os.path.exists(WAL_PATH):
+> -            atomic_write(WAL_PATH, b"")
+> -        write_applied_idx(applied_ids)
+> -        write_balances_json(balances)
+> +    # If directory was empty of valid events and no accounts, ensure empty files exist deterministically
+> +    if not applied_ids and not balances:
+> +        if not os.path.exists(WAL_PATH):
+> +            atomic_write(WAL_PATH, b"")
+> +        write_applied_idx(applied_ids)
+> +        write_balances_json(balances)
+> *** End Patch
+> PATCH
+bash: applypatch: command not found
+root@20ab086cd5d1:/app# python3 /app/ledger.py
+root@20ab086cd5d1:/app# ls -la /app/output && wc -l /app/output/ledger.log /app/output/applied_events.idx
+total 32
+drwxr-xr-x 1 root root 4096 Jan 20 13:01 .
+drwxr-xr-x 1 root root 4096 Jan 20 13:01 ..
+-rw-r--r-- 1 root root 1353 Jan 20 13:01 applied_events.idx
+-rw-r--r-- 1 root root  799 Jan 20 13:01 balances.json
+-rw-r--r-- 1 root root 9270 Jan 20 13:01 ledger.log
+  126 /app/output/ledger.log
+  126 /app/output/applied_events.idx
+  252 total
+root@20ab086cd5d1:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

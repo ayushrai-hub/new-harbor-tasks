@@ -1,0 +1,33 @@
+{
+    "id": "cbe640b3-20a6-4159-a48b-0e102a5b6670",
+    "started_at": "2025-12-30T03:48:57.031659",
+    "finished_at": "2025-12-30T03:55:24.282373",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 1,
+        "evals": {
+            "terminus-2__@anthropic-tbench-claude-sonnet-4-5-20250929__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "crash-ledger__fgBgsSa"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "crash-ledger__fgBgsSa"
+                    ]
+                }
+            }
+        }
+    }
+}

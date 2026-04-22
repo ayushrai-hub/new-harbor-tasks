@@ -1,0 +1,57 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# echo "Testing concurrent execution with explicit blocking..."
+Testing concurrent execution with explicit blocking...
+root@fd4bcc41208d:/app# (
+>   /usr/local/bin/mysql_backup.sh &
+>   PID1=$!
+>   sleep 0.5
+>   /usr/local/bin/mysql_backup.sh &
+>   PID2=$!
+>   wait $PID1 $PID2
+>   echo "Both processes completed"
+> )
+Both processes completed
+root@fd4bcc41208d:/app# echo "Verifying final configuration..."
+Verifying final configuration...
+root@fd4bcc41208d:/app# echo "=== Backup Script ==="
+=== Backup Script ===
+root@fd4bcc41208d:/app# head -15 /usr/local/bin/mysql_backup.sh
+#!/bin/bash
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S_%N)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+root@fd4bcc41208d:/app# echo "=== Cron Configuration ==="
+=== Cron Configuration ===
+root@fd4bcc41208d:/app# cat /etc/cron.d/mysql-backup
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@fd4bcc41208d:/app# echo "=== Recent Backups ==="
+=== Recent Backups ===
+root@fd4bcc41208d:/app# ls -lh /backups/mysql/ | tail -5
+-rw-r--r-- 1 root root  20 Dec 24 18:02 backup_20251224_180237_320057180.sql.gz
+-rw-r--r-- 1 root root 267 Dec 24 18:03 backup_20251224_180310_411002625.sql.gz
+-rw-r--r-- 1 root root 267 Dec 24 18:03 backup_20251224_180328_572833092.sql.gz
+-rw-r--r-- 1 root root 267 Dec 24 18:04 backup_20251224_180418_770143087.sql.gz
+-rw-r--r-- 1 root root 267 Dec 24 18:04 backup_20251224_180419_274036421.sql.gz
+root@fd4bcc41208d:/app# echo "=== Backup Count ==="
+=== Backup Count ===
+root@fd4bcc41208d:/app# ls /backups/mysql/*.sql.gz 2>/dev/null | wc -l
+10
+root@fd4bcc41208d:/app# echo "=== All checks passed! System is ready. ==="
+=== All checks passed! System is ready. ===
+root@fd4bcc41208d:/app#

@@ -1,0 +1,11 @@
+New Terminal Output:
+
+root@9543df2cacdf:/app# cp /app/output/archive.zip /tmp/archive1.zip
+root@9543df2cacdf:/app# cp /app/output/manifest.json /tmp/manifest1.json
+root@9543df2cacdf:/app# python3 /app/build_archive.py
+Archive, manifest, and signature created successfully.
+root@9543df2cacdf:/app# diff /tmp/archive1.zip /app/output/archive.zip && echo 'Archives are identical'
+Archives are identical
+root@9543df2cacdf:/app# diff /tmp/manifest1.json /app/output/manifest.json && echo 'Manifests are identical (except signature may differ due to PSS randomness)'
+Manifests are identical (except signature may differ due to PSS randomness)
+root@9543df2cacdf:/app#

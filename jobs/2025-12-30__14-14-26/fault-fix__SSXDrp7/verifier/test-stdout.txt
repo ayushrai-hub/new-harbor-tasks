@@ -1,0 +1,433 @@
+Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [48.0 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 Packages [8693 kB]
+Get:5 http://deb.debian.org/debian bookworm-updates/main arm64 Packages [6936 B]
+Get:6 http://deb.debian.org/debian-security bookworm-security/main arm64 Packages [285 kB]
+Fetched 9239 kB in 3s (3027 kB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  krb5-locales libbrotli1 libcurl4 libgssapi-krb5-2 libk5crypto3 libkeyutils1
+  libkrb5-3 libkrb5support0 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+Suggested packages:
+  krb5-doc krb5-user libsasl2-modules-gssapi-mit
+  | libsasl2-modules-gssapi-heimdal libsasl2-modules-ldap libsasl2-modules-otp
+  libsasl2-modules-sql
+The following NEW packages will be installed:
+  curl krb5-locales libbrotli1 libcurl4 libgssapi-krb5-2 libk5crypto3
+  libkeyutils1 libkrb5-3 libkrb5support0 libldap-2.5-0 libldap-common
+  libnghttp2-14 libpsl5 librtmp1 libsasl2-2 libsasl2-modules
+  libsasl2-modules-db libssh2-1 publicsuffix
+0 upgraded, 19 newly installed, 0 to remove and 0 not upgraded.
+Need to get 2395 kB of archives.
+After this operation, 7442 kB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main arm64 krb5-locales all 1.20.1-2+deb12u4 [63.4 kB]
+Get:2 http://deb.debian.org/debian bookworm/main arm64 libbrotli1 arm64 1.0.9-2+b6 [269 kB]
+Get:3 http://deb.debian.org/debian bookworm/main arm64 libkrb5support0 arm64 1.20.1-2+deb12u4 [32.5 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 libk5crypto3 arm64 1.20.1-2+deb12u4 [80.2 kB]
+Get:5 http://deb.debian.org/debian bookworm/main arm64 libkeyutils1 arm64 1.6.3-2 [8844 B]
+Get:6 http://deb.debian.org/debian bookworm/main arm64 libkrb5-3 arm64 1.20.1-2+deb12u4 [314 kB]
+Get:7 http://deb.debian.org/debian bookworm/main arm64 libgssapi-krb5-2 arm64 1.20.1-2+deb12u4 [124 kB]
+Get:8 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules-db arm64 2.1.28+dfsg-10 [20.8 kB]
+Get:9 http://deb.debian.org/debian bookworm/main arm64 libsasl2-2 arm64 2.1.28+dfsg-10 [58.0 kB]
+Get:10 http://deb.debian.org/debian bookworm/main arm64 libldap-2.5-0 arm64 2.5.13+dfsg-5 [171 kB]
+Get:11 http://deb.debian.org/debian bookworm/main arm64 libnghttp2-14 arm64 1.52.0-1+deb12u2 [68.6 kB]
+Get:12 http://deb.debian.org/debian bookworm/main arm64 libpsl5 arm64 0.21.2-1 [58.6 kB]
+Get:13 http://deb.debian.org/debian bookworm/main arm64 librtmp1 arm64 2.4+20151223.gitfa8646d.1-2+b2 [59.4 kB]
+Get:14 http://deb.debian.org/debian bookworm/main arm64 libssh2-1 arm64 1.10.0-3+b1 [172 kB]
+Get:15 http://deb.debian.org/debian bookworm/main arm64 libcurl4 arm64 7.88.1-10+deb12u14 [367 kB]
+Get:16 http://deb.debian.org/debian bookworm/main arm64 curl arm64 7.88.1-10+deb12u14 [309 kB]
+Get:17 http://deb.debian.org/debian bookworm/main arm64 libldap-common all 2.5.13+dfsg-5 [29.3 kB]
+Get:18 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules arm64 2.1.28+dfsg-10 [63.1 kB]
+Get:19 http://deb.debian.org/debian bookworm/main arm64 publicsuffix all 20230209.2326-1 [126 kB]
+Fetched 2395 kB in 1s (4266 kB/s)
+Selecting previously unselected package krb5-locales.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6632 files and directories currently installed.)
+Preparing to unpack .../00-krb5-locales_1.20.1-2+deb12u4_all.deb ...
+Unpacking krb5-locales (1.20.1-2+deb12u4) ...
+Selecting previously unselected package libbrotli1:arm64.
+Preparing to unpack .../01-libbrotli1_1.0.9-2+b6_arm64.deb ...
+Unpacking libbrotli1:arm64 (1.0.9-2+b6) ...
+Selecting previously unselected package libkrb5support0:arm64.
+Preparing to unpack .../02-libkrb5support0_1.20.1-2+deb12u4_arm64.deb ...
+Unpacking libkrb5support0:arm64 (1.20.1-2+deb12u4) ...
+Selecting previously unselected package libk5crypto3:arm64.
+Preparing to unpack .../03-libk5crypto3_1.20.1-2+deb12u4_arm64.deb ...
+Unpacking libk5crypto3:arm64 (1.20.1-2+deb12u4) ...
+Selecting previously unselected package libkeyutils1:arm64.
+Preparing to unpack .../04-libkeyutils1_1.6.3-2_arm64.deb ...
+Unpacking libkeyutils1:arm64 (1.6.3-2) ...
+Selecting previously unselected package libkrb5-3:arm64.
+Preparing to unpack .../05-libkrb5-3_1.20.1-2+deb12u4_arm64.deb ...
+Unpacking libkrb5-3:arm64 (1.20.1-2+deb12u4) ...
+Selecting previously unselected package libgssapi-krb5-2:arm64.
+Preparing to unpack .../06-libgssapi-krb5-2_1.20.1-2+deb12u4_arm64.deb ...
+Unpacking libgssapi-krb5-2:arm64 (1.20.1-2+deb12u4) ...
+Selecting previously unselected package libsasl2-modules-db:arm64.
+Preparing to unpack .../07-libsasl2-modules-db_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libsasl2-2:arm64.
+Preparing to unpack .../08-libsasl2-2_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libldap-2.5-0:arm64.
+Preparing to unpack .../09-libldap-2.5-0_2.5.13+dfsg-5_arm64.deb ...
+Unpacking libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Selecting previously unselected package libnghttp2-14:arm64.
+Preparing to unpack .../10-libnghttp2-14_1.52.0-1+deb12u2_arm64.deb ...
+Unpacking libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Selecting previously unselected package libpsl5:arm64.
+Preparing to unpack .../11-libpsl5_0.21.2-1_arm64.deb ...
+Unpacking libpsl5:arm64 (0.21.2-1) ...
+Selecting previously unselected package librtmp1:arm64.
+Preparing to unpack .../12-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_arm64.deb ...
+Unpacking librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Selecting previously unselected package libssh2-1:arm64.
+Preparing to unpack .../13-libssh2-1_1.10.0-3+b1_arm64.deb ...
+Unpacking libssh2-1:arm64 (1.10.0-3+b1) ...
+Selecting previously unselected package libcurl4:arm64.
+Preparing to unpack .../14-libcurl4_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../15-curl_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking curl (7.88.1-10+deb12u14) ...
+Selecting previously unselected package libldap-common.
+Preparing to unpack .../16-libldap-common_2.5.13+dfsg-5_all.deb ...
+Unpacking libldap-common (2.5.13+dfsg-5) ...
+Selecting previously unselected package libsasl2-modules:arm64.
+Preparing to unpack .../17-libsasl2-modules_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package publicsuffix.
+Preparing to unpack .../18-publicsuffix_20230209.2326-1_all.deb ...
+Unpacking publicsuffix (20230209.2326-1) ...
+Setting up libkeyutils1:arm64 (1.6.3-2) ...
+Setting up libpsl5:arm64 (0.21.2-1) ...
+Setting up libbrotli1:arm64 (1.0.9-2+b6) ...
+Setting up libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Setting up libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Setting up krb5-locales (1.20.1-2+deb12u4) ...
+Setting up libldap-common (2.5.13+dfsg-5) ...
+Setting up libkrb5support0:arm64 (1.20.1-2+deb12u4) ...
+Setting up libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Setting up librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Setting up libk5crypto3:arm64 (1.20.1-2+deb12u4) ...
+Setting up libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Setting up libssh2-1:arm64 (1.10.0-3+b1) ...
+Setting up libkrb5-3:arm64 (1.20.1-2+deb12u4) ...
+Setting up publicsuffix (20230209.2326-1) ...
+Setting up libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Setting up libgssapi-krb5-2:arm64 (1.20.1-2+deb12u4) ...
+Setting up libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Setting up curl (7.88.1-10+deb12u14) ...
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything's installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 54 items
+
+../tests/test_outputs.py ............................................... [ 87%]
+F..F...                                                                  [100%]
+
+=================================== FAILURES ===================================
+________________ test_crash_during_snapshot_creation_simulation ________________
+
+version = 2
+
+    def load_snapshot(version: int) -> Optional[Dict[str, int]]:
+        """
+        Load snapshot at given version.
+    
+        Args:
+            version: Snapshot version number
+    
+        Returns:
+            dict: Key-value mapping from snapshot, or None if snapshot doesn't exist
+    
+        Raises:
+            AssertionError: If snapshot exists but is invalid
+        """
+        snapshot_dir = SNAPSHOTS_DIR / str(version)
+        if not snapshot_dir.exists():
+            return None
+    
+        assert snapshot_dir.is_dir(), (
+            f"Snapshot path {snapshot_dir} exists but is not a directory"
+        )
+    
+        # Look for state file (implementation may vary - check common names)
+        possible_names = ["state.json", "snapshot.json", "data.json", "state", "snapshot"]
+        state_file = None
+    
+        for name in possible_names:
+            candidate = snapshot_dir / name
+            if candidate.exists() and candidate.is_file():
+                state_file = candidate
+                break
+    
+        # If no standard name found, look for any JSON file
+        if state_file is None:
+            json_files = list(snapshot_dir.glob("*.json"))
+            if json_files:
+                state_file = json_files[0]
+    
+        if state_file is None:
+            # Snapshot directory exists but no state file found
+            return None
+    
+        try:
+            content = state_file.read_text(encoding='utf-8')
+>           state = json.loads(content)
+                    ^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/json/__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0xffffa827c6e0>
+s = '{"key1": 10, "key2": 20, "key3":', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 33 (char 32)
+
+/usr/local/lib/python3.13/json/decoder.py:363: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_crash_during_snapshot_creation_simulation():
+        """
+        DIRECTLY simulate crash during snapshot creation.
+    
+        Tests: Crash Consistency, Requirement 9, Requirement 10
+        Requirement 9: System may crash during snapshot construction
+        Requirement 10 Step 3: Discard unpublished or incomplete snapshots
+    
+        This test ACTUALLY creates incomplete snapshots to simulate crash.
+        """
+        if not SNAPSHOTS_DIR.exists():
+            return
+    
+        versions = get_all_snapshot_versions()
+        if len(versions) == 0:
+            return
+    
+        # Create an incomplete snapshot (simulate crash during creation)
+        max_version = max(versions)
+        incomplete_version = max_version + 1
+    
+        incomplete_snapshot_dir = SNAPSHOTS_DIR / str(incomplete_version)
+        incomplete_snapshot_dir.mkdir(exist_ok=True)
+    
+        # Create incomplete snapshot file (partial write)
+        incomplete_file = incomplete_snapshot_dir / "state.json"
+        incomplete_file.write_text('{"key1": 10, "key2": 20, "key3":')  # Incomplete JSON
+    
+        try:
+            # Verify incomplete snapshot is not used
+            current_version = load_current_snapshot_version()
+    
+            # CURRENT should not point to incomplete snapshot
+            assert current_version != incomplete_version, (
+                f"Crash simulation: CURRENT points to incomplete snapshot {incomplete_version}. "
+                f"Requirement 10 Step 3: Must discard unpublished or incomplete snapshots."
+            )
+    
+            # Incomplete snapshot should not be loadable
+>           incomplete_state = load_snapshot(incomplete_version)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:2343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+version = 2
+
+    def load_snapshot(version: int) -> Optional[Dict[str, int]]:
+        """
+        Load snapshot at given version.
+    
+        Args:
+            version: Snapshot version number
+    
+        Returns:
+            dict: Key-value mapping from snapshot, or None if snapshot doesn't exist
+    
+        Raises:
+            AssertionError: If snapshot exists but is invalid
+        """
+        snapshot_dir = SNAPSHOTS_DIR / str(version)
+        if not snapshot_dir.exists():
+            return None
+    
+        assert snapshot_dir.is_dir(), (
+            f"Snapshot path {snapshot_dir} exists but is not a directory"
+        )
+    
+        # Look for state file (implementation may vary - check common names)
+        possible_names = ["state.json", "snapshot.json", "data.json", "state", "snapshot"]
+        state_file = None
+    
+        for name in possible_names:
+            candidate = snapshot_dir / name
+            if candidate.exists() and candidate.is_file():
+                state_file = candidate
+                break
+    
+        # If no standard name found, look for any JSON file
+        if state_file is None:
+            json_files = list(snapshot_dir.glob("*.json"))
+            if json_files:
+                state_file = json_files[0]
+    
+        if state_file is None:
+            # Snapshot directory exists but no state file found
+            return None
+    
+        try:
+            content = state_file.read_text(encoding='utf-8')
+            state = json.loads(content)
+    
+            assert isinstance(state, dict), (
+                f"Snapshot state must be a JSON object (dict), got {type(state)}"
+            )
+    
+            # Verify all values are integers
+            for key, value in state.items():
+                assert isinstance(key, str), (
+                    f"Snapshot keys must be strings, got {type(key)} for key: {repr(key)}"
+                )
+                assert isinstance(value, int), (
+                    f"Snapshot values must be integers, got {type(value)} for key '{key}': {repr(value)}"
+                )
+    
+            return state
+        except json.JSONDecodeError as e:
+>           assert False, (
+                f"Snapshot file {state_file} contains invalid JSON: {e}"
+            )
+E           AssertionError: Snapshot file /app/output/snapshots/2/state.json contains invalid JSON: Expecting value: line 1 column 33 (char 32)
+E           assert False
+
+/tests/test_outputs.py:161: AssertionError
+_______________ test_missing_commands_directory_exit_code_direct _______________
+
+    def test_missing_commands_directory_exit_code_direct():
+        """
+        DIRECTLY test exit code 1 when /data/commands/ does not exist.
+    
+        Tests: Error Handling, Exit codes, Requirement
+        Requirement: If /data/commands/ does not exist → Exit with error code 1, no output files created
+    
+        Note: This test verifies the observable outcome (no outputs created).
+        Exit code is verified by test.sh/test harness.
+        """
+        # This test is run BEFORE the solution executes
+        # We verify that if directory doesn't exist, no outputs are created
+    
+        # Check if directory exists
+        if not COMMANDS_DIR.exists():
+            # Verify no output files were created
+            assert not WAL_FILE.exists() or WAL_FILE.stat().st_size == 0, (
+                "If /data/commands/ doesn't exist, WAL should not contain commands. "
+                "Requirement: Exit with error code 1, no output files created."
+            )
+    
+            if SNAPSHOTS_DIR.exists():
+                versions = get_all_snapshot_versions()
+>               assert len(versions) == 0, (
+                    "If /data/commands/ doesn't exist, no snapshots should be created. "
+                    "Requirement: Exit with error code 1, no output files created."
+                )
+E               AssertionError: If /data/commands/ doesn't exist, no snapshots should be created. Requirement: Exit with error code 1, no output files created.
+E               assert 1 == 0
+E                +  where 1 = len([1])
+
+/tests/test_outputs.py:2495: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_output_directory_exists
+PASSED ../tests/test_outputs.py::test_wal_file_exists
+PASSED ../tests/test_outputs.py::test_snapshots_directory_exists
+PASSED ../tests/test_outputs.py::test_current_file_exists
+PASSED ../tests/test_outputs.py::test_applied_index_exists
+PASSED ../tests/test_outputs.py::test_commands_actually_processed
+PASSED ../tests/test_outputs.py::test_state_correctness
+PASSED ../tests/test_outputs.py::test_wal_contains_valid_commands
+PASSED ../tests/test_outputs.py::test_idempotency
+PASSED ../tests/test_outputs.py::test_duplicate_commands_handled
+PASSED ../tests/test_outputs.py::test_snapshot_versions_monotonic
+PASSED ../tests/test_outputs.py::test_snapshot_versions_gap_free
+PASSED ../tests/test_outputs.py::test_current_points_to_valid_snapshot
+PASSED ../tests/test_outputs.py::test_current_points_to_highest_snapshot
+PASSED ../tests/test_outputs.py::test_wal_append_only
+PASSED ../tests/test_outputs.py::test_wal_contains_replay_info
+PASSED ../tests/test_outputs.py::test_applied_index_no_false_positives
+PASSED ../tests/test_outputs.py::test_applied_index_no_false_negatives
+PASSED ../tests/test_outputs.py::test_empty_input_handling
+PASSED ../tests/test_outputs.py::test_invalid_json_handling
+PASSED ../tests/test_outputs.py::test_missing_fields_handling
+PASSED ../tests/test_outputs.py::test_snapshot_determinism
+PASSED ../tests/test_outputs.py::test_no_lock_files
+PASSED ../tests/test_outputs.py::test_no_database_files
+PASSED ../tests/test_outputs.py::test_snapshot_completeness
+PASSED ../tests/test_outputs.py::test_current_never_points_to_incomplete_snapshot
+PASSED ../tests/test_outputs.py::test_wal_detects_truncated_records
+PASSED ../tests/test_outputs.py::test_wal_format_supports_recovery
+PASSED ../tests/test_outputs.py::test_snapshot_atomic_publication
+PASSED ../tests/test_outputs.py::test_current_atomic_update
+PASSED ../tests/test_outputs.py::test_wal_atomic_append
+PASSED ../tests/test_outputs.py::test_missing_commands_directory_exit_code
+PASSED ../tests/test_outputs.py::test_handles_unreadable_files
+PASSED ../tests/test_outputs.py::test_handles_invalid_utf8
+PASSED ../tests/test_outputs.py::test_bit_for_bit_determinism
+PASSED ../tests/test_outputs.py::test_wal_deterministic_format
+PASSED ../tests/test_outputs.py::test_recovery_from_wal
+PASSED ../tests/test_outputs.py::test_recovery_ignores_incomplete_wal_records
+PASSED ../tests/test_outputs.py::test_recovery_protocol_completeness
+PASSED ../tests/test_outputs.py::test_lock_free_concurrency_guarantees
+PASSED ../tests/test_outputs.py::test_no_modification_of_input_files
+PASSED ../tests/test_outputs.py::test_no_extra_files_outside_output
+PASSED ../tests/test_outputs.py::test_no_file_lock_usage
+PASSED ../tests/test_outputs.py::test_wal_format_has_length_prefixing
+PASSED ../tests/test_outputs.py::test_wal_format_has_checksumming
+PASSED ../tests/test_outputs.py::test_wal_truncation_detection_direct
+PASSED ../tests/test_outputs.py::test_crash_during_wal_append_simulation
+PASSED ../tests/test_outputs.py::test_handles_invalid_utf8_files_direct
+PASSED ../tests/test_outputs.py::test_handles_unreadable_files_direct
+PASSED ../tests/test_outputs.py::test_multi_process_concurrency_direct
+PASSED ../tests/test_outputs.py::test_applied_idx_efficient_lookup
+PASSED ../tests/test_outputs.py::test_applied_idx_atomic_updates
+FAILED ../tests/test_outputs.py::test_crash_during_snapshot_creation_simulation
+FAILED ../tests/test_outputs.py::test_missing_commands_directory_exit_code_direct
+========================= 2 failed, 52 passed in 0.20s =========================

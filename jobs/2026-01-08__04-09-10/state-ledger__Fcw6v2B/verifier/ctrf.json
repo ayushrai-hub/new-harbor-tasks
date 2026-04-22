@@ -1,0 +1,575 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 54,
+            "passed": 31,
+            "failed": 23,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767826174.620475,
+            "stop": 1767826174.9485567
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::TestInput::test_input_file_exists",
+                "status": "passed",
+                "duration": 0.0004040829999212292,
+                "start": 1767826174.7094145,
+                "stop": 1767826174.7100132,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_file_exists",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003165000000535656,
+                "start": 1767826174.710251,
+                "stop": 1767826174.7227767,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestOutputFormat object at 0xffff821cfb10>\n\n    def test_output_file_exists(self):\n        \"\"\"Output file must be created.\"\"\"\n>       assert OUTPUT_FILE.exists(), f\"{OUTPUT_FILE} was not created\"\nE       AssertionError: /app/output.txt was not created\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output.txt').exists\n\n/tests/test_outputs.py:57: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_not_empty",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00022537499989994103,
+                "start": 1767826174.722872,
+                "stop": 1767826174.732008,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestOutputFormat object at 0xffff821cf890>\n\n    def test_output_not_empty(self):\n        \"\"\"Valid input produces non-empty output.\"\"\"\n        if LEDGER_FILE.exists() and LEDGER_FILE.stat().st_size > 0:\n            output = get_output()\n>           assert len(output.strip()) > 0, \"Output should not be empty for valid input\"\nE           AssertionError: Output should not be empty for valid input\nE           assert 0 > 0\nE            +  where 0 = len('')\nE            +    where '' = <built-in method strip of str object at 0xffff83d32710>()\nE            +      where <built-in method strip of str object at 0xffff83d32710> = ''.strip\n\n/tests/test_outputs.py:63: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_five_fields_per_line",
+                "status": "passed",
+                "duration": 0.00015866699993694056,
+                "start": 1767826174.7320945,
+                "stop": 1767826174.7323203,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_no_empty_fields",
+                "status": "passed",
+                "duration": 0.00012995899999168614,
+                "start": 1767826174.7323978,
+                "stop": 1767826174.7325785,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_valid_operations",
+                "status": "passed",
+                "duration": 0.00013170900001568953,
+                "start": 1767826174.7326503,
+                "stop": 1767826174.7328308,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_times_are_integers",
+                "status": "passed",
+                "duration": 0.0001890409998850373,
+                "start": 1767826174.7328982,
+                "stop": 1767826174.73318,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_operands_are_integers",
+                "status": "passed",
+                "duration": 0.00015550000000530417,
+                "start": 1767826174.7332726,
+                "stop": 1767826174.7334907,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_encoding_and_line_endings",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001586670000506274,
+                "start": 1767826174.733566,
+                "stop": 1767826174.7519224,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestOutputFormat object at 0xffff819a9250>\n\n    def test_encoding_and_line_endings(self):\n        \"\"\"Output must be UTF-8 and use LF line endings.\"\"\"\n>       content = OUTPUT_FILE.read_bytes()\n                  ^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:110: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/pathlib/_abc.py:625: in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output.txt'), mode = 'rb', buffering = -1\nencoding = None, errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output.txt'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_ledger_log_integrity",
+                "status": "passed",
+                "duration": 0.0001497079999808193,
+                "start": 1767826174.7520087,
+                "stop": 1767826174.7522154,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_sorted_by_time",
+                "status": "passed",
+                "duration": 0.0001340009998784808,
+                "start": 1767826174.7522829,
+                "stop": 1767826174.7524722,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity",
+                "status": "passed",
+                "duration": 0.00013549999994211248,
+                "start": 1767826174.7525382,
+                "stop": 1767826174.7527223,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id",
+                "status": "passed",
+                "duration": 0.00014674999988528725,
+                "start": 1767826174.7527869,
+                "stop": 1767826174.7529812,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open",
+                "status": "passed",
+                "duration": 0.00012079199996151146,
+                "start": 1767826174.7530475,
+                "stop": 1767826174.7532265,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close",
+                "status": "passed",
+                "duration": 0.00016920800010211678,
+                "start": 1767826174.753288,
+                "stop": 1767826174.7535346,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_open_once_per_entity",
+                "status": "passed",
+                "duration": 0.00014729100007571105,
+                "start": 1767826174.753624,
+                "stop": 1767826174.7538283,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_close_once_per_entity",
+                "status": "passed",
+                "duration": 0.0001357070000267413,
+                "start": 1767826174.7539098,
+                "stop": 1767826174.754096,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_no_ops_after_close",
+                "status": "passed",
+                "duration": 0.0001300830000445785,
+                "start": 1767826174.754181,
+                "stop": 1767826174.7543614,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_negative",
+                "status": "passed",
+                "duration": 0.00013220899995758373,
+                "start": 1767826174.7544217,
+                "stop": 1767826174.75461,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_exceeds_max",
+                "status": "passed",
+                "duration": 0.00013433399988116435,
+                "start": 1767826174.7546802,
+                "stop": 1767826174.754865,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestRecordIdentity::test_unique_record_ids",
+                "status": "passed",
+                "duration": 0.0001214580000805654,
+                "start": 1767826174.7549298,
+                "stop": 1767826174.7550976,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017149999996490806,
+                "start": 1767826174.755172,
+                "stop": 1767826174.7641044,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81a48690>\n\n    def test_epoch_decay_and_add(self):\n        \"\"\"I3: Epoch Decay (5%) every T=100 happens BEFORE records at T=100.\"\"\"\n        # T=90: vault_a SET 10000\n        # T=100: Decay -> 10000 * 0.95 = 9500\n        # T=100: ADD 500 -> 10000\n        # T=110: vault_c SYNC vault_a -> 10000\n        recs = parse_all(get_output())\n        # Check vault_a at T=100\n>       a_100 = [r for r in recs if r[\"entity\"] == \"vault_a\" and r[\"time\"] == \"100\"][0]\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:333: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017620800008444348,
+                "start": 1767826174.7642598,
+                "stop": 1767826174.7734847,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81a487d0>\n\n    def test_transaction_rollback_logic(self):\n        \"\"\"I2: TX Group tx_f1 should fail and rollback, leaving vault_b at 500.\"\"\"\n        # T=30: tx_v1 (Valid) -> vault_b = 500\n        # T=40: tx_f1 (Fails Assertion) -> vault_b XFER vault_c 100, vault_c ASSERT 999\n        # Result: tx_f1 discarded.\n        # T=50: ASSERT 500 (No output, but validation of simulation)\n        # We check vault_b before T=100 decay.\n        recs = parse_all(get_output())\n        ids = {r[\"record_id\"] for r in recs if r}\n        assert \"r007\" not in ids, \"r007 should be rolled back\"\n        assert \"r008\" not in ids, \"r008 should be rolled back\"\n    \n        # Check vault_b state at next operation\n        # T=150: tx_v2 members... but wait, let's look at T=100 decay\n        # b was 500. T=100 Decay -> 500 * 0.95 = 475.\n        # T=150: tx_v2 starts. r015 (SYNC vault_a) -> vault_a is 2000.\n        # So b becomes 2000.\n        # Let's find r015.\n>       r015 = [r for r in recs if r[\"record_id\"] == \"r015\"][0]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:354: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_sync_operation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001480410001022392,
+                "start": 1767826174.7735646,
+                "stop": 1767826174.7822416,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff821e55b0>\n\n    def test_sync_operation(self):\n        \"\"\"SYNC must copy state from target.\"\"\"\n        # T=110: r012 (vault_c SYNC vault_a)\n        # vault_a was 10000.\n        recs = parse_all(get_output())\n>       r012 = [r for r in recs if r[\"record_id\"] == \"r012\"][0]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:362: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_close_operand_extreme",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00016266599993741693,
+                "start": 1767826174.7823355,
+                "stop": 1767826174.7911325,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff821e56e0>\n\n    def test_close_operand_extreme(self):\n        \"\"\"CLOSE operand must reflect state at closure.\"\"\"\n        # vault_c: OPEN(10), SYNC(110) [val=10000], CLOSE(110)\n        recs = parse_all(get_output())\n        c_recs = [r for r in recs if r[\"entity\"] == \"vault_c\"]\n>       close_c = [r for r in c_recs if r[\"operation\"] == \"CLOSE\"][0]\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:370: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00021574899994902808,
+                "start": 1767826174.7912197,
+                "stop": 1767826174.8000197,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81aaf410>\n\n    def test_multi_entity_tx_group(self):\n        \"\"\"Transactions across entities must atomic.\"\"\"\n        # tx_v2: a SET 2000, b SYNC a, b ASSERT 2000\n        recs = parse_all(get_output())\n        v2_recs = [r for r in recs if r[\"record_id\"] in (\"r014\", \"r015\")]\n>       assert len(v2_recs) == 2\nE       assert 0 == 2\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:378: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001590830000850474,
+                "start": 1767826174.8001199,
+                "stop": 1767826174.8088365,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff82197f00>\n\n    def test_global_decay_at_t200(self):\n        \"\"\"Decay at T=200.\"\"\"\n        # T=150: vault_a = 2000, vault_b = 2000\n        # T=200: Decay -> 2000 * 0.95 = 1900\n        # T=200: r017 (vault_a SUB 100) -> 1800\n        # T=200: r018 (vault_b SYNC vault_a) -> 1800\n        recs = parse_all(get_output())\n>       r017 = [r for r in recs if r[\"record_id\"] == \"r017\"][0]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:389: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output",
+                "status": "passed",
+                "duration": 0.00014604099987991503,
+                "start": 1767826174.8089173,
+                "stop": 1767826174.809118,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic",
+                "status": "passed",
+                "duration": 0.0001329169998598445,
+                "start": 1767826174.8091836,
+                "stop": 1767826174.8093736,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback",
+                "status": "passed",
+                "duration": 0.00012562500000967702,
+                "start": 1767826174.8094435,
+                "stop": 1767826174.8096216,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017654200007655163,
+                "start": 1767826174.809681,
+                "stop": 1767826174.81877,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff821b6a80>\n\n    def test_r2_duplicate_priority(self):\n        \"\"\"R2: Keep one per record_id, prioritizing OPEN.\"\"\"\n        # r-dup: OPEN(400), ADD(400), OPEN(401)\n        # Result: The first OPEN at 400 must win.\n        recs = parse_all(get_output())\n        extra_recs = [r for r in recs if r[\"entity\"] == \"extra\"]\n        # Should be: OPEN(400), CLOSE(synth)\n>       assert len(extra_recs) >= 1\nE       assert 0 >= 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:421: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017662499999460124,
+                "start": 1767826174.818849,
+                "stop": 1767826174.8278487,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff821b6e40>\n\n    def test_synthetic_repair_naming(self):\n        \"\"\"R5 & R7: Strictly validate synthetic record naming and incrementing.\n    \n        Requirement 5: \"repair-open-N\" where N is a global counter starting at 1\n        and incrementing for each such repair.\n    \n        This test verifies:\n        1. At least one repair-open exists\n        2. Multiple repair-opens are numbered sequentially (1, 2, 3, ...)\n        3. Repair-close records use format \"repair-close-{entity}\"\n        \"\"\"\n        recs = parse_all(get_output())\n        # Check repair-open-N\n        opens = [r[\"record_id\"] for r in recs if r[\"record_id\"].startswith(\"repair-open-\")]\n>       assert len(opens) >= 1, \"At least one repair-open record should exist\"\nE       AssertionError: At least one repair-open record should exist\nE       assert 0 >= 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:439: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00018879200013088848,
+                "start": 1767826174.8279238,
+                "stop": 1767826174.8368616,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81afa0b0>\n\n    def test_xfer_clamping_output(self):\n        \"\"\"XFER output must show the ACTUAL amount transferred.\"\"\"\n        # In Dockerfile: 20|r004|vault_a|SET|1000, 30|r005|vault_a|XFER|vault_b|500\n        recs = parse_all(get_output())\n        # Filter by entity vault_a to find its XFER\n        a_recs = [r for r in recs if r and r[\"entity\"] == \"vault_a\" and r[\"operation\"] == \"XFER\"]\n>       assert len(a_recs) >= 1, \"Should have at least one XFER operation from vault_a\"\nE       AssertionError: Should have at least one XFER operation from vault_a\nE       assert 0 >= 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:485: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001962079999202615,
+                "start": 1767826174.8369482,
+                "stop": 1767826174.8457372,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81afa350>\n\n    def test_r1_normalization_robustness(self):\n        \"\"\"R1: Test whitespace stripping and || collapsing.\n    \n        This test verifies that normalization:\n        1. Strips leading/trailing whitespace from the entire line\n        2. Collapses consecutive pipes (||) to single pipe\n        3. Strips whitespace from individual fields after splitting\n    \n        Input: \" 610 | r-norm-2 | norm || ADD || 5000 \\n\"\n        Expected after normalization: \"610|r-norm-2|norm|ADD|5000\"\n        \"\"\"\n        # Input line: \" 610 | r-norm-2 | norm || ADD || 5000 \\n\"\n        # After normalization: leading/trailing whitespace stripped, || collapsed,\n        # and whitespace stripped from each field: \"610|r-norm-2|norm|ADD|5000\"\n        recs = parse_all(get_output())\n        match = [r for r in recs if \"r-norm-2\" in r[\"record_id\"]]\n>       assert len(match) == 1, \"r-norm-2 should appear exactly once after normalization\"\nE       AssertionError: r-norm-2 should appear exactly once after normalization\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:511: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_r1_discard_lines_with_fewer_than_4_fields",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001738750002004963,
+                "start": 1767826174.8458319,
+                "stop": 1767826174.8548799,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff821ec530>\n\n    def test_r1_discard_lines_with_fewer_than_4_fields(self):\n        \"\"\"R1: Lines with fewer than 4 fields (after normalization) must be discarded.\"\"\"\n        recs = parse_all(get_output())\n        record_ids = {r[\"record_id\"] for r in recs if r}\n    \n        # These records have fewer than 4 fields and should NOT appear in output:\n        # r-few-fields-1 (0 fields after normalization)\n        # r-few-fields-2 (1 field: only record_id)\n        # r-few-fields-3 (2 fields: record_id and one other)\n        # After normalization (whitespace stripping, pipe collapsing), these should be discarded\n        assert \"r-few-fields-1\" not in record_ids, \\\n            \"r-few-fields-1 (0 fields) should be discarded after normalization\"\n        assert \"r-few-fields-2\" not in record_ids, \\\n            \"r-few-fields-2 (1 field) should be discarded - needs at least 4 fields\"\n        assert \"r-few-fields-3\" not in record_ids, \\\n            \"r-few-fields-3 (2 fields) should be discarded - needs at least 4 fields\"\n    \n        # Verify that valid records with 4+ fields are present (sanity check)\n>       assert len(recs) > 0, \"Output should contain valid records with 4+ fields\"\nE       AssertionError: Output should contain valid records with 4+ fields\nE       assert 0 > 0\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:549: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00014208300001428142,
+                "start": 1767826174.8549569,
+                "stop": 1767826174.8637023,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff819a4e90>\n\n    def test_r2_lexicographical_raw_tiebreak(self):\n        \"\"\"R2: Test raw line lexicographical tie-break for duplicate record_ids.\"\"\"\n        # This requires specific records that are identical except for something that makes them diff.\n        # In our Dockerfile we have:\n        # 400|r-dup|extra|OPEN|0\n        # 400|r-dup|extra|ADD|100\n        # \"400|r-dup|extra|ADD|100\" < \"400|r-dup|extra|OPEN|0\" is False, O comes after A.\n        # So \"ADD\" line is smaller. But R2 says PREFER OPEN first.\n        # So OPEN should win.\n        recs = parse_all(get_output())\n>       dup = [r for r in recs if r[\"record_id\"] == \"r-dup\"][0]\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:561: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_state_clamping_1m",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00014475000011771044,
+                "start": 1767826174.8637767,
+                "stop": 1767826174.8727639,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff819a4890>\n\n    def test_state_clamping_1m(self):\n        \"\"\"I4 & R6: State must be capped at 1,000,000.\"\"\"\n        recs = parse_all(get_output())\n        cap_recs = [r for r in recs if r[\"entity\"] == \"cap\"]\n        # T=630: SET 2M -> 1M\n        # T=640: ADD 0.5M -> 1.5M -> 1M\n        for r in cap_recs:\n            if r[\"time\"] in (\"630\", \"640\"):\n                assert int(r[\"operand\"]) == 1_000_000\n        # T=650: SUB 3M -> -2M -> 0\n>       cap_650 = [r for r in cap_recs if r[\"time\"] == \"650\"][0]\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:574: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_txid_markers_removed",
+                "status": "passed",
+                "duration": 0.0001305010000578477,
+                "start": 1767826174.872839,
+                "stop": 1767826174.8730233,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017687599995497294,
+                "start": 1767826174.8730924,
+                "stop": 1767826174.8822472,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff822f5e90>\n\n    def test_operands_are_resulting_state(self):\n        \"\"\"Rules: ADD/SUB/MUL/SET/SYNC operands in output must be resulting state.\"\"\"\n        recs = parse_all(get_output())\n        # T=100: vault_a|ADD|10000 (after 500 ADD to 9500)\n>       a_100 = [r for r in recs if r[\"record_id\"] == \"r011\"][0]\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       IndexError: list index out of range\n\n/tests/test_outputs.py:589: IndexError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_mul_operation_semantics",
+                "status": "passed",
+                "duration": 0.00012995800011594838,
+                "start": 1767826174.882342,
+                "stop": 1767826174.8825266,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_xfer_target_side_clamping",
+                "status": "passed",
+                "duration": 0.00012599999979556742,
+                "start": 1767826174.882591,
+                "stop": 1767826174.882767,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_synthetic_repair_timing",
+                "status": "passed",
+                "duration": 0.00012370799993277615,
+                "start": 1767826174.8828347,
+                "stop": 1767826174.8830075,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_earliest_time",
+                "status": "passed",
+                "duration": 0.00013220799996815913,
+                "start": 1767826174.8830662,
+                "stop": 1767826174.88325,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_lexicographic_raw_line",
+                "status": "passed",
+                "duration": 0.00012204199981624697,
+                "start": 1767826174.8833137,
+                "stop": 1767826174.8834846,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_overlapping_transactions_at_same_time",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00018404100012503477,
+                "start": 1767826174.883552,
+                "stop": 1767826174.8926702,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81af1320>\n\n    def test_overlapping_transactions_at_same_time(self):\n        \"\"\"Requirement 4: Test overlapping transactions at the same timestamp.\n    \n        Transactions tx_overlap_1 and tx_overlap_2 both operate at time 1200.\n        tx_overlap_1: overlap_a OPEN, overlap_a SET 5000\n        tx_overlap_2: overlap_b OPEN, overlap_b SYNC overlap_a, overlap_b ASSERT 5000\n    \n        Since transactions are processed in lexicographic order of transaction IDs,\n        tx_overlap_1 (lex < tx_overlap_2) is processed first, setting overlap_a to 5000.\n        Then tx_overlap_2 sees overlap_a at 5000 and successfully SYNCs to 5000.\n        \"\"\"\n        recs = parse_all(get_output())\n        overlap_recs = [r for r in recs if r and r[\"entity\"] in (\"overlap_a\", \"overlap_b\")]\n    \n        # Both entities should exist\n        overlap_a_recs = [r for r in overlap_recs if r[\"entity\"] == \"overlap_a\"]\n        overlap_b_recs = [r for r in overlap_recs if r[\"entity\"] == \"overlap_b\"]\n    \n>       assert len(overlap_a_recs) > 0, \"overlap_a should exist\"\nE       AssertionError: overlap_a should exist\nE       assert 0 > 0\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:1029: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_cascading_rollback_dependencies",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00016233299993473338,
+                "start": 1767826174.8927424,
+                "stop": 1767826174.9016786,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff81af1550>\n\n    def test_cascading_rollback_dependencies(self):\n        \"\"\"Requirement 4: Test cascading rollback when dependent transactions fail.\n    \n        tx_cascade_base succeeds (cascade_a SET 10000)\n        tx_cascade_dep depends on cascade_a (SYNC cascade_a, ASSERT 10000) - should succeed\n        tx_cascade_fail fails (cascade_base ASSERT 9999 when state is 5000) - entire transaction fails\n        tx_cascade_fail_dep depends on cascade_base - should be rolled back due to dependency\n        \"\"\"\n        recs = parse_all(get_output())\n        record_ids = {r[\"record_id\"] for r in recs if r}\n    \n        # tx_cascade_base should succeed\n>       assert \"r-cascade-1\" in record_ids, \"tx_cascade_base OPEN should succeed\"\nE       AssertionError: tx_cascade_base OPEN should succeed\nE       assert 'r-cascade-1' in set()\n\n/tests/test_outputs.py:1055: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_complex_normalization_multiple_pipes",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017829100011113042,
+                "start": 1767826174.9017606,
+                "stop": 1767826174.9107726,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff82187650>\n\n    def test_complex_normalization_multiple_pipes(self):\n        \"\"\"Requirement 1: Test normalization with multiple consecutive pipes.\n    \n        Input: \"  |||r-norm-special-3|||special_ent|||ADD|||1000|||\"\n        After normalization: leading/trailing whitespace stripped, ||| collapsed to |,\n        whitespace stripped from fields: \"r-norm-special-3|special_ent|ADD|1000\"\n        \"\"\"\n        recs = parse_all(get_output())\n        norm_special = [r for r in recs if r and \"r-norm-special-3\" in r[\"record_id\"]]\n    \n>       assert len(norm_special) == 1, \"r-norm-special-3 should appear exactly once after normalization\"\nE       AssertionError: r-norm-special-3 should appear exactly once after normalization\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:1083: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_normalization_with_trailing_whitespace_in_fields",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001803750000135551,
+                "start": 1767826174.9108555,
+                "stop": 1767826174.9198723,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff82187530>\n\n    def test_normalization_with_trailing_whitespace_in_fields(self):\n        \"\"\"Requirement 1: Test normalization strips whitespace from individual fields.\n    \n        Input: \"r-norm-special-4|  special_ent  |  ADD  |  500  \"\n        After normalization: \"r-norm-special-4|special_ent|ADD|500\"\n        \"\"\"\n        recs = parse_all(get_output())\n        norm_special4 = [r for r in recs if r and \"r-norm-special-4\" in r[\"record_id\"]]\n    \n>       assert len(norm_special4) == 1, \"r-norm-special-4 should appear exactly once\"\nE       AssertionError: r-norm-special-4 should appear exactly once\nE       assert 0 == 1\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:1102: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_multi_epoch_decay_scenario",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00019170899997789093,
+                "start": 1767826174.9199657,
+                "stop": 1767826174.9289846,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffff819b0820>\n\n    def test_multi_epoch_decay_scenario(self):\n        \"\"\"Requirement 3: Test decay across multiple epochs.\n    \n        decay_multi: OPEN(1500) -> 0\n        SET(1500) -> 100000\n        T=1600: Decay -> 100000 * 0.95 = 95000, then ADD 50000 -> 145000\n        T=1700: Decay -> 145000 * 0.95 = 137750, then ADD 30000 -> 167750\n        T=1800: Decay -> 167750 * 0.95 = 159362, then CLOSE\n        \"\"\"\n        recs = parse_all(get_output())\n        decay_recs = [r for r in recs if r and r[\"entity\"] == \"decay_multi\"]\n    \n>       assert len(decay_recs) > 0, \"decay_multi should exist\"\nE       AssertionError: decay_multi should exist\nE       assert 0 > 0\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:1124: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestEdgeCases::test_open_operand_zero",
+                "status": "passed",
+                "duration": 0.00017687499996554834,
+                "start": 1767826174.9290729,
+                "stop": 1767826174.9293034,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_no_randomness_in_output",
+                "status": "passed",
+                "duration": 0.0001426660001015989,
+                "start": 1767826174.9294007,
+                "stop": 1767826174.929599,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_determinism_bit_for_bit",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00015083400012372294,
+                "start": 1767826174.9296772,
+                "stop": 1767826174.9479055,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestConstraints object at 0xffff81a48a50>\n\n    def test_determinism_bit_for_bit(self):\n        \"\"\"Requirement: Identical input must produce bit-for-bit identical output across multiple runs.\n    \n        This test verifies deterministic patterns in the output:\n        1. No non-deterministic elements (timestamps, random values, etc.)\n        2. Strict ordering (already tested in test_no_randomness_in_output)\n        3. Consistent field formats\n    \n        NOTE: True bit-for-bit determinism requires running the solution twice and comparing\n        outputs byte-for-byte. This test verifies deterministic patterns as a proxy.\n        Full determinism testing would require test infrastructure to run the solution multiple times.\n        \"\"\"\n        output = get_output()\n>       output_bytes = OUTPUT_FILE.read_bytes()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:1205: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/pathlib/_abc.py:625: in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output.txt'), mode = 'rb', buffering = -1\nencoding = None, errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output.txt'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_no_forbidden_operations",
+                "status": "passed",
+                "duration": 0.00016358400023364084,
+                "start": 1767826174.9479847,
+                "stop": 1767826174.9482038,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_no_reading_tests_directory",
+                "status": "passed",
+                "duration": 0.0001559170001428356,
+                "start": 1767826174.9482737,
+                "stop": 1767826174.9484844,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

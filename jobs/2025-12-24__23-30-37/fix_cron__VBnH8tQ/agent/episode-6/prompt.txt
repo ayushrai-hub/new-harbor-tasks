@@ -1,0 +1,37 @@
+New Terminal Output:
+
+root@fd4bcc41208d:/app# ls -la /var/log/mysql-backup/ | tail -5
+-rw-r--r-- 1 root root  201 Dec 24 18:01 backup_20251224_180141_594509251.log
+-rw-r--r-- 1 root root  201 Dec 24 18:01 backup_20251224_180158_550644050.log
+-rw-r--r-- 1 root root  201 Dec 24 18:02 backup_20251224_180214_250572460.log
+-rw-r--r-- 1 root root  201 Dec 24 18:02 backup_20251224_180215_622380128.log
+-rw-r--r-- 1 root root  201 Dec 24 18:02 backup_20251224_180215_726567253.log
+root@fd4bcc41208d:/app# cat /var/log/mysql-backup/*.log | tail -20
+Starting MySQL backup at Wed Dec 24 18:01:41 UTC 2025
+Backup completed successfully at Wed Dec 24 18:01:41 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180141_594509251.sql.gz
+Backup size: 267
+Starting MySQL backup at Wed Dec 24 18:01:58 UTC 2025
+Backup completed successfully at Wed Dec 24 18:01:58 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180158_550644050.sql.gz
+Backup size: 267
+Starting MySQL backup at Wed Dec 24 18:02:14 UTC 2025
+Backup completed successfully at Wed Dec 24 18:02:14 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180214_250572460.sql.gz
+Backup size: 267
+Starting MySQL backup at Wed Dec 24 18:02:15 UTC 2025
+Backup completed successfully at Wed Dec 24 18:02:15 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180215_622380128.sql.gz
+Backup size: 267
+Starting MySQL backup at Wed Dec 24 18:02:15 UTC 2025
+Backup completed successfully at Wed Dec 24 18:02:15 UTC 2025
+Backup file: /backups/mysql/backup_20251224_180215_726567253.sql.gz
+Backup size: 267
+root@fd4bcc41208d:/app# echo "Testing error handling - simulating mysqldump failure..."
+Testing error handling - simulating mysqldump failure...
+root@fd4bcc41208d:/app# mv /var/lib/mock-mysql/sample.sql /var/lib/mock-mysql/sample.sql.bak
+root@fd4bcc41208d:/app# /usr/local/bin/mysql_backup.sh 2>&1
+root@fd4bcc41208d:/app# echo "Exit code after failure: $?"
+Exit code after failure: 1
+root@fd4bcc41208d:/app# mv /var/lib/mock-mysql/sample.sql.bak /var/lib/mock-mysql/sample.sql
+root@fd4bcc41208d:/app#

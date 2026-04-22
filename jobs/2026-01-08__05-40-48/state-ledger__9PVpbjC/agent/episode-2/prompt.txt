@@ -1,0 +1,283 @@
+New Terminal Output:
+
+root@f8e870168c24:/app# sed -n '41,200p' /app/ledger.log
+850|r-xfer-tgt-4|xfer_src|SET|5000
+860|r-xfer-tgt-5|xfer_src|XFER|xfer_tgt|5000
+900|r-time-dup-open|time_ent|OPEN|0
+910|r-time-dup|time_ent|ADD|200
+920|r-time-dup|time_ent|ADD|100
+950|r-lex-dup-open|lex_ent|OPEN|0
+960|r-lex-dup|lex_ent|ADD|100
+ 960|r-lex-dup|lex_ent|ADD|100
+970|r-few-fields-1
+970|r-few-fields-2|only
+970|r-few-fields-3|only|two
+1000|r-xfer-src-1|xfer_src_clamp|OPEN|0
+1000|r-xfer-src-2|xfer_tgt_clamp|OPEN|0
+1010|r-xfer-src-3|xfer_src_clamp|SET|100
+1020|r-xfer-src-4|xfer_src_clamp|XFER|xfer_tgt_clamp|500
+1100|r-repair-1|repair_ent_1|ADD|200
+1110|r-repair-2|repair_ent_2|SET|300
+1120|r-repair-3|repair_ent_3|ADD|400
+1200|r-overlap-1|overlap_a|OPEN:tx_overlap_1|0
+1200|r-overlap-2|overlap_b|OPEN:tx_overlap_2|0
+1200|r-overlap-3|overlap_a|SET:tx_overlap_1|5000
+1200|r-overlap-4|overlap_b|SYNC:tx_overlap_2|overlap_a
+1200|r-overlap-5|overlap_b|ASSERT:tx_overlap_2|5000
+1300|r-cascade-1|cascade_a|OPEN:tx_cascade_base|0
+1300|r-cascade-2|cascade_a|SET:tx_cascade_base|10000
+1301|r-cascade-3|cascade_b|OPEN:tx_cascade_dep|0
+1301|r-cascade-4|cascade_b|SYNC:tx_cascade_dep|cascade_a
+1301|r-cascade-5|cascade_b|ASSERT:tx_cascade_dep|10000
+1302|r-cascade-6|cascade_c|OPEN:tx_cascade_final|0
+1302|r-cascade-7|cascade_c|SYNC:tx_cascade_final|cascade_b
+1302|r-cascade-8|cascade_c|ASSERT:tx_cascade_final|10000
+1350|r-cascade-fail-1|cascade_base|OPEN:tx_cascade_fail|0
+1350|r-cascade-fail-2|cascade_base|SET:tx_cascade_fail|5000
+1350|r-cascade-fail-3|cascade_base|ASSERT:tx_cascade_fail|9999
+1351|r-cascade-fail-4|cascade_dep|OPEN:tx_cascade_fail_dep|0
+1351|r-cascade-fail-5|cascade_dep|SYNC:tx_cascade_fail_dep|cascade_base
+1400|r-norm-special-1|special_ent|OPEN|0
+1400|r-norm-special-2|special_ent|SET|12345
+1401|  |||r-norm-special-3|||special_ent|||ADD|||1000|||
+1402|r-norm-special-4|  special_ent  |  ADD  |  500
+1500|r-decay-multi-1|decay_multi|OPEN|0
+1500|r-decay-multi-2|decay_multi|SET|100000
+1600|r-decay-multi-3|decay_multi|ADD|50000
+1700|r-decay-multi-4|decay_multi|ADD|30000
+1800|r-decay-multi-5|decay_multi|CLOSE|0
+root@f8e870168c24:/app# cat > /app/solve.py << 'PY'
+> #!/usr/bin/env python3
+          continue
+        if not record_id or not entity or not op_field:
+            continue
+        if ':' in op_field:
+            op, txid = op_field.split(':', 1)
+        else:
+            op, txid = op_field, ''
+        r = Record(t, record_id, entity, op_field, op, txid, operand_raw, original, fields)
+        parsed.append(r)
+    return parsed
+
+
+def deduplicate(records):
+    by_id = {}
+    for r in records:
+        by_id.setdefault(r.record_id, []).append(r)
+    chosen = []
+    for rid, lst in by_id.items():
+        opens = [r for r in lst if r.op == 'OPEN']
+        def pick_min_time_then_raw(cands):
+            mtime = min(r.time for r in cands)
+            cands2 = [r for r in cands if r.time == mtime]
+            cands2.sort(key=lambda r: r.raw_line)
+            return cands2[0]
+        if opens:
+            chosen.append(pick_min_time_then_raw(opens))
+        else:
+            chosen.append(pick_min_time_then_raw(lst))
+    return chosen
+
+class EntityState:
+    __slots__ = ('open','state','closed_time')
+    def __init__(self):
+        self.open = False
+        self.state = 0
+        self.closed_time = None
+
+class ExecRecord:
+    __slots__ = ('time','record_id','entity','operation','operand')
+    def __init__(self, time:int, record_id:str, entity:str, operation:str, operand:int):
+        self.time=time; self.record_id=record_id; self.entity=entity; self.operation=operation; self.operand=operand
+
+
+def apply_decay(states):
+    for st in states.values():
+        if st.open:
+            st.state = clamp(math.floor(st.state * 0.95))
+
+
+def xfer_amount(source_state:int, target_state:int, requested:int) -> int:
+    source_avail = source_state
+    target_capacity = MAX_STATE - target_state
+    actual = requested
+    if actual > source_avail:
+        actual = source_avail
+    if actual > target_capacity:
+        actual = target_capacity
+    if actual < 0:
+        actual = 0
+    return actual
+
+
+def exec_record(r: Record, states: dict, dry_run: bool):
+    # Returns (success, maybe_exec_record)
+    op = r.op
+    e = r.entity
+    st = states.setdefault(e, EntitySta> # -*- coding: utf-8 -*-
+> import io
+> import math
+    > from pathlib import Path
+>
+> INPUT = Path('/app/ledger.log')
+> OUTPUT = Path('/app/output.txt')
+>
+  return None
+
+    if op == 'ASSER> MAX_STATE = 1_000_000
+> MIN_STATE = 0
+>
+> VALID_OPS = {'OPEN','ADD','SUB','MUL','SET','XFER','SYNC','CLOSE','ASSERT'}
+rn Fal>
+> def clamp(x:int) -> int:
+se, None
+        if not st>     if x < MIN_STATE:
+>         return MIN_STATE
+>     if x > MAX_STATE:
+>         return MAX_STATE
+>     return x
+.open:
+            return False, None
+        if st.state != val:
+            return False, None
+        re>
+> def normalize_line(raw: str):
+>     # Preserve original raw (without trailing LF) for tie-breaks
+>     original 
+[... output limited to 10000 bytes; 71 interior bytes omitted ...]
+st.time - 1 (non-negative)
+>             t = first.time - 1
+>             if t < 0:
+>                 t = 0
+>             synth_opens.append((t, e))
+>     # Determine deterministic ordering for repair-open counter
+>     synth_opens.sort(key=lambda x: (x[0], x[1]))
+>     synth_open_records = []
+>     counter = 1
+>     for t, e in synth_opens:
+>         rid = f"repair-open-{counter}"
+>         counter += 1
+>         # Create a Record for OPEN
+>         r = Record(t, rid, e, 'OPEN', 'OPEN', '', '0', f"{t}|{rid}|{e}|OPEN|0", [str(t), rid, e, 'OPEN', '0'])
+>         synth_open_records.append(r)
+>     accepted_records.extend(synth_open_records)
+>
+>     # Final global execution with decay once per timestamp, excluding ASSERT
+>     exec_list = [r for r in accepted_records if r.op != 'ASSERT']
+>     exec_list.sort(key=lambda r: (r.time, r.entity, r.record_id))
+>
+>     states = {}
+>     outputs = []
+>     last_time = None
+>     for r in exec_list:
+>         t = r.time
+>         if last_time != t and t % 100 == 0:
+>             apply_decay(states)
+>         ok, out = exec_record(r, states, dry_run=False)
+>         if ok and out is not None:
+>             outputs.append(out)
+>         last_time = t
+>
+>     # Insert synthetic CLOSE for entities still open
+>     last_global_time = max((er.time for er in outputs), default=0)
+>     synth_close_time = last_global_time + 1
+>     for e, st in states.items():
+>         if st.open:
+>             rid = f"repair-close-{e}"
+>             outputs.append(ExecRecord(synth_close_time, rid, e, 'CLOSE', st.state))
+>             st.open = False
+>             st.closed_time = synth_close_time
+>
+>     # Final sort by time, entity, record_id
+>     outputs.sort(key=lambda er: (er.time, er.entity, er.record_id))
+>     return outputs
+>
+>
+> def main():
+>     data = INPUT.read_text(encoding='utf-8', errors='strict').splitlines(True)
+>     parsed = parse_records(data)
+>     deduped = deduplicate(parsed)
+>     outputs = simulate(deduped)
+>     with io.open(OUTPUT, 'w', encoding='utf-8', newline='\n') as f:
+>         for er in outputs:
+>             f.write(f"{int(er.time)}|{er.record_id}|{er.entity}|{er.operation}|{int(er.operand)}\n")
+>
+> if __name__ == '__main__':
+>     main()
+> PY
+root@f8e870168c24:/app# python3 /app/solve.py
+root@f8e870168c24:/app# sed -n '1,120p' /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|10000
+110|r012|vault_c|SYNC|10000
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|2000
+200|r017|vault_a|SUB|1800
+200|r018|vault_b|SYNC|1800
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+600|r-norm-1|norm|OPEN|0
+610|r-norm-2|norm|ADD|5000
+620|r-cap-1|cap|OPEN|0
+630|r-cap-2|cap|SET|1000000
+640|r-cap-3|cap|ADD|1000000
+650|r-cap-4|cap|SUB|0
+699|repair-open-1|missing|OPEN|0
+700|r-miss-1|missing|ADD|100
+800|r-mul-1|mul_ent|OPEN|0
+810|r-mul-2|mul_ent|SET|1000
+820|r-mul-3|mul_ent|MUL|5000
+830|r-xfer-tgt-1|xfer_src|OPEN|0
+830|r-xfer-tgt-2|xfer_tgt|OPEN|0
+840|r-xfer-tgt-3|xfer_tgt|SET|999000
+850|r-xfer-tgt-4|xfer_src|SET|5000
+900|r-time-dup-open|time_ent|OPEN|0
+910|r-time-dup|time_ent|ADD|200
+950|r-lex-dup-open|lex_ent|OPEN|0
+960|r-lex-dup|lex_ent|ADD|100
+1000|r-xfer-src-1|xfer_src_clamp|OPEN|0
+1000|r-xfer-src-2|xfer_tgt_clamp|OPEN|0
+1010|r-xfer-src-3|xfer_src_clamp|SET|100
+1099|repair-open-2|repair_ent_1|OPEN|0
+1100|r-repair-1|repair_ent_1|ADD|200
+1109|repair-open-3|repair_ent_2|OPEN|0
+1110|r-repair-2|repair_ent_2|SET|300
+1119|repair-open-4|repair_ent_3|OPEN|0
+1120|r-repair-3|repair_ent_3|ADD|400
+1200|r-overlap-1|overlap_a|OPEN|0
+1200|r-overlap-3|overlap_a|SET|5000
+1300|r-cascade-1|cascade_a|OPEN|0
+1300|r-cascade-2|cascade_a|SET|10000
+1400|r-norm-special-1|special_ent|OPEN|0
+1400|r-norm-special-2|special_ent|SET|12345
+1402|r-norm-special-4|special_ent|ADD|12845
+1500|r-decay-multi-1|decay_multi|OPEN|0
+1500|r-decay-multi-2|decay_multi|SET|100000
+1600|r-decay-multi-3|decay_multi|ADD|145000
+1700|r-decay-multi-4|decay_multi|ADD|167750
+1701|repair-close-cap|cap|CLOSE|0
+1701|repair-close-cascade_a|cascade_a|CLOSE|8144
+1701|repair-close-decay_multi|decay_multi|CLOSE|167750
+1701|repair-close-extra|extra|CLOSE|0
+1701|repair-close-lex_ent|lex_ent|CLOSE|64
+1701|repair-close-missing|missing|CLOSE|57
+1701|repair-close-mul_ent|mul_ent|CLOSE|3148
+1701|repair-close-norm|norm|CLOSE|2840
+1701|repair-close-overlap_a|overlap_a|CLOSE|3867
+1701|repair-close-repair_ent_1|repair_ent_1|CLOSE|145
+1701|repair-close-repair_ent_2|repair_ent_2|CLOSE|218
+1701|repair-close-repair_ent_3|repair_ent_3|CLOSE|291
+1701|repair-close-special_ent|special_ent|CLOSE|11011
+1701|repair-close-time_ent|time_ent|CLOSE|130
+1701|repair-close-xfer_src|xfer_src|CLOSE|3148
+1701|repair-close-xfer_src_clamp|xfer_src_clamp|CLOSE|68
+1701|repair-close-xfer_tgt|xfer_tgt|CLOSE|629617
+1701|repair-close-xfer_tgt_clamp|xfer_tgt_clamp|CLOSE|0
+root@f8e870168c24:/app#

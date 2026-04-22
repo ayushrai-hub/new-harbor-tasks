@@ -1,0 +1,41 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# grep 'evt-dup' /app/output/applied_events.idx | head -10
+evt-dup-001
+evt-dup-002
+evt-dup-003
+evt-dup-004
+root@d8c84060402f:/app# cat /app/output/balances.json | python3 -c "import json, sys; data = json.load(sys.stdin); print('Duplicate test account:', data.get('du
+plicate_test')); print('Duplicate test2 account:', data.get('duplicate_test2')); print('Negative balance examples:'); neg = {k:v for k,v in data.items() if v <
+0}; print(neg);"
+Duplicate test account: 50
+Duplicate test2 account: 100
+Negative balance examples:
+{'account123456789': -75, 'another-very-long-account-name-for-testing-purposes': -50, 'robert': -50, 'sarah': -150, 'thomas': -125}
+root@d8c84060402f:/app# cat /app/output/balances.json | python3 -c "import json, sys; data = json.load(sys.stdin); keys = list(data.keys()); print('Special char
+ accounts:'); print([k for k in keys if '-' in k or '_' in k or '.' in k][:10]);"
+Special char accounts:
+['account-with-dashes', 'account-with-very-long-name-that-might-cause-issues', 'account.with.dots', 'account_with_underscores', 'another-very-long-account-name-
+for-testing-purposes', 'duplicate_test', 'duplicate_test2']
+root@d8c84060402f:/app# tail -20 /app/output/applied_events.idx
+evt-final-003
+evt-final-004
+evt-final-005
+evt-final-006
+evt-final-007
+evt-final-008
+evt-final-009
+evt-final-010
+evt-final-011
+evt-final-012
+evt-inter-001
+evt-inter-002
+evt-inter-003
+evt-inter-004
+evt-spec-001
+evt-spec-002
+evt-spec-003
+evt-spec-004
+evt-spec-005
+evt-spec-006
+root@d8c84060402f:/app#

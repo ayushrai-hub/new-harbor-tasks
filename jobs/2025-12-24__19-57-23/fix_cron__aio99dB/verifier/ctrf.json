@@ -1,0 +1,179 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 17,
+            "passed": 15,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766586448.0197043,
+            "stop": 1766586518.8359742
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0010480419950908981,
+                "start": 1766586448.1265264,
+                "stop": 1766586448.1277332,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_script_does_not_source_shell_profiles",
+                "status": "passed",
+                "duration": 0.0003151660021103453,
+                "start": 1766586448.1278386,
+                "stop": 1766586448.1282213,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline",
+                "status": "passed",
+                "duration": 0.0004118329998163972,
+                "start": 1766586448.1283438,
+                "stop": 1766586448.1288335,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_daemon_executes_job_creating_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 70.41627973999857,
+                "start": 1766586448.1289682,
+                "stop": 1766586518.600137,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_cron_daemon_executes_job_creating_backup():\n        \"\"\"Test that cron actually executes a cron.d job that runs the backup script.\n    \n        The instruction requires the setup to work when triggered by cron. The task's container runs\n        cron as PID 1, so we can validate real cron execution by installing a temporary cron.d entry\n        that runs every minute and waiting for a backup to appear.\n        \"\"\"\n        test_cron = Path(\"/etc/cron.d/mysql-backup-test\")\n        test_cron.write_text(\n            \"\"\"SHELL=/bin/sh\n    PATH=/usr/bin:/bin\n    * * * * * root /usr/local/bin/mysql_backup.sh\n    \"\"\"\n        )\n        test_cron.chmod(0o644)\n    \n        try:\n            deadline = time.monotonic() + 70.0\n            while time.monotonic() < deadline:\n                if _list_backups():\n                    return\n                time.sleep(1.0)\n>           raise AssertionError(\"Timed out waiting for cron to execute backup script\")\nE           AssertionError: Timed out waiting for cron to execute backup script\n\n/tests/test_outputs.py:219: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero",
+                "status": "passed",
+                "duration": 0.045145208001486026,
+                "start": 1766586518.603787,
+                "stop": 1766586518.6491125,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_with_hostile_path_enforcing_absolute_commands",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.007785874000546755,
+                "start": 1766586518.6493375,
+                "stop": 1766586518.6613655,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_runs_with_hostile_path_enforcing_absolute_commands():\n        \"\"\"Test that the script succeeds even when PATH is unusable.\n    \n        This directly enforces the instruction requirement that external command invocations use\n        absolute paths: if the script uses bare commands (e.g., mkdir, gzip, mv), this would fail.\n        \"\"\"\n        result = _run_backup(env=_hostile_path_env())\n>       assert result.returncode == 0, (result.stdout, result.stderr)\nE       AssertionError: ('', '')\nE       assert 1 == 0\nE        +  where 1 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=1, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:242: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log",
+                "status": "passed",
+                "duration": 0.01120295799773885,
+                "start": 1766586518.6614902,
+                "stop": 1766586518.6727884,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite",
+                "status": "passed",
+                "duration": 0.1056010409956798,
+                "start": 1766586518.6732233,
+                "stop": 1766586518.7789536,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_filenames_include_high_precision_timestamp",
+                "status": "passed",
+                "duration": 0.007819624999683583,
+                "start": 1766586518.7790852,
+                "stop": 1766586518.7870235,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing",
+                "status": "passed",
+                "duration": 0.01040704000115511,
+                "start": 1766586518.78715,
+                "stop": 1766586518.7976525,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left",
+                "status": "passed",
+                "duration": 0.004811582995898789,
+                "start": 1766586518.7977657,
+                "stop": 1766586518.8026571,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed",
+                "status": "passed",
+                "duration": 0.007201417000032961,
+                "start": 1766586518.802742,
+                "stop": 1766586518.810019,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically",
+                "status": "passed",
+                "duration": 0.008444623999821488,
+                "start": 1766586518.8101048,
+                "stop": 1766586518.8186586,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup",
+                "status": "passed",
+                "duration": 0.0021672079965355806,
+                "start": 1766586518.8187728,
+                "stop": 1766586518.821046,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup",
+                "status": "passed",
+                "duration": 0.0066268749978917185,
+                "start": 1766586518.8211362,
+                "stop": 1766586518.827847,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.0050155419994553085,
+                "start": 1766586518.8280265,
+                "stop": 1766586518.833126,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "passed",
+                "duration": 0.002351458002522122,
+                "start": 1766586518.8332543,
+                "stop": 1766586518.8356826,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

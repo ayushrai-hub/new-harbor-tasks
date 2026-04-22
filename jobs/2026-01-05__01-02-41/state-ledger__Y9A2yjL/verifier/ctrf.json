@@ -1,0 +1,269 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 27,
+            "passed": 25,
+            "failed": 2,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767555188.2362936,
+            "stop": 1767555188.3054724
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::TestInputHandling::test_input_file_exists",
+                "status": "passed",
+                "duration": 0.00026974900004006486,
+                "start": 1767555188.2852104,
+                "stop": 1767555188.2856317,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestInputHandling::test_handles_empty_input",
+                "status": "passed",
+                "duration": 0.00015729200015357492,
+                "start": 1767555188.285724,
+                "stop": 1767555188.285945,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_not_empty_for_valid_input",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003064990000893886,
+                "start": 1767555188.2860234,
+                "stop": 1767555188.2946055,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestOutputFormat object at 0xffffa5ab7c50>\n\n    def test_output_not_empty_for_valid_input(self):\n        \"\"\"\n        Test: Valid input produces non-empty output.\n    \n        Verifies the solution actually produces output for valid input.\n        \"\"\"\n        if LEDGER_FILE.exists() and LEDGER_FILE.stat().st_size > 0:\n            output = get_stdout_output()\n>           assert len(output.strip()) > 0, \"Valid input should produce non-empty output\"\nE           AssertionError: Valid input should produce non-empty output\nE           assert 0 > 0\nE            +  where 0 = len('')\nE            +    where '' = <built-in method strip of str object at 0xffffa74e2710>()\nE            +      where <built-in method strip of str object at 0xffffa74e2710> = ''.strip\n\n/tests/test_outputs.py:122: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_lines_have_five_fields",
+                "status": "passed",
+                "duration": 0.0001424580000275455,
+                "start": 1767555188.2946882,
+                "stop": 1767555188.2948847,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_fields_not_empty",
+                "status": "passed",
+                "duration": 0.00013691699996343232,
+                "start": 1767555188.2949598,
+                "stop": 1767555188.295158,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_operations_are_valid",
+                "status": "passed",
+                "duration": 0.00013199900001836795,
+                "start": 1767555188.295221,
+                "stop": 1767555188.2954028,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_times_are_integers",
+                "status": "passed",
+                "duration": 0.0001323339999999007,
+                "start": 1767555188.295464,
+                "stop": 1767555188.295645,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_operands_are_integers",
+                "status": "passed",
+                "duration": 0.00012733300002309988,
+                "start": 1767555188.2957053,
+                "stop": 1767555188.295888,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_output_sorted_by_time",
+                "status": "passed",
+                "duration": 0.00012204299991935841,
+                "start": 1767555188.2959576,
+                "stop": 1767555188.2961454,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity",
+                "status": "passed",
+                "duration": 0.0001372909999872718,
+                "start": 1767555188.2962122,
+                "stop": 1767555188.2963972,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id",
+                "status": "passed",
+                "duration": 0.00012775099992268224,
+                "start": 1767555188.2964547,
+                "stop": 1767555188.2966344,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_has_open",
+                "status": "passed",
+                "duration": 0.00012587400010488636,
+                "start": 1767555188.2966912,
+                "stop": 1767555188.296867,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_has_close",
+                "status": "passed",
+                "duration": 0.00013179099994431454,
+                "start": 1767555188.296936,
+                "stop": 1767555188.297131,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_open_occurs_only_once_per_entity",
+                "status": "passed",
+                "duration": 0.0001297920000524755,
+                "start": 1767555188.2971873,
+                "stop": 1767555188.2973657,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_close_occurs_only_once_per_entity",
+                "status": "passed",
+                "duration": 0.0001402509999479662,
+                "start": 1767555188.2974317,
+                "stop": 1767555188.297619,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_no_operations_after_close",
+                "status": "passed",
+                "duration": 0.00016537500005142647,
+                "start": 1767555188.2977393,
+                "stop": 1767555188.297969,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_negative",
+                "status": "passed",
+                "duration": 0.00016841599995132128,
+                "start": 1767555188.2980378,
+                "stop": 1767555188.2982693,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_exceeds_max",
+                "status": "passed",
+                "duration": 0.00013258300009511004,
+                "start": 1767555188.2983336,
+                "stop": 1767555188.29852,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestRecordIdentity::test_record_ids_are_unique",
+                "status": "passed",
+                "duration": 0.00012983299995994457,
+                "start": 1767555188.2985837,
+                "stop": 1767555188.2987702,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestRepairRules::test_synthetic_open_records_have_correct_format",
+                "status": "passed",
+                "duration": 0.00014083299993217224,
+                "start": 1767555188.2988296,
+                "stop": 1767555188.2990372,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestRepairRules::test_synthetic_state_records_have_correct_format",
+                "status": "passed",
+                "duration": 0.00018812600001183455,
+                "start": 1767555188.2991338,
+                "stop": 1767555188.299394,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestDeterminism::test_output_is_deterministic",
+                "status": "passed",
+                "duration": 0.00016750099985074485,
+                "start": 1767555188.2994735,
+                "stop": 1767555188.2997003,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEdgeCases::test_handles_zero_operand",
+                "status": "passed",
+                "duration": 0.00013283400005548174,
+                "start": 1767555188.2997699,
+                "stop": 1767555188.299956,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEdgeCases::test_open_operand_is_zero",
+                "status": "passed",
+                "duration": 0.00015004200008661428,
+                "start": 1767555188.3000197,
+                "stop": 1767555188.3002424,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEdgeCases::test_close_operand_is_zero",
+                "status": "passed",
+                "duration": 0.00014554100005170767,
+                "start": 1767555188.3003075,
+                "stop": 1767555188.3005106,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestIntegration::test_complete_valid_ledger",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00019420800003899785,
+                "start": 1767555188.3005831,
+                "stop": 1767555188.3050554,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestIntegration object at 0xffffa56e8cd0>\n\n    def test_complete_valid_ledger(self):\n        \"\"\"\n        Test: A complete valid ledger is produced.\n    \n        This is the primary success criterion - verifying the overall structure\n        of the reconstructed ledger is correct.\n        \"\"\"\n        output = get_stdout_output()\n    \n        if not output.strip():\n            # Empty output is valid for empty input\n            if LEDGER_FILE.exists() and LEDGER_FILE.stat().st_size == 0:\n                return\n    \n        records = parse_all_output_lines(output)\n    \n        # Verify we have records\n>       assert len(records) > 0, \"Expected non-empty output for valid input\"\nE       AssertionError: Expected non-empty output for valid input\nE       assert 0 > 0\nE        +  where 0 = len([])\n\n/tests/test_outputs.py:711: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestIntegration::test_no_forbidden_operations_in_sequence",
+                "status": "passed",
+                "duration": 0.0001469999999699212,
+                "start": 1767555188.3051567,
+                "stop": 1767555188.3053534,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

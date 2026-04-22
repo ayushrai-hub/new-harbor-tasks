@@ -1,0 +1,285 @@
+New Terminal Output:
+
+root@20ab086cd5d1:/app# ls -la /data/events
+total 84
+drwxr-xr-x 1 root root 4096 Jan 20 12:54 .
+drwxr-xr-x 1 root root 4096 Jan 16 08:19 ..
+-rw-r--r-- 1 root root  603 Jan 20 12:54 boundaries.ndjson
+-rw-r--r-- 1 root root 1237 Jan 20 12:54 complex.ndjson
+-rw-r--r-- 1 root root  645 Jan 20 12:54 consolidation.ndjson
+-rw-r--r-- 1 root root  878 Jan 20 12:54 duplicate_stress.ndjson
+-rw-r--r-- 1 root root    0 Jan 20 12:54 empty.ndjson
+-rw-r--r-- 1 root root  297 Jan 20 12:54 events1.ndjson
+-rw-r--r-- 1 root root  365 Jan 20 12:54 events2.ndjson
+-rw-r--r-- 1 root root  517 Jan 20 12:54 events3.ndjson
+-rw-r--r-- 1 root root  595 Jan 20 12:54 events4.ndjson
+-rw-r--r-- 1 root root  935 Jan 20 12:54 events5.ndjson
+-rw-r--r-- 1 root root  526 Jan 20 12:54 events6.ndjson
+-rw-r--r-- 1 root root  523 Jan 20 12:54 events7.ndjson
+-rw-r--r-- 1 root root  676 Jan 20 12:54 events8.ndjson
+-rw-r--r-- 1 root root  989 Jan 20 12:54 final.ndjson
+-rw-r--r-- 1 root root  397 Jan 20 12:54 incomplete.ndjson
+-rw-r--r-- 1 root root  641 Jan 20 12:54 interleaved.ndjson
+-rw-r--r-- 1 root root  491 Jan 20 12:54 invalid.ndjson
+-rw-r--r-- 1 root root  679 Jan 20 12:54 long_names.ndjson
+-rw-r--r-- 1 root root  567 Jan 20 12:54 special_chars.ndjson
+root@20ab086cd5d1:/app# cat > /app/ledger.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import errno
+> from typing import Dict, Set, Optional
+>
+> DATA_DIR = "/data/events"
+> OUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUT_DIR, "ledger.log")
+> BAL_PATH = os.path.join(OUT_DIR, "balances.json")
+> IDX_PATH = os.path.join(OUT_DIR, "applied_events.idx")
+>
+>
+> def ensure_out_dir():
+>     os.makedirs(OUT_DIR, exist_ok=True)
+>
+>
+> def fsync_path(path: str):
+>     try:
+>         fd = os.open(path, os.O_RDONLY)
+>     except OSError:
+>         return
+es>     try:
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>
+>
+> def atomic_write(path: str, data: bytes):
+>     # Write to a temp file, fsync, rename, fsync dir, and sync
+>     dirpath = os.path.dirname(path)
+>     base = os.path.basename(path)
+>     tmp = os.path.join(dirpath, base + ".tmp")
+>     # Write tmp
+>     fd = os.open(tmp, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o644)
+>     try:
+utf-8')
+    atomic_write(BAL_PATH, data)
+
+
+def write_applied_idx(applied_ids: Set[str]):
+    sor>         os.write(fd, data)
+>         os.fsync(fd)
+>     finally:
+>         os.close(fd)
+>     # Rename atomically
+>     os.replace(tmp, path)
+ic_write(>     # Fsync directory to persist rename
+t_file>     try:
+ -> Op>         dfd = os.open(dirpath, os.O_RDONLY)
+i>         try:
+>             os.fsync(dfd)
+>         finally:
+Error:
+        re>             os.close(dfd)
+>     except OSError:
+   >         pass
+>     # Extra safety
+>     try:
+les; >         os.sync()
+>     except AttributeError:
+>         pass
+na>
+>
+> def read_text_file_lines(path: str) -> Optional[list]:
+>     try:
+>         with open(path, 'r', encoding='utf-8') as f:
+>             return f.read().splitlines()
+  >     except FileNotFoundError:
+u>         return []
+>     except Exception:
+>         # Corrupted file: treat as empty per spec
+>         return []
+>
+>
+> def read_wal_bytes() -> bytes:
+ /data/e>     try:
+>         with open(WAL_PATH, 'rb') as f:
+>             return f.read()
+>     except FileNotFoundError:
+>         return b""
+>     except Exception:
+>         # If unreadable, treat as empty for append; for recovery we'll skip invalid lines
+>         try:
+>             with open(WAL_PATH, 'rb', errors='ignore') as f:  # type: ignore
+ L>                 return f.read()
+n if exists and >         except Exception:
+>             return b""
+bala>
+>
+> def append_wal_entry_line(entry_line: str):
+>     # Read entire WAL and append the new entry line, then atomic rewrite
+>     prior = read_wal_bytes()
+>     if prior and not prior.endswith(b"\n"):
+>         prior += b"\n"
+>     new_bytes = prior + entry_line.encode('utf-8') + b"\n"
+>     atomic_write(WAL_PATH, new_bytes)
+>
+>
+> def parse_json_line(line: str) -> Optional[dict]:
+>     try:
+>         return json.loads(line)
+>     except Exception:
+ >         return None
+line.s>
+>
+> def validate_event(obj: dict) -> Optional[dict]:
+>     # Validation order as specified
+ce-only
+        >     if not isinstance(obj, dict):
+(>         return None
+line)
+              >     required = ("event_id", "op", "account", "amount")
+>     for k in required:
+SON>         if k not in obj:
+>             return None
+>     eid = obj.get("event_id")
+>     op = obj.get("op")
+>     acc = obj.get("account")
+ v>     amt = obj.get("amount")
+   >     if not isinstance(eid, str) or not isinstance(op, str) or not isinstance(acc, str):
+>         return None
+>     # amount must be a positive integer (>0). Reject bool.
+>     if not isinstance(amt, int) or isinstance(amt, bool):
+>         return None
+>     if op not in ("credit", "debit"):
+>         return None
+>     if amt <= 0:
+>         return None
+>     if eid == "" or acc == "":
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+=(',', ':')).encode('utf-8')
+>     atomic_write(BAL_PATH, data)
+>
+>
+> def write_applied_idx(applied_ids: Set[str]):
+>     sorted_ids = sorted(applied_ids)
+>     content = ("\n".join(sorted_ids) + ("\n" if sorted_ids else "")).encode('utf-8')
+>     atomic_write(IDX_PATH, content)
+>
+>
+> def list_event_files() -> Optional[list]:
+>     try:
+>         names = os.listdir(DATA_DIR)
+>     except FileNotFoundError:
+>         return None
+>     except NotADirectoryError:
+>         return None
+>     # Only regular files; sorted lexicographically
+>     files = []
+>     for name in names:
+>         p = os.path.join(DATA_DIR, name)
+>         if os.path.isfile(p):
+>             files.append(name)
+>     files.sort()
+>     return files
+>
+>
+> def process():
+>     # Precondition: ensure output dir exists
+>     ensure_out_dir()
+>
+>     # Check data dir exists
+>     files = list_event_files()
+>     if files is None:
+>         # Missing /data/events: exit code 1, create no output files
+>         # We must not create output files; since ensure_out_dir only ensured dir, but files not written.
+>         # Exit with code 1.
+>         sys.exit(1)
+>
+>     # Recovery: load applied ids, load balances.json (ignored for rebuild), replay WAL
+>     applied_ids = load_applied_ids()
+>     # Load balances.json if exists and valid, then rebuild from WAL as per spec
+>     balances = replay_balances_from_wal(applied_ids)
+>
+>     # Process incoming events in file order and line order
+>     seen_ids = set(applied_ids)  # For duplicate detection across inputs
+>
+>     for fname in files:
+>         fpath = os.path.join(DATA_DIR, fname)
+>         try:
+>             with open(fpath, 'r', encoding='utf-8', errors='replace') as f:
+>                 for raw in f:
+>                     line = raw.rstrip("\n\r")
+>                     if not line.strip():
+>                         continue  # Step 1: skip empty/whitespace-only
+>                     obj = parse_json_line(line)
+>                     if obj is None:
+>                         continue  # Step 2: invalid JSON
+>                     ev = validate_event(obj)
+>                     if ev is None:
+>                         continue  # Steps 3-7 as validated
+>                     eid = ev["event_id"]
+>                     # Idempotency and duplicate handling
+>                     if eid in seen_ids:
+>                         # Skip duplicates entirely (no WAL, no balances, no idx)
+>                         continue
+>
+>                     # Before applying any event to balances, write to WAL atomically
+>                     entry_line = json.dumps(ev, separators=(',', ':'))
+>                     append_wal_entry_line(entry_line)
+>
+>                     # Apply to balances in memory
+>                     apply_event(balances, ev)
+>
+>                     # Update applied events file atomically (write full sorted set)
+>                     applied_ids.add(eid)
+>                     seen_ids.add(eid)
+>                     write_applied_idx(applied_ids)
+>
+>                     # Update balances.json atomically
+>                     write_balances_json(balances)
+>         except FileNotFoundError:
+>             continue
+>
+>     # If directory was empty and no accounts, ensure empty files exist deterministically
+>     if not applied_ids and not balances:
+>         # Ensure WAL file exists (may be empty)
+>         if not os.path.exists(WAL_PATH):
+>             atomic_write(WAL_PATH, b"")
+>         write_applied_idx(applied_ids)
+>         write_balances_json(balances)
+>
+>
+> if __name__ == '__main__':
+>     # Exit code semantics
+>     try:
+>         process()
+>     except SystemExit as e:
+>         raise
+>     except Exception:
+>         # Unexpected error: write nothing else here; exit non-zero
+>         sys.exit(2)
+> PY
+root@20ab086cd5d1:/app# python3 /app/ledger.py
+root@20ab086cd5d1:/app# ls -la /app/output
+total 32
+drwxr-xr-x 1 root root 4096 Jan 20 13:01 .
+drwxr-xr-x 1 root root 4096 Jan 20 13:01 ..
+-rw-r--r-- 1 root root 1353 Jan 20 13:01 applied_events.idx
+-rw-r--r-- 1 root root  799 Jan 20 13:01 balances.json
+-rw-r--r-- 1 root root 9270 Jan 20 13:01 ledger.log
+root@20ab086cd5d1:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx
+  126 /app/output/ledger.log
+  126 /app/output/applied_events.idx
+  252 total
+root@20ab086cd5d1:/app# head -n 5 /app/output/applied_events.idx
+evt-001
+evt-002
+evt-003
+evt-004
+evt-005
+root@20ab086cd5d1:/app# head -c 500 /app/output/balances.json; echo
+{"account-with-dashes":100,"account-with-very-long-name-that-might-cause-issues":50,"account.with.dots":300,"account123456789":-75,"account123numbers":400,"acco
+unt_with_underscores":50,"alice":95,"another-very-long-account-name-for-testing-purposes":-50,"bob":110,"boundary":500000,"boundary2":0,"boundary3":1073741824,"
+charlie":100,"complex1":950,"complex2":1000,"complex3":175,"complex4":50,"consolidated":75,"dave":75,"duplicate_test":50,"duplicate_test2":100,"eve":300,"final1
+":6250,"final2":3500
+root@20ab086cd5d1:/app#

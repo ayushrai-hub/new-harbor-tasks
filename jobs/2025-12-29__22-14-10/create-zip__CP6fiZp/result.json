@@ -1,0 +1,96 @@
+{
+    "id": "73c6448b-b57a-428f-af17-0e8105c6e61f",
+    "task_name": "create-zip",
+    "trial_name": "create-zip__CP6fiZp",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-29__22-14-10/create-zip__CP6fiZp",
+    "task_id": {
+        "path": "harbor_tasks/create-zip"
+    },
+    "source": null,
+    "task_checksum": "4c20975362dfcf61f9941cc2111e8a8cd15985f0f617a625e9390080b20b52d9",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/create-zip",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "create-zip__CP6fiZp",
+        "trials_dir": "jobs/2025-12-29__22-14-10",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openai/@anthropic-tbench/claude-sonnet-4-5-20250929",
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "6fea992b-dfc6-445a-8228-1fbf59d7327e"
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "@anthropic-tbench/claude-sonnet-4-5-20250929",
+            "provider": "openai"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 79555,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 12835,
+        "cost_usd": null,
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 5,
+            "api_request_times_msec": [
+                15815.422058105469,
+                70908.24007987976,
+                56434.14807319641,
+                11398.759365081787,
+                17382.379055023193
+            ]
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0.0
+        }
+    },
+    "exception_info": null,
+    "started_at": "2025-12-29T22:14:10.903504",
+    "finished_at": "2025-12-29T22:17:51.479626",
+    "environment_setup": {
+        "started_at": "2025-12-29T22:14:10.914882",
+        "finished_at": "2025-12-29T22:14:19.270999"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-29T22:14:19.271448",
+        "finished_at": "2025-12-29T22:14:29.719749"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-29T22:14:29.719951",
+        "finished_at": "2025-12-29T22:17:30.353405"
+    },
+    "verifier": {
+        "started_at": "2025-12-29T22:17:30.356756",
+        "finished_at": "2025-12-29T22:17:49.372370"
+    }
+}

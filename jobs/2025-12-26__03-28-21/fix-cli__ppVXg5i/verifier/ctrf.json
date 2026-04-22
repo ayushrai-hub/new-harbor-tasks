@@ -1,0 +1,293 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 29,
+            "passed": 25,
+            "failed": 4,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766700037.5091894,
+            "stop": 1766700094.8000648
+        },
+        "tests": [
+            {
+                "name": "tests/test_outputs.py::test_sums_integers_including_negative_and_blanks",
+                "status": "passed",
+                "duration": 0.2610388739849441,
+                "start": 1766700037.6188025,
+                "stop": 1766700037.8807771,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_all_negative",
+                "status": "passed",
+                "duration": 0.22203608398558572,
+                "start": 1766700037.8811789,
+                "stop": 1766700038.1039305,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_whitespace_only_lines_ignored",
+                "status": "passed",
+                "duration": 0.26662687401403673,
+                "start": 1766700038.104388,
+                "stop": 1766700038.372244,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_empty_file",
+                "status": "passed",
+                "duration": 0.22134145800373517,
+                "start": 1766700038.3729434,
+                "stop": 1766700038.5950365,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_large_numbers",
+                "status": "passed",
+                "duration": 0.2662509170040721,
+                "start": 1766700038.5955007,
+                "stop": 1766700038.8631597,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_non_integer_lines_are_ignored",
+                "status": "passed",
+                "duration": 0.2696316250076052,
+                "start": 1766700038.8637323,
+                "stop": 1766700039.1339602,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_missing_file_non_zero_exit",
+                "status": "passed",
+                "duration": 0.24433770799078047,
+                "start": 1766700039.1344254,
+                "stop": 1766700039.3795671,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_permission_denied",
+                "status": "passed",
+                "duration": 0.0005372920131776482,
+                "start": 1766700039.3799658,
+                "stop": 1766700039.3808215,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_large_file",
+                "status": "passed",
+                "duration": 0.23868075099017005,
+                "start": 1766700039.3811045,
+                "stop": 1766700039.620277,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_max_int64",
+                "status": "passed",
+                "duration": 0.6908180839964189,
+                "start": 1766700039.62064,
+                "stop": 1766700040.3134096,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_invalid_arguments",
+                "status": "passed",
+                "duration": 0.7711949169897707,
+                "start": 1766700040.3142445,
+                "stop": 1766700041.0873125,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_unicode_characters",
+                "status": "passed",
+                "duration": 0.22815425001317635,
+                "start": 1766700041.0880876,
+                "stop": 1766700041.3168502,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_carriage_returns",
+                "status": "passed",
+                "duration": 0.2447932080103783,
+                "start": 1766700041.3173923,
+                "stop": 1766700041.5637023,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_very_long_line",
+                "status": "passed",
+                "duration": 0.3678501660033362,
+                "start": 1766700041.564325,
+                "stop": 1766700041.9352787,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_multiple_spaces",
+                "status": "passed",
+                "duration": 0.35440679198654834,
+                "start": 1766700041.937151,
+                "stop": 1766700042.2926962,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_leading_zeros",
+                "status": "passed",
+                "duration": 0.6901300839963369,
+                "start": 1766700042.2931683,
+                "stop": 1766700042.9967504,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_empty_lines_at_start_and_end",
+                "status": "passed",
+                "duration": 1.2189467499993043,
+                "start": 1766700043.001549,
+                "stop": 1766700044.2354562,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_single_number",
+                "status": "passed",
+                "duration": 0.7515777920052642,
+                "start": 1766700044.2374392,
+                "stop": 1766700044.992145,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_very_large_sum",
+                "status": "passed",
+                "duration": 0.6803206249896903,
+                "start": 1766700044.9933383,
+                "stop": 1766700045.678619,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_performance",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 6.877620129016577,
+                "start": 1766700045.6824644,
+                "stop": 1766700053.638776,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "def test_performance():\n        \"\"\"Performance test with a large number of small numbers.\"\"\"\n        import time\n    \n        # Generate 1,000,000 small numbers\n        numbers = [str(i % 100 - 50) for i in range(1000000)]\n        expected_sum = sum(int(n) for n in numbers)\n    \n        start_time = time.time()\n        code, out, err = run_sum_cli(\"\\n\".join(numbers) + \"\\n\")\n        duration = time.time() - start_time\n    \n        assert code == 0, f\"Performance test failed: {err}\"\n        assert out == f\"SUM={expected_sum}\\n\", \"Incorrect sum in performance test\"\n>       assert duration < 2.0, f\"Performance test too slow: {duration:.2f}s\"\nE       AssertionError: Performance test too slow: 4.11s\nE       assert 4.114793062210083 < 2.0\n\n/tests/test_outputs.py:255: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_help_flag",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 1.0582540830073413,
+                "start": 1766700053.6400685,
+                "stop": 1766700054.7394238,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "def test_help_flag():\n        \"\"\"Test that -h or --help shows usage information.\"\"\"\n        for flag in [\"-h\", \"--help\"]:\n            proc = subprocess.run(\n                [sys.executable, \"/app/sum_cli.py\", flag],\n                text=True,\n                capture_output=True,\n                check=False,\n            )\n>           assert proc.returncode == 0, f\"Help flag {flag} failed with code {proc.returncode}\"\nE           AssertionError: Help flag -h failed with code 1\nE           assert 1 == 0\nE            +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/app/sum_cli.py', '-h'], returncode=1, stdout='', stderr='Error: File not found: -h\\n').returncode\n\n/tests/test_outputs.py:267: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_large_file_handling",
+                "status": "passed",
+                "duration": 0.8202279590041144,
+                "start": 1766700054.7407327,
+                "stop": 1766700055.5617812,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_mixed_line_endings",
+                "status": "passed",
+                "duration": 0.2914107099932153,
+                "start": 1766700055.5623555,
+                "stop": 1766700055.8551621,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_unicode_whitespace",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.35028045799117535,
+                "start": 1766700055.855882,
+                "stop": 1766700056.7514682,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-1/test_unicode_whitespace0')\n\n    def test_unicode_whitespace(tmp_path):\n        \"\"\"Test handling of various Unicode whitespace characters\"\"\"\n        test_file = tmp_path / \"unicode_whitespace.txt\"\n        # Different space characters: regular space, non-breaking space, thin space, figure space\n        content = \"1\\u00202\\u00A03\\u20094\\u20075\"\n        expected_sum = 15\n    \n        with open(test_file, 'w', encoding='utf-8') as f:\n            f.write(content)\n    \n        code, out, err = run_sum_cli(\"\", file_path=str(test_file))\n        assert code == 0, f\"Failed with Unicode whitespace: {err}\"\n>       assert out.strip() == f\"SUM={expected_sum}\"\nE       AssertionError: assert 'SUM=0' == 'SUM=15'\nE         \nE         - SUM=15\nE         + SUM=0\n\n/tests/test_outputs.py:314: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_file_with_bom",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 1.2052077499974985,
+                "start": 1766700056.7930806,
+                "stop": 1766700058.3457985,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py",
+                "trace": "tmp_path = PosixPath('/tmp/pytest-of-ciuser/pytest-1/test_file_with_bom0')\n\n    def test_file_with_bom(tmp_path):\n        \"\"\"Test handling of files with UTF-8 BOM\"\"\"\n        test_file = tmp_path / \"bom_file.txt\"\n        content = \"1\\n2\\n3\"\n        expected_sum = 6\n    \n        with open(test_file, 'wb') as f:\n            f.write(b'\\xef\\xbb\\xbf' + content.encode('utf-8'))\n    \n        code, out, err = run_sum_cli(\"\", file_path=str(test_file))\n        assert code == 0, f\"Failed with BOM file: {err}\"\n>       assert out.strip() == f\"SUM={expected_sum}\"\nE       AssertionError: assert 'SUM=5' == 'SUM=6'\nE         \nE         - SUM=6\nE         ?     ^\nE         + SUM=5\nE         ?     ^\n\n/tests/test_outputs.py:328: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "tests/test_outputs.py::test_symlink_handling",
+                "status": "passed",
+                "duration": 0.5722857910004677,
+                "start": 1766700058.6178508,
+                "stop": 1766700059.1965575,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_file_descriptor_leak",
+                "status": "passed",
+                "duration": 34.620666933988105,
+                "start": 1766700059.1984766,
+                "stop": 1766700093.8286428,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_memory_usage",
+                "status": "passed",
+                "duration": 0.0069923740229569376,
+                "start": 1766700093.833443,
+                "stop": 1766700093.8408697,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            },
+            {
+                "name": "tests/test_outputs.py::test_error_messages",
+                "status": "passed",
+                "duration": 0.8602941249992,
+                "start": 1766700093.8414433,
+                "stop": 1766700094.7025082,
+                "retries": 0,
+                "file_path": "tests/test_outputs.py"
+            }
+        ]
+    }
+}

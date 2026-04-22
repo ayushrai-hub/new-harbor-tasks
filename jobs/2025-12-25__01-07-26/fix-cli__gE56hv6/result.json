@@ -1,0 +1,82 @@
+{
+    "id": "6297c479-d5da-4595-9e9b-a0f8625706e6",
+    "task_name": "fix-cli",
+    "trial_name": "fix-cli__gE56hv6",
+    "trial_uri": "file:///Users/ayushrai/Downloads/snorkel-ai/jobs/2025-12-25__01-07-26/fix-cli__gE56hv6",
+    "task_id": {
+        "path": "harbor_tasks/fix-cli"
+    },
+    "source": null,
+    "task_checksum": "a9475d010e2dc3da775695f1f21d47cdb3f38838af68dad078da23295428e529",
+    "config": {
+        "task": {
+            "path": "harbor_tasks/fix-cli",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "fix-cli__gE56hv6",
+        "trials_dir": "jobs/2025-12-25__01-07-26",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "a25f63da-d3e0-42ea-8f42-62a12e0ccb64"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "RuntimeError",
+        "exception_message": "Oracle solution exited with return code 2",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 347, in run\n    await self._execute_agent()\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 228, in _execute_agent\n    await asyncio.wait_for(\n  File \"/Users/ayushrai/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/agents/oracle.py\", line 71, in run\n    raise RuntimeError(\nRuntimeError: Oracle solution exited with return code 2\n",
+        "occurred_at": "2025-12-25T01:07:33.799115"
+    },
+    "started_at": "2025-12-25T01:07:26.233096",
+    "finished_at": "2025-12-25T01:07:35.347233",
+    "environment_setup": {
+        "started_at": "2025-12-25T01:07:26.298915",
+        "finished_at": "2025-12-25T01:07:33.527841"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-25T01:07:33.528541",
+        "finished_at": "2025-12-25T01:07:33.529072"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-25T01:07:33.529144",
+        "finished_at": "2025-12-25T01:07:33.796198"
+    },
+    "verifier": null
+}

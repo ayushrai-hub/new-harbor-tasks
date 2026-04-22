@@ -1,0 +1,26 @@
+Trial state-ledger__dA9oG2U failed: Docker compose command failed for environment state-ledger. Command: docker compose -p state-ledger__da9og2u -f /Users/ayushrai/Downloads/snorkel-ai/.venv/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml up -d. Return code: 1. Stdout:  main Pulling 
+ main Warning pull access denied for hb__state-ledger, repository does not exist or may require 'docker login': denied: requested access to the resource is denied
+#1 [internal] load local bake definitions
+#1 reading from stdin 611B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.56kB done
+#2 DONE 0.0s
+Dockerfile:76
+
+--------------------
+
+  74 |     
+
+  75 |     # Do NOT copy solution/ or tests/ here - the harness handles that
+
+  76 | >>> ```
+
+  77 |     
+
+--------------------
+
+failed to solve: dockerfile parse error on line 76: unknown instruction: ```
+
+. Stderr: None. 

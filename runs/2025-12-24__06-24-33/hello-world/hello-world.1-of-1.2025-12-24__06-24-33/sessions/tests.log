@@ -1,0 +1,24 @@
+[?2004hroot@bf0b506e1bf8:/app# asciinema rec --stdin /logs/tests.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/tests.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@bf0b506e1bf8:/app# clear
+[?2004l[H[J[3J[?2004hroot@bf0b506e1bf8:/app# bash /tests/run-tests.sh; tmux wait -S done
+[?2004l/tests/run-tests.sh: line 2: $'\r': command not found
+/tests/run-tests.sh: line 4: $'\r': command not found
+E: Invalid operation update
+Reading package lists... 0%Reading package lists... 0%Reading package lists... 80%Reading package lists... Done
+Building dependency tree... 0%Building dependency tree... 0%Building dependency tree... 50%Building dependency tree... 50%Building dependency tree... Done
+Reading state information... 0% Reading state information... 0%Reading state information... Done
+E: Unable to locate package curl
+/tests/run-tests.sh: line 8: $'\r': command not found
+/tests/run-tests.sh: line 10: curl: command not found
+/tests/run-tests.sh: line 10: $'sh\r': command not found
+/tests/run-tests.sh: line 11: $'\r': command not found
+/tests/run-tests.sh: line 12: /root/.local/bin/env: No such file or directory
+/tests/run-tests.sh: line 13: $'\r': command not found
+/tests/run-tests.sh: line 27: syntax error: unexpected end of file
+[?2004hroot@bf0b506e1bf8:/app# [?2004l
+exit
+[0;32masciinema: recording finished[0m
+[0;32masciinema: asciicast saved to /logs/tests.cast[0m
+[?2004hroot@bf0b506e1bf8:/app# 

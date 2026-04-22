@@ -1,0 +1,15 @@
+Previous response had warnings:
+WARNINGS: - Extra text detected before JSON object
+- Extra text detected after JSON object
+
+New Terminal Output:
+
+root@002d808f2f75:/app# env -i HOME=/root PATH=/usr/bin:/bin /usr/local/bin/mysql_backup.sh
+/usr/local/bin/mysql_backup.sh: 7: set: Illegal option -o pipefail
+root@002d808f2f75:/app# echo "Exit code: $?"
+Exit code: 2
+root@002d808f2f75:/app# ls -lh /backups/mysql/
+total 0
+root@002d808f2f75:/app# ls -lh /var/log/mysql-backup/
+total 0
+root@002d808f2f75:/app#

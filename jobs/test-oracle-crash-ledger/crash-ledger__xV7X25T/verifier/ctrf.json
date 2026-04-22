@@ -1,0 +1,167 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 7,
+            "failed": 7,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767035555.1365047,
+            "stop": 1767035555.3252728
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_output_directory_exists",
+                "status": "passed",
+                "duration": 0.00030995800625532866,
+                "start": 1767035555.2174256,
+                "stop": 1767035555.217892,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_ledger_log_exists",
+                "status": "passed",
+                "duration": 0.00015554099809378386,
+                "start": 1767035555.2179952,
+                "stop": 1767035555.218215,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_exists",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00022158300271257758,
+                "start": 1767035555.2182896,
+                "stop": 1767035555.2268791,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_json_exists():\n        \"\"\"Verify balances JSON file exists.\"\"\"\n>       assert BALANCES_FILE.exists(), (\n            f\"Balances file {BALANCES_FILE} does not exist. \"\n            f\"Expected absolute path: /app/output/balances.json. \"\n            f\"The solution must create balances.json at /app/output/balances.json\"\n        )\nE       AssertionError: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json. The solution must create balances.json at /app/output/balances.json\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:55: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_exists",
+                "status": "passed",
+                "duration": 0.00014354201266542077,
+                "start": 1767035555.2269688,
+                "stop": 1767035555.227172,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balances_json_valid",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017895805649459362,
+                "start": 1767035555.2272387,
+                "stop": 1767035555.257803,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_json_valid():\n        \"\"\"Verify balances.json is valid JSON with correct structure.\"\"\"\n        try:\n>           content = BALANCES_FILE.read_text(encoding='utf-8')\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:82: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output/balances.json'), mode = 'r', buffering = -1\nencoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output/balances.json'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_balances_correctness",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017445895355194807,
+                "start": 1767035555.2579,
+                "stop": 1767035555.2738173,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balances_correctness():\n        \"\"\"Verify balances reflect correct ledger state from events.\"\"\"\n>       balances = test_balances_json_valid()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:120: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:82: in test_balances_json_valid\n    content = BALANCES_FILE.read_text(encoding='utf-8')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output/balances.json'), mode = 'r', buffering = -1\nencoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output/balances.json'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_wal_format_valid",
+                "status": "passed",
+                "duration": 0.0001447509857825935,
+                "start": 1767035555.2739055,
+                "stop": 1767035555.274114,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_applied_events_index_format",
+                "status": "passed",
+                "duration": 0.0001163340057246387,
+                "start": 1767035555.2741826,
+                "stop": 1767035555.2743518,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_idempotency",
+                "status": "passed",
+                "duration": 0.00011904101120308042,
+                "start": 1767035555.2744207,
+                "stop": 1767035555.2745876,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_deterministic_output",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00014937302330508828,
+                "start": 1767035555.2746475,
+                "stop": 1767035555.2930062,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_deterministic_output():\n        \"\"\"Verify balances.json has deterministic key ordering.\"\"\"\n>       balances = test_balances_json_valid()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:308: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:82: in test_balances_json_valid\n    content = BALANCES_FILE.read_text(encoding='utf-8')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output/balances.json'), mode = 'r', buffering = -1\nencoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output/balances.json'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_no_events_directory_handled",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00017979199765250087,
+                "start": 1767035555.2930937,
+                "stop": 1767035555.2958214,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_no_events_directory_handled():\n        \"\"\"Verify system handles missing /data/events directory gracefully.\"\"\"\n        # This test verifies the system doesn't crash if events directory doesn't exist\n        # The output files should still be created (even if empty)\n        assert OUTPUT_DIR.exists(), \"Output directory must exist even if no events processed\"\n        assert WAL_FILE.exists(), \"WAL file must exist even if no events processed\"\n>       assert BALANCES_FILE.exists(), \"Balances file must exist even if no events processed\"\nE       AssertionError: Balances file must exist even if no events processed\nE       assert False\nE        +  where False = exists()\nE        +    where exists = PosixPath('/app/output/balances.json').exists\n\n/tests/test_outputs.py:327: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_empty_balances_valid",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001783740008249879,
+                "start": 1767035555.2959092,
+                "stop": 1767035555.3103864,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_empty_balances_valid():\n        \"\"\"Verify empty balances.json is valid (no accounts).\"\"\"\n>       balances = test_balances_json_valid()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:333: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:82: in test_balances_json_valid\n    content = BALANCES_FILE.read_text(encoding='utf-8')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output/balances.json'), mode = 'r', buffering = -1\nencoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output/balances.json'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::test_crash_recovery_capability",
+                "status": "passed",
+                "duration": 0.00013766699703410268,
+                "start": 1767035555.310484,
+                "stop": 1767035555.3106806,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_balance_arithmetic_correctness",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0001449169940315187,
+                "start": 1767035555.3107452,
+                "stop": 1767035555.32518,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_balance_arithmetic_correctness():\n        \"\"\"Verify credit and debit operations produce correct arithmetic results.\"\"\"\n>       balances = test_balances_json_valid()\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n/tests/test_outputs.py:370: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/tests/test_outputs.py:82: in test_balances_json_valid\n    content = BALANCES_FILE.read_text(encoding='utf-8')\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = PosixPath('/app/output/balances.json'), mode = 'r', buffering = -1\nencoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '/app/output/balances.json'\n\n/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

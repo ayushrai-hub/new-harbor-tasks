@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"test":50}root@5cd52bf2bce1:/app# cat /app/output/applied_events.idx
+order-001
+order-002
+root@5cd52bf2bce1:/app# rm -rf /data/events/*
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# ls -la /app/output/
+total 24
+drwxr-xr-x 1 root root 4096 Dec 29 22:24 .
+drwxr-xr-x 1 root root 4096 Dec 29 22:20 ..
+-rw-r--r-- 1 root root   20 Dec 29 22:23 applied_events.idx
+-rw-r--r-- 1 root root   11 Dec 29 22:24 balances.json
+-rw-r--r-- 1 root root  136 Dec 29 22:23 ledger.log
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"test":50}root@5cd52bf2bce1:/app#

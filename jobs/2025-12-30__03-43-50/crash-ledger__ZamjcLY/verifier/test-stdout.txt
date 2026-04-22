@@ -1,0 +1,1124 @@
+Hit:1 http://deb.debian.org/debian bookworm InRelease
+Hit:2 http://deb.debian.org/debian bookworm-updates InRelease
+Hit:3 http://deb.debian.org/debian-security bookworm-security InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  libbrotli1 libcurl4 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+Suggested packages:
+  libsasl2-modules-gssapi-mit | libsasl2-modules-gssapi-heimdal
+  libsasl2-modules-ldap libsasl2-modules-otp libsasl2-modules-sql
+The following NEW packages will be installed:
+  curl libbrotli1 libcurl4 libldap-2.5-0 libldap-common libnghttp2-14 libpsl5
+  librtmp1 libsasl2-2 libsasl2-modules libsasl2-modules-db libssh2-1
+  publicsuffix
+0 upgraded, 13 newly installed, 0 to remove and 0 not upgraded.
+Need to get 1772 kB of archives.
+After this operation, 5016 kB of additional disk space will be used.
+Get:1 http://deb.debian.org/debian bookworm/main arm64 libbrotli1 arm64 1.0.9-2+b6 [269 kB]
+Get:2 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules-db arm64 2.1.28+dfsg-10 [20.8 kB]
+Get:3 http://deb.debian.org/debian bookworm/main arm64 libsasl2-2 arm64 2.1.28+dfsg-10 [58.0 kB]
+Get:4 http://deb.debian.org/debian bookworm/main arm64 libldap-2.5-0 arm64 2.5.13+dfsg-5 [171 kB]
+Get:5 http://deb.debian.org/debian bookworm/main arm64 libnghttp2-14 arm64 1.52.0-1+deb12u2 [68.6 kB]
+Get:6 http://deb.debian.org/debian bookworm/main arm64 libpsl5 arm64 0.21.2-1 [58.6 kB]
+Get:7 http://deb.debian.org/debian bookworm/main arm64 librtmp1 arm64 2.4+20151223.gitfa8646d.1-2+b2 [59.4 kB]
+Get:8 http://deb.debian.org/debian bookworm/main arm64 libssh2-1 arm64 1.10.0-3+b1 [172 kB]
+Get:9 http://deb.debian.org/debian bookworm/main arm64 libcurl4 arm64 7.88.1-10+deb12u14 [367 kB]
+Get:10 http://deb.debian.org/debian bookworm/main arm64 curl arm64 7.88.1-10+deb12u14 [309 kB]
+Get:11 http://deb.debian.org/debian bookworm/main arm64 libldap-common all 2.5.13+dfsg-5 [29.3 kB]
+Get:12 http://deb.debian.org/debian bookworm/main arm64 libsasl2-modules arm64 2.1.28+dfsg-10 [63.1 kB]
+Get:13 http://deb.debian.org/debian bookworm/main arm64 publicsuffix all 20230209.2326-1 [126 kB]
+Fetched 1772 kB in 0s (4394 kB/s)
+Selecting previously unselected package libbrotli1:arm64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7592 files and directories currently installed.)
+Preparing to unpack .../00-libbrotli1_1.0.9-2+b6_arm64.deb ...
+Unpacking libbrotli1:arm64 (1.0.9-2+b6) ...
+Selecting previously unselected package libsasl2-modules-db:arm64.
+Preparing to unpack .../01-libsasl2-modules-db_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libsasl2-2:arm64.
+Preparing to unpack .../02-libsasl2-2_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package libldap-2.5-0:arm64.
+Preparing to unpack .../03-libldap-2.5-0_2.5.13+dfsg-5_arm64.deb ...
+Unpacking libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Selecting previously unselected package libnghttp2-14:arm64.
+Preparing to unpack .../04-libnghttp2-14_1.52.0-1+deb12u2_arm64.deb ...
+Unpacking libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Selecting previously unselected package libpsl5:arm64.
+Preparing to unpack .../05-libpsl5_0.21.2-1_arm64.deb ...
+Unpacking libpsl5:arm64 (0.21.2-1) ...
+Selecting previously unselected package librtmp1:arm64.
+Preparing to unpack .../06-librtmp1_2.4+20151223.gitfa8646d.1-2+b2_arm64.deb ...
+Unpacking librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Selecting previously unselected package libssh2-1:arm64.
+Preparing to unpack .../07-libssh2-1_1.10.0-3+b1_arm64.deb ...
+Unpacking libssh2-1:arm64 (1.10.0-3+b1) ...
+Selecting previously unselected package libcurl4:arm64.
+Preparing to unpack .../08-libcurl4_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Selecting previously unselected package curl.
+Preparing to unpack .../09-curl_7.88.1-10+deb12u14_arm64.deb ...
+Unpacking curl (7.88.1-10+deb12u14) ...
+Selecting previously unselected package libldap-common.
+Preparing to unpack .../10-libldap-common_2.5.13+dfsg-5_all.deb ...
+Unpacking libldap-common (2.5.13+dfsg-5) ...
+Selecting previously unselected package libsasl2-modules:arm64.
+Preparing to unpack .../11-libsasl2-modules_2.1.28+dfsg-10_arm64.deb ...
+Unpacking libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Selecting previously unselected package publicsuffix.
+Preparing to unpack .../12-publicsuffix_20230209.2326-1_all.deb ...
+Unpacking publicsuffix (20230209.2326-1) ...
+Setting up libpsl5:arm64 (0.21.2-1) ...
+Setting up libbrotli1:arm64 (1.0.9-2+b6) ...
+Setting up libsasl2-modules:arm64 (2.1.28+dfsg-10) ...
+Setting up libnghttp2-14:arm64 (1.52.0-1+deb12u2) ...
+Setting up libldap-common (2.5.13+dfsg-5) ...
+Setting up libsasl2-modules-db:arm64 (2.1.28+dfsg-10) ...
+Setting up librtmp1:arm64 (2.4+20151223.gitfa8646d.1-2+b2) ...
+Setting up libsasl2-2:arm64 (2.1.28+dfsg-10) ...
+Setting up libssh2-1:arm64 (1.10.0-3+b1) ...
+Setting up publicsuffix (20230209.2326-1) ...
+Setting up libldap-2.5-0:arm64 (2.5.13+dfsg-5) ...
+Setting up libcurl4:arm64 (7.88.1-10+deb12u14) ...
+Setting up curl (7.88.1-10+deb12u14) ...
+Processing triggers for libc-bin (2.36-9+deb12u13) ...
+no checksums to verify
+installing to /root/.local/bin
+  uv
+  uvx
+everything's installed!
+
+To add $HOME/.local/bin to your PATH, either restart your shell or run:
+
+    source $HOME/.local/bin/env (sh, bash, zsh)
+    source $HOME/.local/bin/env.fish (fish)
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 57 items
+
+../tests/test_outputs.py .FFFFFF....FF..F.FFFFFFFFFFFF.F..F..FF...F...FF [ 82%]
+..F..F..F.                                                               [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_ledger_log_exists ____________________________
+
+    def test_ledger_log_exists():
+        """Verify write-ahead log file exists (Output & Side Effects: File creation)."""
+>       assert WAL_FILE.exists(), (
+            f"Write-ahead log file {WAL_FILE} does not exist. "
+            f"Expected absolute path: /app/output/ledger.log"
+        )
+E       AssertionError: Write-ahead log file /app/output/ledger.log does not exist. Expected absolute path: /app/output/ledger.log
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/ledger.log').exists
+
+/tests/test_outputs.py:279: AssertionError
+__________________________ test_balances_json_exists ___________________________
+
+    def test_balances_json_exists():
+        """Verify balances JSON file exists (Output & Side Effects: File creation)."""
+>       assert BALANCES_FILE.exists(), (
+            f"Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:290: AssertionError
+_______________________ test_applied_events_index_exists _______________________
+
+    def test_applied_events_index_exists():
+        """Verify applied events index file exists (Output & Side Effects: File creation)."""
+>       assert APPLIED_EVENTS_IDX.exists(), (
+            f"Applied events index {APPLIED_EVENTS_IDX} does not exist. "
+            f"Expected absolute path: /app/output/applied_events.idx"
+        )
+E       AssertionError: Applied events index /app/output/applied_events.idx does not exist. Expected absolute path: /app/output/applied_events.idx
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/applied_events.idx').exists
+
+/tests/test_outputs.py:301: AssertionError
+___________________________ test_balances_json_valid ___________________________
+
+    def test_balances_json_valid():
+        """Verify balances.json is valid JSON with correct structure (Output: Format & schema)."""
+>       return load_balances()
+               ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+________________________ test_events_actually_processed ________________________
+
+    def test_events_actually_processed():
+        """
+        Verify that events from /data/events/ are actually processed.
+    
+        This test prevents cheating by creating empty files.
+        Tests: Output correctness, File side effects, Anti-cheating
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_____________________ test_balance_arithmetic_correctness ______________________
+
+    def test_balance_arithmetic_correctness():
+        """
+        Verify credit and debit operations produce correct arithmetic results.
+    
+        Tests: Output correctness, Invariants (conservation laws)
+        CRITICAL: This test verifies that balances are mathematically correct.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:354: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+___________________________ test_empty_files_handled ___________________________
+
+    def test_empty_files_handled():
+        """
+        Verify system handles empty event files gracefully.
+    
+        Tests: Edge Cases (Empty collection), Input Handling (Empty/null)
+        """
+        # Empty files should not cause errors
+        # Output files should still be created
+>       assert WAL_FILE.exists(), "WAL file must exist even if no events processed"
+E       AssertionError: WAL file must exist even if no events processed
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/ledger.log').exists
+
+/tests/test_outputs.py:571: AssertionError
+_______________________ test_no_events_directory_handled _______________________
+
+    def test_no_events_directory_handled():
+        """
+        Verify system handles missing /data/events directory gracefully.
+    
+        Tests: Edge Cases (Never-existed), Error Handling (Graceful degradation)
+        """
+        # Output files should still be created (even if empty)
+        assert OUTPUT_DIR.exists(), "Output directory must exist even if no events processed"
+>       assert WAL_FILE.exists(), "WAL file must exist even if no events processed"
+E       AssertionError: WAL file must exist even if no events processed
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/ledger.log').exists
+
+/tests/test_outputs.py:588: AssertionError
+__________________________ test_deterministic_output ___________________________
+
+    def test_deterministic_output():
+        """
+        Verify balances.json has deterministic key ordering.
+    
+        Tests: Determinism & Stability, Ordering guarantees
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:676: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+____________________________ test_state_consistency ____________________________
+
+    def test_state_consistency():
+        """
+        Verify state is consistent across all files (WAL, balances, applied events).
+    
+        Tests: State Management (Consistency), Invariants
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:722: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+__________________________ test_balance_conservation ___________________________
+
+    def test_balance_conservation():
+        """
+        Verify balance calculations follow conservation laws.
+    
+        Tests: Invariants (Conservation laws)
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:749: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_____________________ test_stress_test_accounts_processed ______________________
+
+    def test_stress_test_accounts_processed():
+        """
+        Verify stress test accounts (stress1-stress54) are processed correctly if they exist.
+    
+        Tests: Output correctness, Large dataset handling
+        Note: This test is lenient - it verifies correctness when accounts exist,
+        but doesn't require all stress accounts to be present (they may be in different test runs).
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:796: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+________________________ test_duplicate_stress_handling ________________________
+
+    def test_duplicate_stress_handling():
+        """
+        Verify duplicate stress test events are handled correctly (idempotency).
+    
+        Tests: Idempotency, Duplicate handling under stress
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:824: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_________________________ test_boundary_values_handled _________________________
+
+    def test_boundary_values_handled():
+        """
+        Verify boundary value amounts (1, 999999, 2147483647) are processed correctly.
+    
+        Tests: Boundary values, Large numbers, Edge Cases
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:857: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+___________________ test_special_characters_in_account_names ___________________
+
+    def test_special_characters_in_account_names():
+        """
+        Verify account names with special characters (underscores, dashes, dots) are handled.
+    
+        Tests: Input Handling (Unexpected but legal formats), Edge Cases
+        Note: This test verifies correctness when special character accounts exist,
+        but doesn't require them to be present (test data may vary).
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:891: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+______________________ test_consolidation_account_correct ______________________
+
+    def test_consolidation_account_correct():
+        """
+        Verify consolidation account (many transactions) has correct final balance.
+    
+        Tests: Output correctness, Multiple transactions per account
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:925: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+________________________ test_complex_accounts_correct _________________________
+
+    def test_complex_accounts_correct():
+        """
+        Verify complex accounts (complex1, complex2, complex3, complex4) have correct balances.
+    
+        Tests: Output correctness, Complex transaction patterns
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:944: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_________________________ test_final_accounts_correct __________________________
+
+    def test_final_accounts_correct():
+        """
+        Verify final accounts (final1, final2, final3) have correct balances.
+    
+        Tests: Output correctness, Maximum complexity scenarios
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:985: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+________________________ test_negative_balance_accounts ________________________
+
+    def test_negative_balance_accounts():
+        """
+        Verify accounts with negative balances (debits exceed credits) are handled correctly.
+    
+        Tests: Edge Cases (Negative values), Output correctness
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1018: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_____________________ test_rapid_alternating_transactions ______________________
+
+    def test_rapid_alternating_transactions():
+        """
+        Verify accounts with rapid alternating credits/debits are handled correctly.
+    
+        Tests: Output correctness, Transaction ordering
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1048: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_______________________ test_long_account_names_handled ________________________
+
+    def test_long_account_names_handled():
+        """
+        Verify very long account names and event IDs are handled correctly.
+    
+        Tests: Edge Cases (Boundary values), Input Handling
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1073: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_________________________ test_many_accounts_processed _________________________
+
+    def test_many_accounts_processed():
+        """
+        Verify that accounts are processed correctly.
+    
+        Tests: Scalability, Large dataset handling
+        Note: This test verifies that events are processed and accounts exist,
+        but is lenient about exact counts (test data may vary).
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1170: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+______________________ test_account_name_case_sensitivity ______________________
+
+    def test_account_name_case_sensitivity():
+        """
+        Verify account names are case-sensitive (Requirement 4.6).
+    
+        Tests: Input Handling (case sensitivity), Requirement 4.6 compliance
+        CRITICAL: Account names must be case-sensitive (e.g., "Alice" ≠ "alice").
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1341: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_______________________ test_utf8_encoding_preservation ________________________
+
+    def test_utf8_encoding_preservation():
+        """
+        Verify UTF-8 encoding is preserved for account names and event IDs (Requirement 9.8).
+    
+        Tests: Input Handling (encoding), Requirement 9.8 compliance
+        CRITICAL: Account names and event IDs with Unicode characters must be preserved exactly.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1457: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_______________________ test_state_consistency_invariant _______________________
+
+    def test_state_consistency_invariant():
+        """
+        Verify state consistency invariant holds (Requirement 9.9).
+    
+        Tests: Invariants, State Management (consistency), Requirement 9.9 compliance
+        CRITICAL: The state consistency invariant must hold at all times.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1492: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_______________________ test_balances_json_exact_format ________________________
+
+    def test_balances_json_exact_format():
+        """
+        BRUTAL: Verify balances.json matches EXACT format requirements (Requirement 5.7, 5.8).
+    
+        Tests: Output format & schema (exact compliance), Requirement 5.7, 5.8
+        CRITICAL: This test catches subtle format bugs.
+        """
+        if not BALANCES_FILE.exists():
+>           assert False, "CRITICAL: balances.json does not exist"
+E           AssertionError: CRITICAL: balances.json does not exist
+E           assert False
+
+/tests/test_outputs.py:1682: AssertionError
+______________________ test_boundary_amount_values_strict ______________________
+
+    def test_boundary_amount_values_strict():
+        """
+        BRUTAL: Verify boundary amount values are handled correctly (Requirement 1.7).
+    
+        Tests: Boundary values (min, max), Requirement 1.7 compliance
+        CRITICAL: Tests minimum (1) and maximum (2147483647) amount values.
+        """
+        wal_events = load_wal_events()
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1869: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+____________________ test_account_name_unicode_preservation ____________________
+
+    def test_account_name_unicode_preservation():
+        """
+        BRUTAL: Verify Unicode characters in account names are preserved exactly (Requirement 4.6, 9.8).
+    
+        Tests: Input Handling (Unicode), Requirement 4.6, 9.8 compliance
+        CRITICAL: Account names with Unicode must be preserved byte-for-byte.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1903: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_________________________ test_determinism_bit_for_bit _________________________
+
+    def test_determinism_bit_for_bit():
+        """
+        BRUTAL: Verify bit-for-bit identical output across runs (Requirement 9.1).
+    
+        Tests: Determinism & Stability (Same input → same output), Requirement 9.1
+        CRITICAL: Multiple runs must produce identical balances.json.
+        Note: This test can't verify across runs, but verifies determinism within single run.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:2052: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_____________________ test_zero_balance_accounts_included ______________________
+
+    def test_zero_balance_accounts_included():
+        """
+        BRUTAL: Verify zero-balance accounts are included if they had events (Requirement 5.9).
+    
+        Tests: Output correctness, Requirement 5.9 compliance
+        CRITICAL: Accounts with zero balance must appear in balances.json if they had events.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:2232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+_____________________ test_exact_json_structure_validation _____________________
+
+    def test_exact_json_structure_validation():
+        """
+        BRUTAL: Verify JSON structure is exactly as specified (no extra fields, correct types).
+    
+        Tests: Output format & schema (exact structure), Requirement 5.2
+        CRITICAL: JSON must have exact structure - no extra metadata, no type coercion.
+        """
+>       balances = load_balances()
+                   ^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:2374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def load_balances() -> dict:
+        """
+        Load and parse balances.json with strict validation.
+    
+        Returns:
+            dict: Parsed balances with account names as keys and integers as values
+    
+        Raises:
+            AssertionError: If file doesn't exist, is invalid JSON, or has wrong structure
+        """
+>       assert BALANCES_FILE.exists(), (
+            f"CRITICAL: Balances file {BALANCES_FILE} does not exist. "
+            f"Expected absolute path: /app/output/balances.json"
+        )
+E       AssertionError: CRITICAL: Balances file /app/output/balances.json does not exist. Expected absolute path: /app/output/balances.json
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output/balances.json').exists
+
+/tests/test_outputs.py:53: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::test_output_directory_exists
+PASSED ../tests/test_outputs.py::test_wal_contains_valid_events
+PASSED ../tests/test_outputs.py::test_idempotency
+PASSED ../tests/test_outputs.py::test_duplicate_events_handled
+PASSED ../tests/test_outputs.py::test_invalid_events_skipped
+PASSED ../tests/test_outputs.py::test_wal_format_valid
+PASSED ../tests/test_outputs.py::test_applied_events_index_format
+PASSED ../tests/test_outputs.py::test_crash_recovery_capability
+PASSED ../tests/test_outputs.py::test_all_valid_events_in_wal
+PASSED ../tests/test_outputs.py::test_file_processing_order
+PASSED ../tests/test_outputs.py::test_wal_format_compact_json
+PASSED ../tests/test_outputs.py::test_validation_order_compliance
+PASSED ../tests/test_outputs.py::test_single_pass_processing
+PASSED ../tests/test_outputs.py::test_wal_corruption_recovery
+PASSED ../tests/test_outputs.py::test_no_lost_events
+PASSED ../tests/test_outputs.py::test_wal_exact_format_compliance
+PASSED ../tests/test_outputs.py::test_applied_events_exact_line_format
+PASSED ../tests/test_outputs.py::test_file_processing_lexicographic_order_strict
+PASSED ../tests/test_outputs.py::test_wal_field_order_preservation
+PASSED ../tests/test_outputs.py::test_exact_duplicate_handling_first_occurrence
+PASSED ../tests/test_outputs.py::test_atomicity_no_partial_files
+PASSED ../tests/test_outputs.py::test_validation_order_strict_compliance
+PASSED ../tests/test_outputs.py::test_single_pass_no_multiple_reads
+PASSED ../tests/test_outputs.py::test_wal_recovery_order_strict
+PASSED ../tests/test_outputs.py::test_no_hidden_characters_in_files
+PASSED ../tests/test_outputs.py::test_comprehensive_event_coverage
+FAILED ../tests/test_outputs.py::test_ledger_log_exists - AssertionError: Wri...
+FAILED ../tests/test_outputs.py::test_balances_json_exists - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_applied_events_index_exists - Assertion...
+FAILED ../tests/test_outputs.py::test_balances_json_valid - AssertionError: C...
+FAILED ../tests/test_outputs.py::test_events_actually_processed - AssertionEr...
+FAILED ../tests/test_outputs.py::test_balance_arithmetic_correctness - Assert...
+FAILED ../tests/test_outputs.py::test_empty_files_handled - AssertionError: W...
+FAILED ../tests/test_outputs.py::test_no_events_directory_handled - Assertion...
+FAILED ../tests/test_outputs.py::test_deterministic_output - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_state_consistency - AssertionError: CRI...
+FAILED ../tests/test_outputs.py::test_balance_conservation - AssertionError: ...
+FAILED ../tests/test_outputs.py::test_stress_test_accounts_processed - Assert...
+FAILED ../tests/test_outputs.py::test_duplicate_stress_handling - AssertionEr...
+FAILED ../tests/test_outputs.py::test_boundary_values_handled - AssertionErro...
+FAILED ../tests/test_outputs.py::test_special_characters_in_account_names - A...
+FAILED ../tests/test_outputs.py::test_consolidation_account_correct - Asserti...
+FAILED ../tests/test_outputs.py::test_complex_accounts_correct - AssertionErr...
+FAILED ../tests/test_outputs.py::test_final_accounts_correct - AssertionError...
+FAILED ../tests/test_outputs.py::test_negative_balance_accounts - AssertionEr...
+FAILED ../tests/test_outputs.py::test_rapid_alternating_transactions - Assert...
+FAILED ../tests/test_outputs.py::test_long_account_names_handled - AssertionE...
+FAILED ../tests/test_outputs.py::test_many_accounts_processed - AssertionErro...
+FAILED ../tests/test_outputs.py::test_account_name_case_sensitivity - Asserti...
+FAILED ../tests/test_outputs.py::test_utf8_encoding_preservation - AssertionE...
+FAILED ../tests/test_outputs.py::test_state_consistency_invariant - Assertion...
+FAILED ../tests/test_outputs.py::test_balances_json_exact_format - AssertionE...
+FAILED ../tests/test_outputs.py::test_boundary_amount_values_strict - Asserti...
+FAILED ../tests/test_outputs.py::test_account_name_unicode_preservation - Ass...
+FAILED ../tests/test_outputs.py::test_determinism_bit_for_bit - AssertionErro...
+FAILED ../tests/test_outputs.py::test_zero_balance_accounts_included - Assert...
+FAILED ../tests/test_outputs.py::test_exact_json_structure_validation - Asser...
+======================== 31 failed, 26 passed in 0.72s =========================

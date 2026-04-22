@@ -1,0 +1,28 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# cat /data/events/events1.ndjson
+{"event_id": "evt-001", "op": "credit", "account": "alice", "amount": 100}
+{"event_id": "evt-002", "op": "credit", "account": "bob", "amount": 50}
+{"event_id": "evt-003", "op": "debit", "account": "alice", "amount": 30}
+{"event_id": "evt-004", "op": "credit", "account": "charlie", "amount": 200}
+root@d8c84060402f:/app# cat /data/events/invalid.ndjson
+{"event_id": "evt-057", "op": "credit", "account": "wendy", "amount": 120}
+not valid json line should be skipped
+{"event_id": "evt-058", "op": "debit", "account": "wendy", "amount": 40}
+{"invalid": "json" missing required fields
+{"event_id": "evt-059", "op": "credit", "account": "xavier", "amount": 90}
+{"event_id": "evt-060", "op": "debit", "account": "xavier", "amount": 30}
+malformed json {event_id: "evt-061"
+{"event_id": "evt-062", "op": "credit", "account": "yolanda", "amount": 110}
+root@d8c84060402f:/app# cat /data/events/duplicate_stress.ndjson | head -10
+{"event_id": "evt-dup-001", "op": "credit", "account": "duplicate_test", "amount": 100}
+{"event_id": "evt-dup-001", "op": "credit", "account": "duplicate_test", "amount": 100}
+{"event_id": "evt-dup-001", "op": "credit", "account": "duplicate_test", "amount": 100}
+{"event_id": "evt-dup-002", "op": "debit", "account": "duplicate_test", "amount": 50}
+{"event_id": "evt-dup-002", "op": "debit", "account": "duplicate_test", "amount": 50}
+{"event_id": "evt-dup-003", "op": "credit", "account": "duplicate_test2", "amount": 200}
+{"event_id": "evt-dup-003", "op": "credit", "account": "duplicate_test2", "amount": 200}
+{"event_id": "evt-dup-004", "op": "debit", "account": "duplicate_test2", "amount": 100}
+{"event_id": "evt-dup-004", "op": "debit", "account": "duplicate_test2", "amount": 100}
+{"event_id": "evt-dup-004", "op": "debit", "account": "duplicate_test2", "amount": 100}
+root@d8c84060402f:/app#

@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# head -5 /app/output/ledger.log | python3 -c "import sys; lines = sys.stdin.readlines(); print('Checking WAL format:'); [print(f'Line {i+
+1}: {len(line)} chars, ends with newline: {line.endswith(chr(10))}') for i, line in enumerate(lines)];"
+Checking WAL format:
+Line 1: 75 chars, ends with newline: True
+Line 2: 80 chars, ends with newline: True
+Line 3: 79 chars, ends with newline: True
+Line 4: 76 chars, ends with newline: True
+Line 5: 75 chars, ends with newline: True
+root@d8c84060402f:/app# cp /app/output/balances.json /tmp/balances_backup.json
+root@d8c84060402f:/app# rm /app/output/balances.json
+root@d8c84060402f:/app# python3 /app/ledger.py
+root@d8c84060402f:/app# diff /tmp/balances_backup.json /app/output/balances.json && echo 'Recovery successful - balances match!' || echo 'Recovery failed - bala
+nces differ'
+Recovery successful - balances match!
+root@d8c84060402f:/app#

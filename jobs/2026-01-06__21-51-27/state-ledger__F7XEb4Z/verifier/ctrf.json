@@ -1,0 +1,332 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 32,
+            "passed": 24,
+            "failed": 8,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1767716867.0132,
+            "stop": 1767716867.1679602
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::TestInput::test_input_file_exists",
+                "status": "passed",
+                "duration": 0.0005141250001088338,
+                "start": 1767716867.1035972,
+                "stop": 1767716867.1043205,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_file_exists",
+                "status": "passed",
+                "duration": 0.0002504580000959322,
+                "start": 1767716867.104488,
+                "stop": 1767716867.1048367,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_output_not_empty",
+                "status": "passed",
+                "duration": 0.0002775829999563939,
+                "start": 1767716867.10496,
+                "stop": 1767716867.1053212,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_five_fields_per_line",
+                "status": "passed",
+                "duration": 0.0002889159999313051,
+                "start": 1767716867.105461,
+                "stop": 1767716867.105849,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_no_empty_fields",
+                "status": "passed",
+                "duration": 0.0007047909998618707,
+                "start": 1767716867.105952,
+                "stop": 1767716867.1068957,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_valid_operations",
+                "status": "passed",
+                "duration": 0.00021658200000729266,
+                "start": 1767716867.1070855,
+                "stop": 1767716867.1073732,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_times_are_integers",
+                "status": "passed",
+                "duration": 0.00019462500006284245,
+                "start": 1767716867.1074748,
+                "stop": 1767716867.107732,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_operands_are_integers",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0003834569999980886,
+                "start": 1767716867.1078126,
+                "stop": 1767716867.1184201,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestOutputFormat object at 0xffffb968b9b0>\n\n    def test_operands_are_integers(self):\n        \"\"\"Operand values must be integers.\"\"\"\n        for rec in parse_all(get_output()):\n            if rec is None:\n                continue\n>           assert rec[\"operand\"].lstrip(\"-\").isdigit(), f\"Invalid operand: {rec['operand']}\"\nE           AssertionError: Invalid operand: vault_a\nE           assert False\nE            +  where False = <built-in method isdigit of str object at 0xffffb9b99440>()\nE            +    where <built-in method isdigit of str object at 0xffffb9b99440> = 'vault_a'.isdigit\nE            +      where 'vault_a' = <built-in method lstrip of str object at 0xffffb9b99440>('-')\nE            +        where <built-in method lstrip of str object at 0xffffb9b99440> = 'vault_a'.lstrip\n\n/tests/test_outputs.py:104: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_encoding_and_line_endings",
+                "status": "passed",
+                "duration": 0.00020708299996385904,
+                "start": 1767716867.1185696,
+                "stop": 1767716867.1188462,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestOutputFormat::test_ledger_log_integrity",
+                "status": "passed",
+                "duration": 0.00015608300009262166,
+                "start": 1767716867.1189585,
+                "stop": 1767716867.1191707,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_sorted_by_time",
+                "status": "passed",
+                "duration": 0.0003064579999545458,
+                "start": 1767716867.1192405,
+                "stop": 1767716867.1196294,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity",
+                "status": "passed",
+                "duration": 0.00020633500002986693,
+                "start": 1767716867.119761,
+                "stop": 1767716867.1200397,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id",
+                "status": "passed",
+                "duration": 0.0002244169999130463,
+                "start": 1767716867.120119,
+                "stop": 1767716867.120405,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open",
+                "status": "passed",
+                "duration": 0.000156291999928726,
+                "start": 1767716867.1204743,
+                "stop": 1767716867.1206858,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close",
+                "status": "passed",
+                "duration": 0.0001635010002019044,
+                "start": 1767716867.1208537,
+                "stop": 1767716867.121076,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_open_once_per_entity",
+                "status": "passed",
+                "duration": 0.0001707079999277994,
+                "start": 1767716867.1211429,
+                "stop": 1767716867.1213646,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_close_once_per_entity",
+                "status": "passed",
+                "duration": 0.00013866599988432426,
+                "start": 1767716867.1214278,
+                "stop": 1767716867.1216204,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEntityLifecycle::test_no_ops_after_close",
+                "status": "passed",
+                "duration": 0.0001895830000648857,
+                "start": 1767716867.1217332,
+                "stop": 1767716867.1219783,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_negative",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00027854100005697546,
+                "start": 1767716867.1220508,
+                "stop": 1767716867.1265457,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestStateValidity object at 0xffffb95e0190>\n\n    def test_state_never_negative(self):\n        \"\"\"State must never go below 0.\"\"\"\n        states = {}\n        for r in parse_all(get_output()):\n            if r is None:\n                continue\n            ent = r[\"entity\"]\n            op = r[\"operation\"]\n>           operand = int(r[\"operand\"])\n                      ^^^^^^^^^^^^^^^^^\nE           ValueError: invalid literal for int() with base 10: 'vault_a'\n\n/tests/test_outputs.py:232: ValueError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestStateValidity::test_state_never_exceeds_max",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00020916799985570833,
+                "start": 1767716867.1266289,
+                "stop": 1767716867.1308422,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestStateValidity object at 0xffffb95e02d0>\n\n    def test_state_never_exceeds_max(self):\n        \"\"\"State must never exceed 1,000,000.\"\"\"\n        states = {}\n        for r in parse_all(get_output()):\n            if r is None:\n                continue\n            ent = r[\"entity\"]\n            op = r[\"operation\"]\n>           operand = int(r[\"operand\"])\n                      ^^^^^^^^^^^^^^^^^\nE           ValueError: invalid literal for int() with base 10: 'vault_a'\n\n/tests/test_outputs.py:256: ValueError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestRecordIdentity::test_unique_record_ids",
+                "status": "passed",
+                "duration": 0.00017770900001323753,
+                "start": 1767716867.1309407,
+                "stop": 1767716867.13118,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00043783400019492547,
+                "start": 1767716867.1312485,
+                "stop": 1767716867.1392293,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffffb95e0690>\n\n    def test_epoch_decay_and_add(self):\n        \"\"\"I3: Epoch Decay (5%) every T=100 happens BEFORE records at T=100.\"\"\"\n        # T=90: vault_a SET 10000\n        # T=100: Decay -> 10000 * 0.95 = 9500\n        # T=100: ADD 500 -> 10000\n        # T=110: vault_c SYNC vault_a -> 10000\n        recs = parse_all(get_output())\n        # Check vault_a at T=100\n        a_100 = [r for r in recs if r[\"entity\"] == \"vault_a\" and r[\"time\"] == \"100\"][0]\n>       assert int(a_100[\"operand\"]) == 10000, f\"Vault_a should be 10000 after decay+ADD, got {a_100['operand']}\"\nE       AssertionError: Vault_a should be 10000 after decay+ADD, got 500\nE       assert 500 == 10000\nE        +  where 500 = int('500')\n\n/tests/test_outputs.py:327: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0005480010000837865,
+                "start": 1767716867.1395557,
+                "stop": 1767716867.1488984,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffffb95e0550>\n\n    def test_transaction_rollback_logic(self):\n        \"\"\"I2: TX Group tx_f1 should fail and rollback, leaving vault_b at 500.\"\"\"\n        # T=30: tx_v1 (Valid) -> vault_b = 500\n        # T=40: tx_f1 (Fails Assertion) -> vault_b XFER vault_c 100, vault_c ASSERT 999\n        # Result: tx_f1 discarded.\n        # T=50: ASSERT 500 (No output, but validation of simulation)\n        # We check vault_b before T=100 decay.\n        recs = parse_all(get_output())\n        ids = {r[\"record_id\"] for r in recs if r}\n        assert \"r007\" not in ids, \"r007 should be rolled back\"\n        assert \"r008\" not in ids, \"r008 should be rolled back\"\n    \n        # Check vault_b state at next operation\n        # T=150: tx_v2 members... but wait, let's look at T=100 decay\n        # b was 500. T=100 Decay -> 500 * 0.95 = 475.\n        # T=150: tx_v2 starts. r015 (SYNC vault_a) -> vault_a is 2000.\n        # So b becomes 2000.\n        # Let's find r015.\n        r015 = [r for r in recs if r[\"record_id\"] == \"r015\"][0]\n>       assert int(r015[\"operand\"]) == 2000\n               ^^^^^^^^^^^^^^^^^^^^\nE       ValueError: invalid literal for int() with base 10: 'vault_a'\n\n/tests/test_outputs.py:348: ValueError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_sync_operation",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00031516699982603313,
+                "start": 1767716867.149025,
+                "stop": 1767716867.1566646,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffffb928cb00>\n\n    def test_sync_operation(self):\n        \"\"\"SYNC must copy state from target.\"\"\"\n        # T=110: r012 (vault_c SYNC vault_a)\n        # vault_a was 10000.\n        recs = parse_all(get_output())\n        r012 = [r for r in recs if r[\"record_id\"] == \"r012\"][0]\n>       assert int(r012[\"operand\"]) == 10000\n               ^^^^^^^^^^^^^^^^^^^^\nE       ValueError: invalid literal for int() with base 10: 'vault_a'\n\n/tests/test_outputs.py:356: ValueError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_close_operand_extreme",
+                "status": "passed",
+                "duration": 0.00028095900006519514,
+                "start": 1767716867.1568165,
+                "stop": 1767716867.157176,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00023737499998333078,
+                "start": 1767716867.1572545,
+                "stop": 1767716867.1620262,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffffb96232f0>\n\n    def test_multi_entity_tx_group(self):\n        \"\"\"Transactions across entities must atomic.\"\"\"\n        # tx_v2: a SET 2000, b SYNC a, b ASSERT 2000\n        recs = parse_all(get_output())\n        v2_recs = [r for r in recs if r[\"record_id\"] in (\"r014\", \"r015\")]\n        assert len(v2_recs) == 2\n        for r in v2_recs:\n>           assert int(r[\"operand\"]) == 2000\n                   ^^^^^^^^^^^^^^^^^\nE           ValueError: invalid literal for int() with base 10: 'vault_a'\n\n/tests/test_outputs.py:373: ValueError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.00027195800009849336,
+                "start": 1767716867.1621208,
+                "stop": 1767716867.166241,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "self = <test_outputs.TestSpecificScenarios object at 0xffffb968bbd0>\n\n    def test_global_decay_at_t200(self):\n        \"\"\"Decay at T=200.\"\"\"\n        # T=150: vault_a = 2000, vault_b = 2000\n        # T=200: Decay -> 2000 * 0.95 = 1900\n        # T=200: r017 (vault_a SUB 100) -> 1800\n        # T=200: r018 (vault_b SYNC vault_a) -> 1800\n        recs = parse_all(get_output())\n        r017 = [r for r in recs if r[\"record_id\"] == \"r017\"][0]\n>       assert int(r017[\"operand\"]) == 1800\nE       AssertionError: assert 100 == 1800\nE        +  where 100 = int('100')\n\n/tests/test_outputs.py:383: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output",
+                "status": "passed",
+                "duration": 0.0001806239999950776,
+                "start": 1767716867.166344,
+                "stop": 1767716867.1665862,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic",
+                "status": "passed",
+                "duration": 0.0001933750000944201,
+                "start": 1767716867.1666536,
+                "stop": 1767716867.166904,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestEdgeCases::test_open_operand_zero",
+                "status": "passed",
+                "duration": 0.0001799169999685546,
+                "start": 1767716867.1669993,
+                "stop": 1767716867.1672428,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_no_randomness_in_output",
+                "status": "passed",
+                "duration": 0.0001668329999802154,
+                "start": 1767716867.1673207,
+                "stop": 1767716867.1675427,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::TestConstraints::test_no_forbidden_operations",
+                "status": "passed",
+                "duration": 0.0002052910001566488,
+                "start": 1767716867.1676147,
+                "stop": 1767716867.167873,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            }
+        ]
+    }
+}

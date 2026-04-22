@@ -1,0 +1,74 @@
+New Terminal Output:
+
+root@f94accdb8c7a:/app# mkdir -p /tmp/test_input/subdir/empty_dir
+root@f94accdb8c7a:/app# echo 'test content' > /tmp/test_input/file1.txt
+root@f94accdb8c7a:/app# echo 'another file' > /tmp/test_input/subdir/file2.txt
+root@f94accdb8c7a:/app# ln -s ../file1.txt /tmp/test_input/subdir/link_to_file
+root@f94accdb8c7a:/app# cat > /tmp/test_script.py << 'EOF'
+> import sys
+> sys.path.insert(0, '/app')
+> from pathlib import Path
+> import create_archive
+>
+> # Temporarily change paths for testing
+> create_archive.INPUT_DIR = Path('/tmp/test_input')
+> create_archive.ARCHIVE_PATH = Path('/tmp/test_archive.zip')
+> create_archive.MANIFEST_PATH = Path('/tmp/test_manifest.json')
+> create_archive.SIGNATURE_PATH = Path('/tmp/test_archive.sig')
+>
+> create_archive.main()
+> EOF
+root@f94accdb8c7a:/app# python3 /tmp/test_script.py
+Archive created: /tmp/test_archive.zip
+Manifest created: /tmp/test_manifest.json
+Signature created: /tmp/test_archive.sig
+root@f94accdb8c7a:/app# cat /tmp/test_manifest.json
+{
+  "archive_hash": "58ce5353f1afe609a6276fc5f89c6aef59c1ac76ae40afb128931f0d9a1c25be",
+  "paths": [
+    {
+      "path": "file1.txt",
+      "permissions": "0644",
+      "sha256": "a1fff0ffefb9eace7230c24e50731f0a91c62f9cefdfe77121c2f607125dffae",
+      "size": 13,
+      "type": "file"
+    },
+    {
+      "path": "subdir",
+      "permissions": "0755",
+      "size": 0,
+      "type": "directory"
+    },
+    {
+      "path": "subdir/empty_dir",
+      "permissions": "0755",
+      "size": 0,
+      "type": "directory"
+    },
+    {
+      "path": "subdir/file2.txt",
+      "permissions": "0644",
+      "sha256": "bd4ef5a0775f7705a1758f3ecde220fd045cce6a3b3b816fc684aada794bc24a",
+      "size": 13,
+      "type": "file"
+    },
+    {
+      "path": "subdir/link_to_file",
+      "permissions": "lrwxrwxrwx",
+      "target": "../file1.txt",
+      "type": "symlink"
+    }
+  ]
+}
+root@f94accdb8c7a:/app# unzip -l /tmp/test_archive.zip
+Archive:  /tmp/test_archive.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+       13  1980-01-01 00:00   file1.txt
+        0  1980-01-01 00:00   subdir/
+        0  1980-01-01 00:00   subdir/empty_dir/
+       13  1980-01-01 00:00   subdir/file2.txt
+       12  1980-01-01 00:00   subdir/link_to_file
+---------                     -------
+       38                     5 files
+root@f94accdb8c7a:/app#

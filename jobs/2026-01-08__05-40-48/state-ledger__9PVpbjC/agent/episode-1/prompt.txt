@@ -1,0 +1,53 @@
+New Terminal Output:
+
+root@f8e870168c24:/app# ls -la /app
+total 12
+drwxr-xr-x 1 root root 4096 Jan  7 22:39 .
+drwxr-xr-x 1 root root 4096 Jan  8 00:11 ..
+-rw-r--r-- 1 root root 3212 Jan  7 22:39 ledger.log
+root@f8e870168c24:/app# sed -n '1,40p' /app/ledger.log
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER:tx_v1|vault_b|500
+30|r006|vault_b|ASSERT:tx_v1|500
+40|r007|vault_b|XFER:tx_f1|vault_c|100
+40|r008|vault_c|ASSERT:tx_f1|999
+45|r008b|vault_c|ASSERT:tx_v3|100
+50|r009|vault_b|ASSERT|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|500
+110|r012|vault_c|SYNC|vault_a
+110|r013|vault_c|CLOSE|0
+150|r014|vault_a|SET:tx_v2|2000
+150|r015|vault_b|SYNC:tx_v2|vault_a
+150|r016|vault_b|ASSERT:tx_v2|2000
+200|r017|vault_a|SUB|100
+200|r018|vault_b|SYNC|vault_a
+300|r019|vault_a|CLOSE|0
+300|r020|vault_b|CLOSE|0
+400|r-dup|extra|OPEN|0
+400|r-dup|extra|ADD|100
+400|r-dup|extra|OPEN|0
+500|r-bad|broken|ADD:tx_err|100
+501|r-bad-2|broken|OPEN:tx_err|0
+502|r-bad-err|broken|INVALID_OP:tx_err|BAD
+600|r-norm-1|norm|OPEN|0
+ 610 | r-norm-2 | norm || ADD || 5000
+620|r-cap-1|cap|OPEN|0
+630|r-cap-2|cap|SET|2000000
+640|r-cap-3|cap|ADD|500000
+650|r-cap-4|cap|SUB|3000000
+700|r-miss-1|missing|ADD|100
+800|r-mul-1|mul_ent|OPEN|0
+810|r-mul-2|mul_ent|SET|1000
+820|r-mul-3|mul_ent|MUL|5
+830|r-xfer-tgt-1|xfer_src|OPEN|0
+830|r-xfer-tgt-2|xfer_tgt|OPEN|0
+840|r-xfer-tgt-3|xfer_tgt|SET|999000
+root@f8e870168c24:/app# python3 /app/solve.py
+python3: can't open file '/app/solve.py': [Errno 2] No such file or directory
+root@f8e870168c24:/app# sed -n '1,60p' /app/output.txt
+sed: can't read /app/output.txt: No such file or directory
+root@f8e870168c24:/app#

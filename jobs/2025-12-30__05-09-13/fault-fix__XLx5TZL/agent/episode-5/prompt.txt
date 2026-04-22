@@ -1,0 +1,17 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py
+root@6cf2f3977c7c:/app# cat /app/output/CURRENT
+1
+root@6cf2f3977c7c:/app# ls -la /app/output/snapshots/
+total 12
+drwxr-xr-x 3 root root 4096 Dec 29 23:40 .
+drwxr-xr-x 3 root root 4096 Dec 29 23:40 ..
+drwxr-xr-x 2 root root 4096 Dec 29 23:40 1
+root@6cf2f3977c7c:/app# cat > /data/commands/test2.json << 'EOF'
+> {"cmd_id": "1", "key": "x", "op": "set", "value": 999}
+> {"cmd_id": "4", "key": "z", "op": "set", "value": 30}
+> {"cmd_id": "5", "key": "x", "op": "add", "value": 100}
+> EOF
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py
+root@6cf2f3977c7c:/app#

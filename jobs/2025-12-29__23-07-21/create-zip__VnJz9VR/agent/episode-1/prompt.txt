@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@755bac5c1689:/app# python3 /app/build_archive.py
+python3: can't open file '/app/build_archive.py': [Errno 2] No such file or directory
+root@755bac5c1689:/app# ls -l /app/output
+total 0
+root@755bac5c1689:/app# printf "\nManifest preview (first 200 lines):\n"; sed -n '1,200p' /app/output/manifest.json | sed -n '1,200p'
+
+Manifest preview (first 200 lines):
+sed: can't read /app/output/manifest.json: No such file or directory
+root@755bac5c1689:/app# printf "\nVerification JSON:\n"; cat /app/output/verification.json
+
+Verification JSON:
+cat: /app/output/verification.json: No such file or directory
+root@755bac5c1689:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,49 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# python3 << 'PYEOF'
+> import json
+> bal = json.load(open('/app/output/balances.json'))
+> print('Boundary values:')
+> print(f'  boundary: {bal.get("boundary")}')
+> print(f'  boundary2: {bal.get("boundary2")}')
+> print(f'  boundary3: {bal.get("boundary3")}')
+> print(f'\nZero balance accounts:')
+> zeros = [k for k, v in bal.items() if v == 0]
+> print(f'  {zeros}')
+> print(f'\nNegative balance accounts:')
+> negs = {k: v for k, v in bal.items() if v < 0}
+> for k, v in list(negs.items())[:5]:
+>     print(f'  {k}: {v}')
+> PYEOF
+Boundary values:
+  boundary: 500000
+  boundary2: 0
+  boundary3: 1073741824
+
+Zero balance accounts:
+  ['boundary2']
+
+Negative balance accounts:
+  account123456789: -75
+  another-very-long-account-name-for-testing-purposes: -50
+  robert: -50
+  sarah: -150
+  thomas: -125
+root@d8c84060402f:/app# grep 'consolidation' /app/output/ledger.log
+root@d8c84060402f:/app# python3 -c "import json; bal=json.load(open('/app/output/balances.json')); print('Consolidated account balance:', bal.get('consolidated'
+)); events=[50,100,200,75,-150,-200]; calc=sum(events); print(f'Manual calculation: {" + ".join(map(str,[e for e in events if e>0]))} - {" - ".join(map(str,[abs
+(e) for e in events if e<0]))} = {calc}');"
+  File "<string>", line 1
+    import json; bal=json.load(open('/app/output/balances.json')); print('Consolidated account balance:', bal.get('consolidated')); events=[50,100,200,75,-150,-
+200]; calc=sum(events); print(f'Manual calculation: {
+
+                                                    ^
+SyntaxError: '{' was never closed
+root@d8c84060402f:/app# echo 'Final idempotency test...' && python3 /app/ledger.py && wc -l /app/output/* && echo 'Test complete'
+Final idempotency test...
+  125 /app/output/applied_events.idx
+    0 /app/output/balances.json
+  250 /app/output/ledger.log
+  375 total
+Test complete
+root@d8c84060402f:/app#

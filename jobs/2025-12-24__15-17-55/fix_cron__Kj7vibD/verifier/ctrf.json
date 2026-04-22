@@ -1,0 +1,158 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 14,
+            "passed": 10,
+            "failed": 4,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1766569689.3974426,
+            "stop": 1766569689.5911162
+        },
+        "tests": [
+            {
+                "name": "test_outputs.py::test_environment_prerequisites",
+                "status": "passed",
+                "duration": 0.0008325419999994921,
+                "start": 1766569689.4619763,
+                "stop": 1766569689.4629595,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_cron_file_configuration_schedule_permissions_and_newline",
+                "status": "passed",
+                "duration": 0.00032104200000127037,
+                "start": 1766569689.4630692,
+                "stop": 1766569689.4634573,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_runs_under_cron_like_minimal_path_and_returns_zero",
+                "status": "passed",
+                "duration": 0.010137125000001745,
+                "start": 1766569689.4635298,
+                "stop": 1766569689.4737651,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_success_creates_one_valid_nonempty_gzip_backup_and_log",
+                "status": "passed",
+                "duration": 0.0049948750000012865,
+                "start": 1766569689.4738648,
+                "stop": 1766569689.4789495,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_multiple_runs_create_unique_files_and_never_overwrite",
+                "status": "passed",
+                "duration": 0.04566291599999772,
+                "start": 1766569689.4790914,
+                "stop": 1766569689.5249104,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_backup_filenames_include_high_precision_timestamp",
+                "status": "passed",
+                "duration": 0.0060883749999991466,
+                "start": 1766569689.5251198,
+                "stop": 1766569689.5313125,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_failure_returns_nonzero_and_creates_log_without_backup_when_source_missing",
+                "status": "passed",
+                "duration": 0.004203165999999925,
+                "start": 1766569689.5314612,
+                "stop": 1766569689.5357592,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_empty_mysqldump_output_is_treated_as_failure_and_no_backup_is_left",
+                "status": "passed",
+                "duration": 0.004865125999998554,
+                "start": 1766569689.5358675,
+                "stop": 1766569689.540902,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_corrupted_gzip_is_detected_and_partial_output_is_removed",
+                "status": "passed",
+                "duration": 0.00436166700000129,
+                "start": 1766569689.5410013,
+                "stop": 1766569689.5454566,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_locking_prevents_concurrent_backup_creation_deterministically",
+                "status": "passed",
+                "duration": 0.006686708000000152,
+                "start": 1766569689.5456543,
+                "stop": 1766569689.5524487,
+                "retries": 0,
+                "file_path": "test_outputs.py"
+            },
+            {
+                "name": "test_outputs.py::test_lock_file_path_issues_cause_nonzero_and_no_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0035563340000006605,
+                "start": 1766569689.5525827,
+                "stop": 1766569689.5646784,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_lock_file_path_issues_cause_nonzero_and_no_backup():\n        \"\"\"Test that lock file path errors fail safely without producing backups.\n    \n        This validates that if the lock file cannot be created/opened (e.g., path exists as a directory),\n        the script fails with non-zero exit and does not create backups.\n        A failure here indicates unsafe concurrency behavior or silent lock bypass.\n        \"\"\"\n        LOCK_FILE.mkdir(parents=True, exist_ok=True)\n        try:\n            result = _run_backup()\n            assert result.returncode != 0\n            assert _list_backups() == []\n            logs = _list_logs()\n            assert len(logs) == 1\n>           assert \"error\" in logs[0].read_text(errors=\"replace\").lower()\nE           AssertionError: assert 'error' in 'starting mysql backup at wed dec 24 09:48:09 utc 2025\\nbackup file: /backups/mysql/backup_20251224_094809_554896089.sql.gz\\n/usr/local/bin/mysql_backup.sh: 38: cannot create /tmp/mysql-backup.lock: is a directory\\n'\nE            +  where 'starting mysql backup at wed dec 24 09:48:09 utc 2025\\nbackup file: /backups/mysql/backup_20251224_094809_554896089.sql.gz\\n/usr/local/bin/mysql_backup.sh: 38: cannot create /tmp/mysql-backup.lock: is a directory\\n' = <built-in method lower of str object at 0xffffb4abcb30>()\nE            +    where <built-in method lower of str object at 0xffffb4abcb30> = 'Starting MySQL backup at Wed Dec 24 09:48:09 UTC 2025\\nBackup file: /backups/mysql/backup_20251224_094809_554896089.sql.gz\\n/usr/local/bin/mysql_backup.sh: 38: cannot create /tmp/mysql-backup.lock: Is a directory\\n'.lower\nE            +      where 'Starting MySQL backup at Wed Dec 24 09:48:09 UTC 2025\\nBackup file: /backups/mysql/backup_20251224_094809_554896089.sql.gz\\n/usr/local/bin/mysql_backup.sh: 38: cannot create /tmp/mysql-backup.lock: Is a directory\\n' = read_text(errors='replace')\nE            +        where read_text = PosixPath('/var/log/mysql-backup/backup_20251224_094809_554896089.log').read_text\n\n/tests/test_outputs.py:329: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.007058874000000159,
+                "start": 1766569689.5648637,
+                "stop": 1766569689.5750043,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_simulated_disk_space_issue_via_ulimit_fails_nonzero_and_leaves_no_backup():\n        \"\"\"Test that write failures (simulated by ulimit) produce non-zero and no backups.\n    \n        This validates that if the backup write/compress step fails due to resource constraints,\n        the script returns non-zero and cleans up partial outputs.\n        A failure here indicates the script may leave partial artifacts or report success incorrectly.\n        \"\"\"\n        cmd = [\n            \"/bin/bash\",\n            \"-lc\",\n            \"ulimit -f 1; /usr/local/bin/mysql_backup.sh\",\n        ]\n        result = subprocess.run(\n            cmd,\n            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            text=True,\n            env=_cron_like_env(),\n        )\n>       assert result.returncode != 0\nE       AssertionError: assert 0 != 0\nE        +  where 0 = CompletedProcess(args=['/bin/bash', '-lc', 'ulimit -f 1; /usr/local/bin/mysql_backup.sh'], returncode=0, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:353: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0045454990000006745,
+                "start": 1766569689.5751636,
+                "stop": 1766569689.5828419,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_backup_directory_permission_denied_fails_nonzero_and_no_backup_created():\n        \"\"\"Test that backup directory permission errors fail safely with non-zero exit.\n    \n        This validates that if the script cannot write into the backup destination directory,\n        it fails with a non-zero exit code and does not leave partial backup artifacts.\n        A failure here indicates the script may silently succeed or leave corrupt partial files.\n        \"\"\"\n        original_mode = BACKUP_DIR.stat().st_mode & 0o777\n        BACKUP_DIR.chmod(0o555)\n        try:\n            result = _run_backup()\n>           assert result.returncode != 0\nE           AssertionError: assert 0 != 0\nE            +  where 0 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=0, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:368: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            },
+            {
+                "name": "test_outputs.py::test_log_directory_permission_denied_fails_nonzero_and_no_backup_created",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.004855957000000188,
+                "start": 1766569689.5829632,
+                "stop": 1766569689.59098,
+                "retries": 0,
+                "file_path": "test_outputs.py",
+                "trace": "def test_log_directory_permission_denied_fails_nonzero_and_no_backup_created():\n        \"\"\"Test that log directory permission errors fail safely with non-zero exit.\n    \n        This validates that if the script cannot create/write logs, it fails and does not proceed\n        to create backups, because cron reliability requires observable logs.\n        A failure here indicates the script may run without logs or create backups silently.\n        \"\"\"\n        original_mode = LOG_DIR.stat().st_mode & 0o777\n        LOG_DIR.chmod(0o555)\n        try:\n            result = _run_backup()\n>           assert result.returncode != 0\nE           AssertionError: assert 0 != 0\nE            +  where 0 = CompletedProcess(args=['/usr/local/bin/mysql_backup.sh'], returncode=0, stdout='', stderr='').returncode\n\n/tests/test_outputs.py:388: AssertionError",
+                "message": "The test failed in the call phase due to an assertion error"
+            }
+        ]
+    }
+}

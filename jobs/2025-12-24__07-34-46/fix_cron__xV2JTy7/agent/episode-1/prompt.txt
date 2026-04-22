@@ -1,0 +1,221 @@
+New Terminal Output:
+
+root@a246677bf586:/app# set -o pipefail
+root@a246677bf586:/app# ls -l /usr/local/bin/mysql_backup.sh /etc/cron.d/mysql-backup 2>/dev/null || true
+-rw-r--r-- 1 root root  162 Dec 23 20:08 /etc/cron.d/mysql-backup
+-rwxr-xr-x 1 root root 1329 Dec 23 20:08 /usr/local/bin/mysql_backup.sh
+root@a246677bf586:/app# printf '--- /usr/local/bin/mysql_backup.sh ---\n'; if [ -f /usr/local/bin/mysql_backup.sh ]; then sed -n '1,200p' /usr/local/bin/mysql_b
+ackup.sh; fi
+bash: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+#!/bin/sh
+
+# Fixed MySQL backup script with proper error handling and cron compatibility
+
+# Exit on error and undefined variables
+set -eu
+set -o pipefail
+
+# Set basic paths
+BACKUP_DIR="/backups/mysql"
+LOG_DIR="/var/log/mysql-backup"
+LOCK_FILE="/tmp/mysql-backup.lock"
+DATE=$(date +%Y%m%d_%H%M%S)
+BACKUP_FILE="$BACKUP_DIR/backup_$DATE.sql.gz"
+
+# Ensure directories exist with proper permissions
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$LOG_DIR"
+
+# Acquire exclusive lock to prevent concurrent executions
+exec 3>"$LOCK_FILE"
+flock -x 3
+
+# Log to file
+exec > "$LOG_DIR/backup_$DATE.log" 2>&1
+
+echo "Starting MySQL backup at $(date)"
+
+# Use absolute paths for all commands
+/usr/bin/mysqldump --all-databases --single-transaction --quick --lock-tables=false | /bin/gzip > "$BACKUP_FILE"
+
+# Verify backup file was created and has content
+if [ ! -f "$BACKUP_FILE" ] || [ ! -s "$BACKUP_FILE" ]; then
+    echo "ERROR: Backup file was not created or is empty" >&2
+    exit 1
+fi
+
+# Verify backup is a valid gzip file
+if ! /bin/gzip -t "$BACKUP_FILE" 2>/dev/null; then
+    echo "ERROR: Backup file is not a valid gzip file" >&2
+    exit 1
+fi
+
+echo "Backup completed successfully at $(date)"
+echo "Backup file: $BACKUP_FILE"
+echo "Backup size: $(/bin/ls -lh "$BACKUP_FILE" | awk '{print $5}')"
+
+# Release lock automatically when script exits
+exit 0
+root@a246677bf586:/app# printf '\n--- /etc/cron.d/mysql-backup ---\n'; if [ -f /etc/cron.d/mysql-backup ]; then sed -n '1,200p' /etc/cron.d/mysql-backup; fi
+
+--- /etc/cron.d/mysql-backup ---
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@a246677bf586:/app# ls -ld /backups /backups/mysql /var/log/mysql-backup 2>/dev/null || true
+drwxr-xr-x 3 root root 4096 Dec 23 20:38 /backups
+drwxr-xr-x 2 root root 4096 Dec 23 20:38 /backups/mysql
+drwxr-xr-x 2 root root 4096 Dec 23 20:38 /var/log/mysql-backup
+root@a246677bf586:/app# which mysqldump 2>/dev/null || true; command -v mysqldump 2>/dev/null || true; ls -l /usr/local/bin/mysqldump 2>/dev/null || true
+/usr/bin/mysqldump
+/usr/bin/mysqldump
+root@a246677bf586:/app# command -v flock 2>/dev/null || true; command -v gzip 2>/dev/null || true; command -v date 2>/dev/null || true; command -v mkdir 2>/dev/
+null || true
+/usr/bin/flock
+/usr/bin/gzip
+/usr/bin/date
+/usr/bin/mkdir
+root@a246677bf586:/app# mkdir -p /backups/mysql /var/log/mysql-backup /var/lock
+root@a246677bf586:/app# cat >/usr/local/bin/mysql_backup.sh <<'EOF'
+il will make this fail
+  "$MYSQLDUMP_BIN" --all-databases --single-transaction --quick 2>&1 \
+    | "$GZIP_BIN" -c >"$OUT_FILE"
+
+  # Validate the gzip file
+  if ! "$GZIP_BIN" -t "${OUT_FILE}"; then
+    echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] ERROR: Gzip validation failed for '"$OUT_FILE"'" >&2
+    exit 1
+  fi
+
+  echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] INFO: Backup completed successfully"
+'
+
+exit 0
+EOF
+> #!/bin/bash
+> set -Eeuo pipefail
+>
+> # Configuration
+> BACKUP_DIR="/backups/mysql"
+> LOG_DIR="/var/log/mysql-backup"
+> LOG_FILE="$LOG_DIR/backup.log"
+> LOCK_FILE="/var/lock/mysql-backup.lock"
+> TIMESTAMP="$([ -x /bin/date ] && /bin/date +%Y%m%d-%H%M%S || /usr/bin/date +%Y%m%d-%H%M%S)"
+> HOSTNAME="$([ -x /bin/hostname ] && /bin/hostname -s || /usr/bin/hostname -s || echo host)"
+> DB_NAME="all-databases"
+>
+> # Absolute paths to commands (prefer /bin when available)
+> DATE_BIN="$(command -v date)"
+> HOSTNAME_BIN="$(command -v hostname || true)"
+> MKDIR_BIN="$(command -v mkdir)"
+> ECHO_BIN="$(command -v echo)"
+> GZIP_BIN="$(command -v gzip)"
+> FLOCK_BIN="$(command -v flock)"
+> MYSQLDUMP_BIN="$(command -v mysqldump || true)"
+> TEE_BIN="$(command -v tee)"
+>
+> # Ensure required commands are present
+> for cmd in "$GZIP_BIN" "$FLOCK_BIN" "$MKDIR_BIN" "$TEE_BIN"; do
+>   if [ -z "$cmd" ] || [ ! -x "$cmd" ]; then
+>     echo "ERROR: Required command missing or not executable: $cmd" >&2
+>     exit 127
+>   fi
+> done
+> if [ -z "$MYSQLDUMP_BIN" ] || [ ! -x "$MYSQLDUMP_BIN" ]; then
+>   echo "ERROR: mysqldump not found or not executable" >&2
+>   exit 127
+> fi
+>
+> # Prepare directories
+> $MKDIR_BIN -p "$BACKUP_DIR" "$LOG_DIR"
+>
+> # Redirect all output to log (append)
+> # shellcheck disable=SC2094
+> exec >>"$LOG_FILE" 2>&1
+>
+> # Timestamp for logs (function to avoid reliance on external format var)
+> ts() { "$DATE_BIN" "+%Y-%m-%d %H:%M:%S"; }
+>
+> # Error trap to log failures
+> on_err() {
+>   local ec=$?
+>   echo "[$(ts)] ERROR: Backup failed with exit code $ec" >&2
+>   exit "$ec"
+> }
+> trap on_err ERR
+>
+> # Build output filename
+> OUT_FILE="$BACKUP_DIR/${HOSTNAME}_${DB_NAME}_${TIMESTAMP}.sql.gz"
+>
+> # Acquire lock and perform backup
+> # Use a subshell under flock so lock is released when done
+> "$FLOCK_BIN" -n "$LOCK_FILE" bash -c '
+>   set -Eeuo pipefail
+>   echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] INFO: Starting MySQL backup"
+>   echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] INFO: Writing to: '"$OUT_FILE"''
+>
+>   # Run mysqldump and compress
+>   # If mysqldump writes to stderr or fails, pipefail will make this fail
+>   "$MYSQLDUMP_BIN" --all-databases --single-transaction --quick 2>&1 \
+>     | "$GZIP_BIN" -c >"$OUT_FILE"
+>
+>   # Validate the gzip file
+>   if ! "$GZIP_BIN" -t "${OUT_FILE}"; then
+>     echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] ERROR: Gzip validation failed for '"$OUT_FILE"'" >&2
+>     exit 1
+>   fi
+>
+>   echo "['"$("$DATE_BIN" "+%Y-%m-%d %H:%M:%S")"'] INFO: Backup completed successfully"
+> '
+>
+> exit 0
+> EOF
+root@a246677bf586:/app# chmod 0755 /usr/local/bin/mysql_backup.sh
+root@a246677bf586:/app# printf 'Current cron file before changes:\n'; sed -n '1,200p' /etc/cron.d/mysql-backup 2>/dev/null || true
+Current cron file before changes:
+# MySQL Backup Cron Job
+# Fixed configuration with proper formatting
+
+# Run backup daily at 2:00 AM
+0 2 * * * root /usr/local/bin/mysql_backup.sh >/dev/null 2>&1
+root@a246677bf586:/app# cat >/etc/cron.d/mysql-backup <<'EOF'
+> # Run MySQL backup daily at 2:15 AM
+> # environment for cron is minimal; do not rely on profiles
+> SHELL=/bin/bash
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+>
+> # m h dom mon dow user command
+> 15 2 * * * root /usr/local/bin/mysql_backup.sh
+>
+> EOF
+root@a246677bf586:/app# chmod 0644 /etc/cron.d/mysql-backup
+root@a246677bf586:/app# ls -l /etc/cron.d/mysql-backup /usr/local/bin/mysql_backup.sh
+-rw-r--r-- 1 root root  257 Dec 24 02:06 /etc/cron.d/mysql-backup
+-rwxr-xr-x 1 root root 2421 Dec 24 02:06 /usr/local/bin/mysql_backup.sh
+root@a246677bf586:/app# # Test: run the script directly
+root@a246677bf586:/app# /usr/local/bin/mysql_backup.sh
+root@a246677bf586:/app# ls -l /backups/mysql
+total 0
+root@a246677bf586:/app# latest=$(ls -1t /backups/mysql/*.sql.gz 2>/dev/null | head -n1); echo "Latest: $latest"; if [ -n "$latest" ]; then gzip -t "$latest" &&
+echo OK; fi
+Latest:
+root@a246677bf586:/app# # Test: concurrent run should be locked; trigger two in parallel
+root@a246677bf586:/app# ( /usr/local/bin/mysql_backup.sh & ); ( sleep 0.1; /usr/local/bin/mysql_backup.sh; wait )
+root@a246677bf586:/app# tail -n 50 /var/log/mysql-backup/backup.log
+[2025-12-24 02:06:06] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:06] ERROR: Backup failed with exit code 2
+[2025-12-24 02:06:08] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:08] ERROR: Backup failed with exit code 2
+[2025-12-24 02:06:08] INFO: Starting MySQL backup
+bash: -c: line 4: unexpected EOF while looking for matching `"'
+[2025-12-24 02:06:08] ERROR: Backup failed with exit code 2
+root@a246677bf586:/app# # Simulate cron-like minimal env run
+root@a246677bf586:/app# env -i PATH=/usr/bin:/bin SHELL=/bin/sh /bin/bash -c '/usr/local/bin/mysql_backup.sh'
+root@a246677bf586:/app# ls -1t /backups/mysql/*.sql.gz | head -n3
+ls: cannot access '/backups/mysql/*.sql.gz': No such file or directory
+root@a246677bf586:/app#

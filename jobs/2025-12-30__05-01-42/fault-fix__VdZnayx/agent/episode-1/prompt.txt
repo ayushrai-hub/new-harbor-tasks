@@ -1,0 +1,268 @@
+New Terminal Output:
+
+root@a953d6a40861:/app# ls -la /
+total 72
+drwxr-xr-x   1 root root 4096 Dec 29 23:32 .
+drwxr-xr-x   1 root root 4096 Dec 29 23:32 ..
+-rwxr-xr-x   1 root root    0 Dec 29 23:31 .dockerenv
+drwxr-xr-x   2 root root 4096 Dec 23 19:10 app
+lrwxrwxrwx   1 root root    7 Dec  8 00:00 bin -> usr/bin
+drwxr-xr-x   2 root root 4096 Aug 24 16:05 boot
+drwxr-xr-x   5 root root  340 Dec 29 23:31 dev
+drwxr-xr-x   1 root root 4096 Dec 29 23:32 etc
+drwxr-xr-x   2 root root 4096 Aug 24 16:05 home
+lrwxrwxrwx   1 root root    7 Dec  8 00:00 lib -> usr/lib
+drwxr-xr-x   4 root root 4096 Dec 29 23:31 logs
+drwxr-xr-x   2 root root 4096 Dec  8 00:00 media
+drwxr-xr-x   2 root root 4096 Dec  8 00:00 mnt
+drwxr-xr-x   2 root root 4096 Dec  8 00:00 opt
+dr-xr-xr-x 265 root root    0 Dec 29 23:31 proc
+drwx------   1 root root 4096 Dec 29 23:32 root
+drwxr-xr-x   3 root root 4096 Dec  8 00:00 run
+lrwxrwxrwx   1 root root    8 Dec  8 00:00 sbin -> usr/sbin
+drwxr-xr-x   2 root root 4096 Dec  8 00:00 srv
+dr-xr-xr-x  11 root root    0 Dec 29 23:31 sys
+drwxrwxrwt   1 root root 4096 Dec 29 23:32 tmp
+drwxr-xr-x   1 root root 4096 Dec  8 00:00 usr
+drwxr-xr-x   1 root root 4096 Dec  8 00:00 var
+root@a953d6a40861:/app# ls -la /app /data /app/output || true
+ls: cannot access '/data': No such file or directory
+ls: cannot access '/app/output': No such file or directory
+/app:
+total 8
+drwxr-xr-x 2 root root 4096 Dec 23 19:10 .
+drwxr-xr-x 1 root root 4096 Dec 29 23:32 ..
+root@a953d6a40861:/app# cat > /app/process.py << 'PYEOF'
+> #!/usr/bin/env python3
+> import os
+> import sys
+> import json
+> import struct
+> import zlib
+> from typing import Dict, Set, Tuple, List
+>
+> OUTPUT_DIR = "/app/output"
+> WAL_PATH = os.path.join(OUTPUT_DIR, "commands.wal")
+> SNAPSHOTS_DIR = os.path.join(OUTPUT_DIR, "snapshots")
+> CURRENT_PATH = os.path.join(OUTPUT_DIR, "CURRENT")
+> APPLIED_IDX_PATH = os.path.join(OUTPUT_DIR, "applied.idx")
+> COMMANDS_DIR = "/data/commands"
+>
+> LEN_FMT = ">I"  # 4-byte big-endian length
+> CRC_FMT = ">I"  # 4-byte big-endian crc32
+>
+ # clean >
+f> def eprint(*args, **kwargs):
+rom previous crash
+        tr>     print(*args, file=sys.stderr, **kwargs)
+>
+>
+> def fsync_dir(path: str) -> None:
+>     fd = os.open(path, os.O_RDONLY)
+>     try:
+>         os.fsync(fd)
+>     finally:
+   >         os.close(fd)
+>
+>
+> def ensure_dirs() -> None:
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>     fsync_dir(os.path.dirname(OUTPUT_DIR))
+>     # snapshots dir may not exist initially per spec, create when needed
+>
+>
+> def open_wal_for_append() -> int:
+>     # Open with O_APPEND to avoid overwriting, create if needed.
+>     flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+>     fd = os.open(WAL_PATH, flags, 0o644)
+       f.writ>     return fd
+>
+>
+state_bytes)
+ > def write_atomic_file(path: str, data_bytes: bytes) -> None:
+>     tmp = f"{path}.tmp.{os.getpid()}"
+>     with open(tmp, "wb") as f:
+>         f.write(data_bytes)
+>         f.flush()
+>         os.fsync(f.fileno())
+l>     os.replace(tmp, path)  # atomic rename
+>     fsync_dir(os.path.dirname(path))
+(ne>
+>
+> def wal_append(fd: int, record: dict) -> None:
+>     payload = json.dumps(record, separators=(",", ":"), sort_keys=True).encode("utf-8")
+>     length = struct.pack(LEN_FMT, len(payload))
+(>     crc = struct.pack(CRC_FMT, zlib.crc32(payload) & 0xFFFFFFFF)
+>     blob = length + crc + payload
+(>     # Single os.write call of the full blob to reduce interleaving risk
+>     os.write(fd, blob)
+>     os.fsync(fd)
+>
+t>
+ > def wal_iter_records(path: str):
+>     if not os.path.exists(path):
+>         return
+and (not object), skipping")
+ >     with open(path, "rb") as f:
+>         while True:
+k>             hdr = f.read(4)
+>             if len(hdr) == 0:
+>                 return  # clean EOF
+>             if len(hdr) < 4:
+>                 eprint("WAL: truncated length header detected, ignoring trailing bytes")
+>                 return
+    valu>             (length,) = struct.unpack(LEN_FMT, hdr)
+>             crc_bytes = f.read(4)
+>             if len(crc_bytes) < 4:
+>                 eprint("WAL: truncated CRC header detected, ignoring trailing bytes")
+>                 return
+>             (crc_expected,) = struct.unpack(CRC_FMT, crc_bytes)
+>             payload = f.read(length)
+>             if len(payload) < length:
+>                 eprint("WAL: truncated payload detected, ignoring trailing bytes")
+>                 return
+>             crc_actual = zlib.crc32(payload) & 0xFFFFFFFF
+_id,>             if crc_actual != crc_expected:
+>                 eprint("WAL: CRC mismatch detected, stopping at last good record")
+>                 return
+>             try:
+>                 obj = json.loads(payload.decode("utf-8"))
+>             except Exception as ex:
+>                 eprint(f"WAL: invalid JSON payload ignored: {ex}")
+>                 # CRC passed but JSON invalid -> stop to avoid mis-parse beyond
+
+ >                 return
+>             yield obj
+>
+l>
+_> def load_current_snapshot() -> Tuple[int,
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+       eprint("Invalid command (value not int), skipping")
+>         return False, {}
+>     # Normalize record with only required fields, sorted via WAL JSON
+>     rec = {"cmd_id": cmd_id, "key": key, "op": op, "value": int(value)}
+>     return True, rec
+>
+>
+> def apply_command(state: Dict[str, int], rec: dict) -> None:
+>     k = rec["key"]
+>     v = rec["value"]
+>     if rec["op"] == "set":
+>         state[k] = v
+>     else:  # add
+>         state[k] = state.get(k, 0) + v
+>
+>
+> def recover_from_wal() -> Tuple[Dict[str, int], Set[str], List[dict]]:
+>     state: Dict[str, int] = {}
+>     applied: Set[str] = set()
+>     records: List[dict] = []
+>     for rec in wal_iter_records(WAL_PATH):
+>         # rec must be validated; WAL should contain valid ones only
+>         ok, norm = validate_cmd(rec)
+>         if not ok:
+>             # If corruption sneaks in, stop earlier; here skip to be safe
+>             continue
+>         if norm["cmd_id"] in applied:
+>             # Duplicate in WAL; ignore for state application
+>             continue
+>         apply_command(state, norm)
+>         applied.add(norm["cmd_id"])
+>         records.append(norm)
+>     return state, applied, records
+>
+>
+> def read_commands_and_apply(state: Dict[str, int], applied: Set[str]) -> bool:
+>     # Returns True if any new command appended
+>     if not os.path.isdir(COMMANDS_DIR):
+>         eprint("/data/commands does not exist")
+>         return False
+>     new_any = False
+>     wal_fd = open_wal_for_append()
+>     try:
+>         # Ensure WAL file exists is durable on disk
+>         fsync_dir(OUTPUT_DIR)
+>         files = []
+>         try:
+>             files = sorted(os.listdir(COMMANDS_DIR))
+>         except FileNotFoundError:
+>             eprint("/data/commands does not exist")
+>             sys.exit(1)
+>         for name in files:
+>             path = os.path.join(COMMANDS_DIR, name)
+>             if not os.path.isfile(path):
+>                 continue
+>             try:
+>                 with open(path, "rt", encoding="utf-8") as f:
+>                     for ln_num, line in enumerate(f, 1):
+>                         line = line.rstrip("\n")
+>                         if not line:
+>                             continue
+>                         try:
+>                             obj = json.loads(line)
+>                         except Exception:
+>                             eprint(f"{name}:{ln_num}: invalid JSON, skipping")
+>                             continue
+>                         ok, rec = validate_cmd(obj)
+>                         if not ok:
+>                             continue
+>                         cid = rec["cmd_id"]
+>                         if cid in applied:
+>                             continue
+>                         # Append to WAL first, then mutate in-memory state and index
+>                         wal_append(wal_fd, rec)
+>                         apply_command(state, rec)
+>                         applied.add(cid)
+>                         new_any = True
+>             except (UnicodeDecodeError, OSError) as ex:
+>                 eprint(f"Warning: cannot read file {path}: {ex}")
+>                 continue
+>     finally:
+>         try:
+>             os.close(wal_fd)
+>         except Exception:
+>             pass
+>     return new_any
+>
+>
+> def main() -> int:
+>     # Validate commands dir exists
+>     if not os.path.isdir(COMMANDS_DIR):
+>         eprint("Error: /data/commands does not exist")
+>         return 1
+>     ensure_dirs()
+>     # Recover from WAL
+>     wal_state, applied_ids, _ = recover_from_wal()
+>     # Read and apply new commands
+>     new = read_commands_and_apply(wal_state, applied_ids)
+>     # Load CURRENT snapshot
+>     cur_ver, cur_state = load_current_snapshot()
+>     # Determine if snapshot is needed
+>     need_snapshot = (cur_ver == 0) or (cur_state != wal_state)
+>     if need_snapshot:
+>         next_ver = 1 if cur_ver == 0 else (cur_ver + 1)
+>         write_snapshot(next_ver, wal_state)
+>     # Rebuild applied.idx deterministically from applied_ids (from WAL)
+>     rebuild_applied_idx(applied_ids)
+>     return 0
+>
+>
+> if __name__ == "__main__":
+>     rc = main()
+>     sys.exit(rc)
+> PYEOF
+root@a953d6a40861:/app# chmod +x /app/process.py
+root@a953d6a40861:/app# python3 -V
+Python 3.13.11
+root@a953d6a40861:/app# python3 /app/process.py
+Error: /data/commands does not exist
+root@a953d6a40861:/app# echo Exit code: $?
+Exit code: 1
+root@a953d6a40861:/app# ls -la /app/output || true
+ls: cannot access '/app/output': No such file or directory
+root@a953d6a40861:/app# ls -la /app/output/snapshots 2>/dev/null || true
+root@a953d6a40861:/app# for d in /app/output/snapshots/*; do [ -d "$d" ] && echo "$d" && ls -la "$d"; done
+root@a953d6a40861:/app# test -f /app/output/commands.wal && hexdump -C /app/output/commands.wal | head -n 20 || echo "No WAL yet"
+No WAL yet
+root@a953d6a40861:/app# test -f /app/output/applied.idx && echo "applied.idx:" && cat /app/output/applied.idx || true
+root@a953d6a40861:/app#

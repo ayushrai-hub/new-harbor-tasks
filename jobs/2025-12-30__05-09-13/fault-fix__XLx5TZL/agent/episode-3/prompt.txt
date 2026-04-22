@@ -1,0 +1,13 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# python3 -m py_compile /app/state_machine.py
+root@6cf2f3977c7c:/app# echo $?
+0
+root@6cf2f3977c7c:/app# mkdir -p /data/commands
+root@6cf2f3977c7c:/app# cat > /data/commands/test1.json << 'EOF'
+> {"cmd_id": "1", "key": "x", "op": "set", "value": 10}
+> {"cmd_id": "2", "key": "y", "op": "set", "value": 20}
+> {"cmd_id": "3", "key": "x", "op": "add", "value": 5}
+> EOF
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py
+root@6cf2f3977c7c:/app#

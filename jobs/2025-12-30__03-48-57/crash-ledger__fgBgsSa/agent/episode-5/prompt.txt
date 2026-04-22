@@ -1,0 +1,15 @@
+New Terminal Output:
+
+{"alice":70}root@5cd52bf2bce1:/app# cat /app/output/ledger.log
+{"event_id":"test-001","op":"credit","account":"alice","amount":100}
+{"event_id":"test-002","op":"debit","account":"alice","amount":30}
+root@5cd52bf2bce1:/app# cat /app/output/applied_events.idx
+test-001
+test-002
+root@5cd52bf2bce1:/app# echo '{"event_id":"test-001","op":"credit","account":"alice","amount":500}' >> /data/events/test.ndjson
+root@5cd52bf2bce1:/app# python3 /app/ledger.py
+root@5cd52bf2bce1:/app# cat /app/output/balances.json
+{"alice":70}root@5cd52bf2bce1:/app# cat /app/output/applied_events.idx
+test-001
+test-002
+root@5cd52bf2bce1:/app#

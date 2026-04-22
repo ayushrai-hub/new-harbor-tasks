@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+>
+>     return 0
+>
+>
+> if __name__ == "__main__":
+>     try:
+>         sys.exit(main())
+>     except Exception as e:
+>         # Fail safe: ensure output dir exists and at least empty files are present
+>         try:
+>             ensure_output_dir()
+>             if not os.path.exists(WAL_PATH):
+>                 atomic_write_text(WAL_PATH, "")
+>             if not os.path.exists(APPLIED_IDX_PATH):
+>                 atomic_write_text(APPLIED_IDX_PATH, "")
+>             if not os.path.exists(BALANCES_PATH):
+>                 atomic_write_text(BALANCES_PATH, "{}\n")
+>         except Exception:
+>             pass
+>         print(f"Error: {e}", file=sys.stderr)
+>         sys.exit(1)
+> PY
+root@4546e6dd4300:/app# chmod +x /app/ledger.py
+root@4546e6dd4300:/app# /usr/bin/python3 /app/ledger.py
+root@4546e6dd4300:/app# ls -la /app/output
+total 16
+drwxr-xr-x 1 root root 4096 Dec 29 20:39 .
+drwxr-xr-x 1 root root 4096 Dec 29 20:39 ..
+-rw-r--r-- 1 root root    0 Dec 29 20:39 applied_events.idx
+-rw-r--r-- 1 root root    3 Dec 29 20:39 balances.json
+-rw-r--r-- 1 root root    0 Dec 29 20:39 ledger.log
+root@4546e6dd4300:/app# wc -l /app/output/ledger.log /app/output/applied_events.idx || true
+0 /app/output/ledger.log
+0 /app/output/applied_events.idx
+0 total
+root@4546e6dd4300:/app# head -n 5 /app/output/ledger.log || true
+root@4546e6dd4300:/app# head -n 5 /app/output/applied_events.idx || true
+root@4546e6dd4300:/app# cat /app/output/balances.json
+{}
+root@4546e6dd4300:/app#

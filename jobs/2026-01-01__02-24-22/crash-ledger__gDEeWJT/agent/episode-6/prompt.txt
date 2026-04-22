@@ -1,0 +1,18 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# grep '"alice"' /app/output/ledger.log
+{"event_id":"evt-001","op":"credit","account":"alice","amount":100}
+{"event_id":"evt-003","op":"debit","account":"alice","amount":30}
+{"event_id":"evt-008","op":"credit","account":"alice","amount":50}
+{"event_id":"evt-011","op":"debit","account":"alice","amount":25}
+root@d8c84060402f:/app# python3 /app/ledger.py
+root@d8c84060402f:/app# cat /app/output/balances.json | python3 -c "import json, sys; data = json.load(sys.stdin); print(f'Alice balance after re-run: {data.get
+(\"alice\")}'); print(f'Bob balance after re-run: {data.get(\"bob\")}');"
+Alice balance after re-run: 95
+Bob balance after re-run: 110
+root@d8c84060402f:/app# wc -l /app/output/*
+  125 /app/output/applied_events.idx
+    0 /app/output/balances.json
+  125 /app/output/ledger.log
+  250 total
+root@d8c84060402f:/app#

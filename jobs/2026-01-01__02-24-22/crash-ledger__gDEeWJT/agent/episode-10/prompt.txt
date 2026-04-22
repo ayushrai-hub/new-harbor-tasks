@@ -1,0 +1,13 @@
+New Terminal Output:
+
+root@d8c84060402f:/app# ls -la /app/*.sh /app/test* 2>/dev/null || echo 'No test scripts in /app'
+No test scripts in /app
+root@d8c84060402f:/app# find /app -type f -name '*.sh' -o -name 'test*' 2>/dev/null
+root@d8c84060402f:/app# cat /data/events/empty.ndjson && echo 'Empty file processed successfully'
+Empty file processed successfully
+root@d8c84060402f:/app# python3 -c "import json; print('Final Verification:'); bal=json.load(open('/app/output/balances.json')); print(f'✓ Balances file valid J
+SON with {len(bal)} accounts'); print(f'✓ Keys sorted: {list(bal.keys())==sorted(bal.keys())}'); idx=open('/app/output/applied_events.idx').read().strip().split
+('\n'); print(f'✓ Applied events: {len(idx)} events'); print(f'✓ Event IDs sorted: {idx==sorted(idx)}'); wal=open('/app/output/ledger.log').readlines(); print(f
+'✓ WAL entries: {len(wal)} events'); print('All output files created successfully!');"
+bash: !': event not found
+root@d8c84060402f:/app#

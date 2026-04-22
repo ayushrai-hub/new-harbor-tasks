@@ -1,0 +1,306 @@
+New Terminal Output:
+
+root@3d1fbbebb5d1:/app# ls -la /app
+total 12
+drwxr-xr-x 1 root root 4096 Jan  5 05:04 .
+drwxr-xr-x 1 root root 4096 Jan  5 22:28 ..
+-rw-r--r-- 1 root root 1144 Jan  5 05:04 ledger.log
+root@3d1fbbebb5d1:/app# sed -n '1,200p' /app/ledger.log
+10|r001|account-1|OPEN|0
+15|r002|account-1|ADD|100
+20|r003|account-1|ADD|50
+25|r004|account-1|SUB|30
+30|r005|account-1|CLOSE|0
+50|r010|account-2|ADD|200
+55|r011|account-2|MUL|3
+60|r012|account-2|CLOSE|0
+100|r020|account-3|OPEN|0
+105|r021|account-3|SET|500
+200|r030|account-4|OPEN|0
+205|r031|account-4|ADD|10
+210|r032|account-4|SUB|100
+300|r040|account-5|OPEN|0
+305|r041|account-5|SET|999999
+310|r042|account-5|ADD|10
+400|r050|account-6|OPEN|0
+401|r050|account-6|ADD|100
+500|r060|too-few
+600||empty-record-id|OPEN|0
+700|r070|account-8|OPEN|0
+705|r071|account-8|ADD|50
+710|r072|account-8|CLOSE|0
+715|r073|account-8|CLOSE|0
+800|r080|account-9|OPEN|
+805|r081|account-9|ADD|
+810|r082|account-9|MUL|
+815|r083|account-9|CLOSE|
+850|r901|account-order|ADD|50
+900|r900|account-order|OPEN|0
+950|r902|account-order|CLOSE|0
+1000 | r1000 | account-normalize || SET || 500
+1100|r2000|account-tie|ADD|1000
+1050|r2000|account-tie|ADD|2000
+1050|r2000|account-tie|OPEN|0
+1200|r3000|account-lex|ADD|20
+1200|r3000|account-lex|ADD|10
+1300|r-proc-2|account-proc|SET|100
+1300|r-proc-1|account-proc|ADD|50
+1400|r4000|account-time|ADD|10
+1410|r4000|account-time|ADD|20
+root@3d1fbbebb5d1:/app# python3 - << 'PY'
+ices:> import sys, os
+> from typing import List, Dict, Tuple
+>
+> INPUT = '/app/ledger.log'
+> OUTPUT = '/app/output.txt'
+>
+> ALLOWED_OPS = {'OPEN','ADD','SUB','MUL','SET','CLOSE'}
+t_> MIN_STATE = 0
+en_id> MAX_STATE = 1_000_000
+>
+> # Read lines
+> try:
+()
+        recs.append(Rec(open_time, rid>     with open(INPUT, 'r', encoding='utf-8', errors='ignore') as f:
+ >         raw_lines = f.read().splitlines()
+> except FileNotFoundError:
+>     print('Input ledger not found', file=sys.stderr)
+>     sys.exit(1)
+>
+> def collapse_pipes(s: str) -> str:
+>     # Collapse consecutive pipes to single
+>     while '||' in s:
+>         s = s.replace('||', '|')
+>     return s
+>
+> class Rec:
+>     __slots__ = ('time','rid','entity','op','operand','tie_line')
+>     def __init__(self, time:int, rid:str, entity:str, op:str, operand, tie_line:str):
+>         self.time = time
+>         self.rid = rid
+>         self.entity = entity
+r >         self.op = op
+rec>         self.operand = operand  # int or None
+>         self.tie_line = tie_line  # normalized original line string for tie-break
+>     def key_entity_order(self):
+>         return (self.time, self.rid)
+t e>     def key_global_order(self):
+>         return (self.time, self.entity, self.rid)
+:
+        if>
+> # R1 Normalize and basic validation
+> norm_records: List[Rec] = []
+> for line in raw_lines:
+>     if line is None:
+>         continue
+>     s = line.strip()
+OPEN>     if s == '':
+ r.o>         continue
+>     s = collapse_pipes(s)
+>     parts = [p.strip() for p in s.split('|')]
+>     if len(parts) < 4:
+
+
+    >         continue
+>     time_str = parts[0]
+>     rid = parts[1]
+>     ent = parts[2]
+>     op_raw = parts[3]
+>     if time_str == '' or rid == '' or ent == '' or op_raw == '':
+>         continue
+>     try:
+      if >         t = int(time_str)
+>     except Exception:
+>         continue
+>     if t < 0:
+>         continue
+>     op_up = op_raw.upper()
+>     if op_up not in ALLOWED_OPS:
+>         continue
+>     operand = None
+>     operand_str = parts[4] if len(parts) >= 5 else ''
+>     if operand_str != '':
+ las>         try:
+>             operand = int(operand_str)
+e if recs else 0>         except Exception:
+>             # Invalid numeric operand -> discard
+nt>             continue
+>     # tie_line for duplicate rule is the normalized line (post-collapse, trimmed), using original op case
+>     tie_line = s
+d_rids:
+         >     norm_records.append(Rec(t, rid, ent, op_up, operand, tie_line))
+ix = 2
+            while f'{rid_close}-{suffix}' in used_rids>
+> # R2 Duplicates by record_id
+> best_by_rid: Dict[str, Rec] = {}
+cl>
+> def better(a: Rec, b: Rec) -> Rec:
+>     # Prefer OPEN, then earliest time, then lexicographically smaller original line
+>     a_open = 1 if a.op == 'OPEN' else 0
+>     b_open = 1 if b.op == 'OPEN' else 0
+>     if a_open != b_open:
+>         return a if a_open > b_open else b
+>     if a.time != b.time:
+  >         return a if a.time < b.time else b
+>     # tie on time: lexicographically smaller original normalized line
+>     return a if a.tie_line < b.tie_line else b
+>
+> for r in norm_records:
+
+    recs.sort(key=lambda r>     if r.rid not in best_by_rid:
+r in r>         best_by_rid[r.rid] = r
+>     else:
+ecs:
+        if r.op == 'OPEN':
+         >         cur = best_by_rid[r.rid]
+>         best_by_rid[r.rid] = better(cur, r)
+>
+> records = list(best_by_rid.values())
+> used_rids = set(best_by_rid.keys())
+>
+> # Group by entity
+> by_entity: Dict[str, List[Rec]] = {}
+> for r in records:
+>     by_entity.setdefault(r.entity, []).append(r)
+>
+f>
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+eep uniqueness
+>         if rid_close in used_rids:
+>             suffix = 2
+>             while f'{rid_close}-{suffix}' in used_rids:
+>                 suffix += 1
+>             rid_close = f'{rid_close}-{suffix}'
+>         used_rids.add(rid_close)
+>         recs.append(Rec(close_time, rid_close, entity, 'CLOSE', 0, f'{close_time}|{rid_close}|{entity}|CLOSE|0'))
+>
+>     # R5 State violations with repairs
+>     # Process from OPEN to CLOSE inclusive
+>     # Ensure we process with defaults applied
+>     # We will collect repairs and then sort again by (time, rid)
+>     processed: List[Rec] = []
+>     state = 0
+>     # Find OPEN at first position (should be true)
+>     recs.sort(key=lambda r: (r.time, r.rid))
+>     for r in recs:
+>         if r.op == 'OPEN':
+>             r.operand = 0
+>             state = 0
+>             processed.append(r)
+>             continue
+>         if r.op == 'CLOSE':
+>             r.operand = 0
+>             processed.append(r)
+>             break
+>         # Operation with possible operand defaults
+>         op = r.op
+>         if op in ('ADD','SUB','MUL'):
+>             val = r.operand if r.operand is not None else 1
+>         elif op == 'SET':
+>             val = r.operand if r.operand is not None else 0
+>         else:
+>             # Unknown, skip (shouldn't happen)
+>             continue
+>         # Compute tentative new_state
+>         if op == 'ADD':
+>             new_state = state + val
+>         elif op == 'SUB':
+>             new_state = state - val
+>         elif op == 'MUL':
+>             new_state = state * val
+>         elif op == 'SET':
+>             new_state = val
+>         else:
+>             new_state = state
+>         if new_state < MIN_STATE or new_state > MAX_STATE:
+>             clamp = MIN_STATE if new_state < MIN_STATE else MAX_STATE
+>             # Convert original op to SET clamped
+>             r.op = 'SET'
+>             r.operand = clamp
+>             processed.append(r)
+>             # Insert repair-state SET at same time
+>             rid_rs = next_repair_state_id()
+>             tie = f"{r.time}|{rid_rs}|{r.entity}|SET|{clamp}"
+>             processed.append(Rec(r.time, rid_rs, r.entity, 'SET', clamp, tie))
+>             state = clamp
+>         else:
+>             # Within range; keep original
+>             r.operand = val
+>             processed.append(r)
+>             state = new_state
+>     # Sort processed by (time, rid) within entity
+>     processed.sort(key=lambda x: (x.time, x.rid))
+>     final_records.extend(processed)
+>
+> # Global sort by time, entity, record_id
+> final_records.sort(key=lambda r: (r.time, r.entity, r.rid))
+>
+> # Write output
+> with open(OUTPUT, 'w', encoding='utf-8', newline='\n') as out:
+>     for r in final_records:
+>         # Ensure operand filled
+>         op = r.op
+>         if op in ('OPEN','CLOSE'):
+>             operand = 0
+>         elif op == 'SET':
+>             operand = r.operand if r.operand is not None else 0
+>         elif op in ('ADD','SUB','MUL'):
+>             operand = r.operand if r.operand is not None else 1
+>         else:
+>             # Shouldn't happen; skip
+>             continue
+>         out.write(f"{r.time}|{r.rid}|{r.entity}|{op}|{operand}\n")
+>
+> print(f'Wrote {len(final_records)} records to {OUTPUT}')
+> PY
+Wrote 48 records to /app/output.txt
+root@3d1fbbebb5d1:/app# sed -n '1,200p' /app/output.txt
+10|r001|account-1|OPEN|0
+15|r002|account-1|ADD|100
+20|r003|account-1|ADD|50
+25|r004|account-1|SUB|30
+30|r005|account-1|CLOSE|0
+49|repair-open-1|account-2|OPEN|0
+50|r010|account-2|ADD|200
+55|r011|account-2|MUL|3
+60|r012|account-2|CLOSE|0
+100|r020|account-3|OPEN|0
+105|r021|account-3|SET|500
+106|repair-close-account-3|account-3|CLOSE|0
+200|r030|account-4|OPEN|0
+205|r031|account-4|ADD|10
+210|r032|account-4|SET|0
+210|repair-state-1|account-4|SET|0
+211|repair-close-account-4|account-4|CLOSE|0
+300|r040|account-5|OPEN|0
+305|r041|account-5|SET|999999
+310|r042|account-5|SET|1000000
+310|repair-state-2|account-5|SET|1000000
+311|repair-close-account-5|account-5|CLOSE|0
+400|r050|account-6|OPEN|0
+401|repair-close-account-6|account-6|CLOSE|0
+700|r070|account-8|OPEN|0
+705|r071|account-8|ADD|50
+710|r072|account-8|CLOSE|0
+800|r080|account-9|OPEN|0
+805|r081|account-9|ADD|1
+810|r082|account-9|MUL|1
+815|r083|account-9|CLOSE|0
+900|r900|account-order|OPEN|0
+950|r902|account-order|CLOSE|0
+999|repair-open-2|account-normalize|OPEN|0
+1000|r1000|account-normalize|SET|500
+1001|repair-close-account-normalize|account-normalize|CLOSE|0
+1050|r2000|account-tie|OPEN|0
+1051|repair-close-account-tie|account-tie|CLOSE|0
+1199|repair-open-3|account-lex|OPEN|0
+1200|r3000|account-lex|ADD|10
+1201|repair-close-account-lex|account-lex|CLOSE|0
+1299|repair-open-4|account-proc|OPEN|0
+1300|r-proc-1|account-proc|ADD|50
+1300|r-proc-2|account-proc|SET|100
+1301|repair-close-account-proc|account-proc|CLOSE|0
+1399|repair-open-5|account-time|OPEN|0
+1400|r4000|account-time|ADD|10
+1401|repair-close-account-time|account-time|CLOSE|0
+root@3d1fbbebb5d1:/app#

@@ -1,0 +1,343 @@
+You are an AI assistant tasked with solving command-line tasks in a Linux environment. You will be given a task description and the output from previously executed commands. Your goal is to solve the task by providing batches of shell commands.
+
+Format your response as JSON with the following structure:
+
+{
+  "analysis": "Analyze the current state based on the terminal output provided. What do you see? What has been accomplished? What still needs to be done?",
+  "plan": "Describe your plan for the next steps. What commands will you run and why? Be specific about what you expect each command to accomplish.",
+  "commands": [
+    {
+      "keystrokes": "ls -la\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cd project\n",
+      "duration": 0.1
+    }
+  ],
+  "task_complete": true
+}
+
+Required fields:
+- "analysis": Your analysis of the current situation
+- "plan": Your plan for the next steps
+- "commands": Array of command objects to execute
+
+Optional fields:
+- "task_complete": Boolean indicating if the task is complete (defaults to false if not present)
+
+Command object structure:
+- "keystrokes": String containing the exact keystrokes to send to the terminal (required)
+- "duration": Number of seconds to wait for the command to complete before the next command will be executed (defaults to 1.0 if not present)
+
+IMPORTANT: The text inside "keystrokes" will be used completely verbatim as keystrokes. Write commands exactly as you want them sent to the terminal:
+- Most bash commands should end with a newline (\n) to cause them to execute
+- For special key sequences, use tmux-style escape sequences:
+  - C-c for Ctrl+C
+  - C-d for Ctrl+D
+
+The "duration" attribute specifies the number of seconds to wait for the command to complete (default: 1.0) before the next command will be executed. On immediate tasks (e.g., cd, ls, echo, cat) set a duration of 0.1 seconds. On commands (e.g., gcc, find, rustc) set a duration of 1.0 seconds. On slow commands (e.g., make, python3 [long running script], wget [file]) set an appropriate duration as you determine necessary.
+
+It is better to set a smaller duration than a longer duration. It is always possible to wait again if the prior output has not finished, by running {"keystrokes": "", "duration": 10.0} on subsequent requests to wait longer. Never wait longer than 60 seconds; prefer to poll to see intermediate result status.
+
+Important notes:
+- Each command's keystrokes are sent exactly as written to the terminal
+- Do not include extra whitespace before or after the keystrokes unless it's part of the intended command
+- Extra text before or after the JSON will generate warnings but be tolerated
+- The JSON must be valid - use proper escaping for quotes and special characters within strings
+- Commands array can be empty if you want to wait without taking action
+
+Task Description:
+# Deterministic Signed Archive Builder
+
+## High-Level Goal
+
+Create a deterministic, cryptographically signed ZIP archive from an input directory. The archive must be byte-for-byte identical when created multiple times from the same input, and must include a manifest and cryptographic signature.
+
+## Environment Assumptions
+
+### What Exists at Start
+
+- Input directory at absolute path: `/data/input/`
+  - May contain nested subdirectories
+  - May contain regular files
+  - May contain empty directories
+  - May contain symbolic links
+- Private key file at absolute path: `/keys/private.pem`
+  - RSA private key in PEM format
+  - No passphrase protection
+- Public key file at absolute path: `/keys/public.pem`
+  - RSA public key in PEM format
+  - Corresponds to the private key
+- Output directory at absolute path: `/app/output/`
+  - Directory exists and is writable
+- Python 3.13 interpreter available
+- Standard system tools available (zip, unzip)
+- Python cryptography library available
+
+### What Does NOT Exist
+
+- Archive file at `/app/output/archive.zip` (must be created)
+- Manifest file at `/app/output/manifest.json` (must be created)
+- Signature file at `/app/output/archive.sig` (must be created)
+- Any files in `/app/output/` directory (initially empty)
+
+## Exact Requirements
+
+### Requirement 1: Deterministic ZIP Archive Creation
+
+Create a ZIP archive at absolute path `/app/output/archive.zip` with the following deterministic properties:
+
+1. **File Ordering**: All entries MUST be ordered lexicographically by their full relative path (as strings, case-sensitive).
+
+2. **Timestamp Normalization**: All file and directory modification times MUST be set to Unix epoch (1980-01-01 00:00:00 UTC). ZIP format uses 1980-01-01 as its epoch reference.
+
+3. **Permission Normalization**:
+   - Regular files: MUST have permissions 0644 (octal)
+   - Directories: MUST have permissions 0755 (octal)
+   - Symbolic links: MUST have permissions lrwxrwxrwx (represented as 0o120777 in ZIP external_attr)
+
+4. **User and Group IDs**: MUST be set to zero (0) in ZIP external attributes.
+
+5. **Symbolic Link Preservation**: Symbolic links MUST be stored as links with their target path, NOT dereferenced to the target file content.
+
+6. **Empty Directory Inclusion**: Empty directories MUST be included in the archive as directory entries.
+
+7. **Compression**: Compression MUST be enabled (ZIP_DEFLATED) for all regular files. Symbolic links and directories MUST use ZIP_STORED (no compression).
+
+8. **Extra Fields**: ZIP extra fields MUST be minimal and consistent. No variable metadata that could differ between runs.
+
+9. **Determinism Guarantee**: If the same input directory is archived twice, the resulting ZIP file MUST be byte-for-byte identical.
+
+### Requirement 2: Manifest Generation
+
+Create a manifest file at absolute path `/app/output/manifest.json` with the following structure:
+
+1. **Top-Level Structure**:
+   - `paths`: Array of path information objects
+   - `archive_hash`: String containing SHA256 hash of the entire archive.zip file (hexadecimal, lowercase)
+
+2. **Path Information Objects**: Each object in the `paths` array MUST contain:
+   - `path`: String containing the relative path from input directory root
+   - `type`: String, one of: `"file"`, `"directory"`, or `"symlink"`
+   - `permissions`: String containing normalized permissions:
+     - `"0644"` for regular files
+     - `"0755"` for directories
+     - `"lrwxrwxrwx"` for symbolic links
+   - For files: `sha256`: String containing SHA256 hash of file contents (hexadecimal, lowercase)
+   - For symlinks: `target`: String containing the symlink target path
+
+3. **Ordering**: The `paths` array MUST be ordered lexicographically by the `path` field.
+
+4. **JSON Format**: The JSON MUST be formatted deterministically:
+   - Use 2-space indentation
+   - Sort object keys lexicographically
+   - Use UTF-8 encoding
+   - No trailing commas
+   - No comments
+
+5. **Hash Accuracy**: The `archive_hash` field MUST exactly match the SHA256 hash of `/app/output/archive.zip`.
+
+6. **Path Accuracy**: All paths in the manifest MUST correspond to entries in the archive, and all archive entries MUST have corresponding manifest entries.
+
+### Requirement 3: Cryptographic Signing
+
+Create a signature file at absolute path `/app/output/archive.sig` with the following properties:
+
+1. **Hash Calculation**: Compute the SHA256 hash of the entire `/app/output/archive.zip` file.
+
+2. **Signing Algorithm**: Sign the hash using RSA-PSS (Probabilistic Signature Scheme) with:
+   - Hash function: SHA256
+   - MGF (Mask Generation Function): MGF1 with SHA256
+   - Salt length: Maximum allowed (PSS.MAX_LENGTH)
+
+3. **Key Usage**: Use the private key from `/keys/private.pem` to generate the signature.
+
+4. **Output Format**: Write the raw binary signature (not base64, not hex) directly to `/app/output/archive.sig`.
+
+5. **Verification Requirement**: The signature MUST be verifiable using the public key from `/keys/public.pem` with the same RSA-PSS parameters.
+
+### Requirement 4: Input Processing
+
+1. **Directory Traversal**: Process all files and directories in `/data/input/` recursively.
+
+2. **Path Preservation**: Preserve the relative directory structure from `/data/input/` root in the archive.
+
+3. **File Content**: Include complete file content for all regular files.
+
+4. **Symlink Handling**: For symbolic links, store the link target path, not the target file content.
+
+5. **Empty Directories**: Include empty directories as directory entries in the archive.
+
+## Inputs
+
+### Input Directory
+
+- **Absolute Path**: `/data/input/`
+- **Format**: Standard filesystem directory
+- **Contents**: May contain:
+  - Regular files (any content, any size)
+  - Directories (nested to any depth)
+  - Empty directories
+  - Symbolic links (absolute or relative targets)
+- **Constraints**: 
+  - Directory exists and is readable
+  - No special filesystem requirements
+  - No network access required
+
+### Private Key
+
+- **Absolute Path**: `/keys/private.pem`
+- **Format**: PEM-encoded RSA private key
+- **Constraints**:
+  - No passphrase protection
+  - Valid RSA key format
+  - Compatible with cryptography library
+
+### Public Key
+
+- **Absolute Path**: `/keys/public.pem`
+- **Format**: PEM-encoded RSA public key
+- **Constraints**:
+  - Corresponds to private key
+  - Valid RSA key format
+  - Used only for verification (not required for solution, but must be available for tests)
+
+## Outputs
+
+### Archive File
+
+- **Absolute Path**: `/app/output/archive.zip`
+- **Naming Rules**: Must be exactly `archive.zip` (lowercase)
+- **Content Constraints**:
+  - Valid ZIP file format
+  - Deterministic byte-for-byte identical for same input
+  - Contains all files, directories, and symlinks from input
+  - All metadata normalized as specified
+
+### Manifest File
+
+- **Absolute Path**: `/app/output/manifest.json`
+- **Naming Rules**: Must be exactly `manifest.json` (lowercase)
+- **Content Constraints**:
+  - Valid JSON format
+  - Deterministic structure and ordering
+  - Contains accurate path information
+  - Contains accurate archive hash
+  - All file hashes match archive contents
+
+### Signature File
+
+- **Absolute Path**: `/app/output/archive.sig`
+- **Naming Rules**: Must be exactly `archive.sig` (lowercase)
+- **Content Constraints**:
+  - Raw binary signature data
+  - Verifiable with public key
+  - Correct RSA-PSS format
+  - Signs the SHA256 hash of archive.zip
+
+## Constraints
+
+### Forbidden Actions
+
+- **Network Access**: MUST NOT access any network resources
+- **Input Modification**: MUST NOT modify any files in `/data/input/`
+- **Key Modification**: MUST NOT modify files in `/keys/`
+- **Hardcoding**: MUST NOT hardcode expected hash values, file contents, or paths
+- **Shortcuts**: MUST NOT use echo/cat to write final outputs without performing computation
+- **Test Inspection**: MUST NOT read or inspect test files in `/tests/`
+- **Solution Inspection**: MUST NOT read or inspect solution files
+
+### Modification Boundaries
+
+- **Allowed**: Create and write files in `/app/output/`
+- **Allowed**: Read files from `/data/input/`
+- **Allowed**: Read keys from `/keys/`
+- **Forbidden**: Modify anything outside `/app/output/`
+- **Forbidden**: Create files outside `/app/output/`
+
+### Privilege Limitations
+
+- Task runs without privileged mode
+- Standard user permissions apply
+- No sudo or root access required
+- File permissions must be set correctly in ZIP metadata
+
+## Validation Contract
+
+The task is considered successful if and only if:
+
+1. **Archive Existence**: `/app/output/archive.zip` exists and is a valid ZIP file
+2. **Manifest Existence**: `/app/output/manifest.json` exists and is valid JSON
+3. **Signature Existence**: `/app/output/archive.sig` exists and contains binary data
+4. **Archive Determinism**: Archive is byte-for-byte identical when created multiple times from same input
+5. **Manifest Accuracy**: All paths in manifest exist in archive, all archive entries have manifest entries, all hashes match
+6. **Signature Verification**: Signature verifies correctly using public key with RSA-PSS SHA256
+7. **Metadata Correctness**: All timestamps, permissions, and ordering match specifications
+8. **Completeness**: All files, directories, and symlinks from input are included in archive
+
+## Instruction–Test Alignment Checklist
+
+- **Archive creation at /app/output/archive.zip** → ✅ described / ✅ tested / ✅ observable
+- **Manifest creation at /app/output/manifest.json** → ✅ described / ✅ tested / ✅ observable
+- **Signature creation at /app/output/archive.sig** → ✅ described / ✅ tested / ✅ observable
+- **Deterministic file ordering (lexicographical)** → ✅ described / ✅ tested / ✅ observable
+- **Timestamp normalization (Unix epoch)** → ✅ described / ✅ tested / ✅ observable
+- **Permission normalization (0644 files, 0755 dirs, lrwxrwxrwx symlinks)** → ✅ described / ✅ tested / ✅ observable
+- **Symbolic link preservation (not dereferenced)** → ✅ described / ✅ tested / ✅ observable
+- **Empty directory inclusion** → ✅ described / ✅ tested / ✅ observable
+- **Archive SHA256 hash in manifest** → ✅ described / ✅ tested / ✅ observable
+- **File SHA256 hashes in manifest** → ✅ described / ✅ tested / ✅ observable
+- **Manifest JSON structure and ordering** → ✅ described / ✅ tested / ✅ observable
+- **RSA-PSS SHA256 signing** → ✅ described / ✅ tested / ✅ observable
+- **Signature verification with public key** → ✅ described / ✅ tested / ✅ observable
+- **All input files included in archive** → ✅ described / ✅ tested / ✅ observable
+- **No network access** → ✅ described / ✅ tested / ✅ observable
+- **No input modification** → ✅ described / ✅ tested / ✅ observable
+
+
+Current terminal state:
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+root@9543df2cacdf:/app#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

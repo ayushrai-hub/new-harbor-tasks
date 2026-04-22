@@ -1,0 +1,25 @@
+New Terminal Output:
+
+root@6cf2f3977c7c:/app# cat > /data/commands/test_errors.json << 'EOF'
+> {"cmd_id": "6", "key": "a", "op": "set", "value": 50}
+> invalid json line here
+> {"cmd_id": "7", "key": "b", "op": "multiply", "value": 10}
+> {"cmd_id": "8", "key": "c", "value": 100}
+> {"cmd_id": "9", "key": "d", "op": "set", "value": "not_an_int"}
+> {"cmd_id": "10", "key": "e", "op": "add", "value": 25}
+> EOF
+root@6cf2f3977c7c:/app# python3 /app/state_machine.py 2>&1
+Warning: /data/commands/test_errors.json:2: Invalid JSON: Expecting value: line 1 column 1 (char 0), skipping
+Warning: /data/commands/test_errors.json:3: Invalid op 'multiply', skipping
+Warning: /data/commands/test_errors.json:4: Missing required fields, skipping
+Warning: /data/commands/test_errors.json:5: Value is not an integer, skipping
+root@6cf2f3977c7c:/app# cat /app/output/CURRENT
+3
+root@6cf2f3977c7c:/app# cat /app/output/snapshots/3/state.json
+{
+  "a": 50,
+  "e": 25,
+  "x": 115,
+  "y": 20,
+  "z": 30
+}root@6cf2f3977c7c:/app#

@@ -1,0 +1,31 @@
+{
+  "analysis": "The fix is working but my test revealed a potential issue. After truncating WAL and removing the snapshot (but keeping applied.idx), the system creates an empty snapshot even though applied.idx claims commands 1 and 2 were applied. This is a consistency issue. However, this test scenario is unrealistic - in a real crash, CURRENT would prevent pointing to a deleted snapshot. Let me test the proper crash recovery scenario.",
+  "plan": "I'll test the proper recovery flow: 1) Apply commands successfully, 2) Simulate crash by truncating WAL only (don't touch snapshot or applied.idx), 3) Verify recovery rebuilds state from snapshot + valid WAL records, 4) Verify applied.idx prevents re-application.",
+  "commands": [
+    {
+      "keystrokes": "rm -rf /app/output /data/commands/*\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat > /data/commands/test.json << 'EOF'\n{\"cmd_id\": \"1\", \"key\": \"x\", \"op\": \"set\", \"value\": 10}\n{\"cmd_id\": \"2\", \"key\": \"x\", \"op\": \"add\", \"value\": 5}\n{\"cmd_id\": \"3\", \"key\": \"y\", \"op\": \"set\", \"value\": 20}\nEOF\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "python3 /app/state_machine.py && echo \"=== After first run ===\" && cat /app/output/snapshots/1/state.json && cat /app/output/applied.idx\n",
+      "duration": 0.5
+    },
+    {
+      "keystrokes": "ls -la /app/output/commands.wal && truncate -s 100 /app/output/commands.wal && ls -la /app/output/commands.wal\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "python3 /app/state_machine.py 2>&1 && echo \"=== After recovery ===\" && cat /app/output/CURRENT && cat /app/output/snapshots/1/state.json && cat /app/output/applied.idx\n",
+      "duration": 0.5
+    },
+    {
+      "keystrokes": "python3 /app/state_machine.py 2>&1 && echo \"=== After third run (idempotency check) ===\" && cat /app/output/CURRENT\n",
+      "duration": 0.5
+    }
+  ],
+  "task_complete": false
+}

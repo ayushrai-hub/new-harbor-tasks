@@ -1,0 +1,253 @@
+Current terminal state:
+New Terminal Output:
+
+root@516a338290c0:/app# mkdir -p /app/output
+root@516a338290c0:/app# cat > /app/ledger_processor.py << 'PY'
+> #!/usr/bin/env python3
+> import os
+> import json
+> from collections import OrderedDict
+>
+> EVENTS_DIR = '/data/events'
+> OUTPUT_DIR = '/app/output'
+> WAL_PATH = os.path.join(OUTPUT_DIR, 'ledger.log')
+> IDX_PATH = os.path.join(OUTPUT_DIR, 'applied_events.idx')
+> BAL_PATH = os.path.join(OUTPUT_DIR, 'balances.json')
+>
+>
+> def atomic_write(path: str, data_bytes: bytes) -> None:
+>     tmp = path + '.tmp'
+>     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+>     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+>     try:
+>         with os.fdopen(fd, 'wb') as fh:
+>             fh.write(data_bytes)
+>             fh.flush()
+>             os.fsync(fh.fileno())
+>         os.replace(tmp, path)
+>         # fsync file and directory to ensure durability
+  >         try:
+s = r>             fd_file = os.open(path, os.O_RDONLY)
+>             try:
+>                 os.fsync(fd_file)
+>             finally:
+y>                 os.close(fd_file)
+>         except Exception:
+errors=>             pass
+>         try:
+>             dir_fd = os.open(os.path.dirname(path) or '.', os.O_RDONLY)
+>             try:
+>                 os.fsync(dir_fd)
+>             finally:
+>                 os.close(dir_fd)
+con>         except Exception:
+>             pass
+>         try:
+>             os.sync()
+>         except Exception:
+>             pass
+ads(line)
+       >     finally:
+>         # Best-effort cleanup of tmp if it still exists
+>         try:
+>             if os.path.exists(tmp):
+>                 os.unlink(tmp)
+>         except Exception:
+>             pass
+>
+>
+> def read_wal_lines():
+ >     lines = []
+eid>     try:
+>         with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+>             for line in f:
+>                 lines.append(line)
+>     except FileNotFoundError:
+>         pass
+y>     return lines
+>
+ >
+> def load_applied_set():
+der>     s = set()
+    >     try:
+  >         with open(IDX_PATH, 'r', encoding='utf-8', errors='replace') as f:
+>             for line in f:
+  >                 eid = line.rstrip('\n')
+ >                 if eid.strip() == '':
+>                     continue
+>                 s.add(eid)
+en>     except FileNotFoundError:
+>         pass
+>     return s
+ces
+>
+ >
+> def validate_event_obj(obj) -> bool:
+amount>     # Assumes JSON parsing already succeeded; follows required validation order from c) onward.
+>     required = ('event_id', 'op', 'account', 'amount')
+>     for k in required:
+d in>         if k not in obj:
+>             return False
+a>     if not isinstance(obj.get('event_id'), str):
+>         return False
+>     if not isinstance(obj.get('op'), str):
+)
+                    # Update >         return False
+to>     if not isinstance(obj.get('account'), str):
+an>         return False
+>     amt = obj.get('amount')
+   >     if not isinstance(amt, int):
+>         return False
+>     if obj['op'] not in ('credit', 'debit'):
+>         return False
+wri>     if amt <= 0:
+>         return False
+>     if obj['event_id'] == '':
+>         return False
+>     if obj['account'] == '':
+>         return False
+>     return True
+es(balances)
+
+
+i>
+>
+> def parse_wal_line(line):
+>     s = line.rstrip('\n')
+>     if s.strip() == '':
+>         return None
+>     try:
+>         obj = json.loads(s)
+>     except Exception:
+>         return None
+>     if not validate_event_obj(obj):
+>         return None
+>     return obj
+>
+>
+> def append_wal_entry(event_od: OrderedDict) -> None:
+>     existing = ''
+>     if os.path.exists(WAL_PATH):
+>         with open(WAL_PATH, 'r', encoding='utf-8', errors='replace') as f:
+>             existing = f.read()
+>     json_line = json.dumps(event_od, ensure_ascii=False, separators=(',', ':'))
+>     if '\n' in json_line:
+>         json_line = json_line.replace('\n', '\\n')
+>     content = existing + json_line + '\n'
+>     atomic_write(WAL_PATH, content.encode('utf-8'))
+>
+>
+> def write_idx(applied_set):
+>     sorted_ids = sorted(applied_set)
+>     data = '\n'.join(sorted_ids) + ('\n' if sorted_ids else '')
+>     atomic_write(IDX_PATH, data.encode('utf-8'))
+>
+>
+> def write_balances(balances: dict):
+>     ordered = OrderedDict((k, balances[k]) for k in sorted(balances.keys()))
+>     data = json.dumps(ordered, ensure_ascii=False, separators=(',', ':')) + '\n'
+>     atomic_write(BAL_PATH, data.encode('utf-8'))
+>
+>
+> def recover(applied_set):
+>     balances = {}
+>     lines = read_wal_lines()
+>     for line in lines:
+>         obj = parse_wal_line(line)
+>         if obj is None:
+>             continue
+>         eid = obj['event_id']
+>         if eid in applied_set:
+>             delta = obj['amount'] if obj['op'] == 'credit' else -obj['amount']
+>             balances[obj['account']] = balances.get(obj['account'], 0) + delta
+>     return balances
+>
+>
+> def collect_input_files():
+>     # Process files recursively; order strictly lexicographic by filename; break ties by full path
+>     files = []
+>     for root, dirs, filenames in os.walk(EVENTS_DIR):
+>         dirs.sort()
+>         for fn in filenames:
+>             files.append((fn, os.path.join(root, fn)))
+>     files.sort(key=lambda x: (x[0], x[1]))
+>     return [p for _, p in files]
+>
+>
+> def process():
+>     os.makedirs(OUTPUT_DIR, exist_ok=True)
+>     applied = load_applied_set()
+>     balances = recover(applied)
+>     seen = set(applied)
+>
+>     input_files = collect_input_files()
+>     for path in input_files:
+>         try:
+>             with open(path, 'r', encoding='utf-8', errors='replace') as f:
+>                 for rawline in f:
+>                     line = rawline.rstrip('\n')
+>                     # a) empty check
+>                     if line.strip() == '':
+>                         continue
+>                     # b) JSON parse
+>                     try:
+>                         obj = json.loads(line)
+>                     except Exception:
+>                         continue
+>                     # c-h) validate fields and constraints
+>                     if not validate_event_obj(obj):
+>                         continue
+>                     eid = obj['event_id']
+>                     # duplicate check across files/runs
+>                     if eid in seen:
+>                         continue
+>                     # WAL append BEFORE applying balances
+>                     ev = OrderedDict([
+>                         ('event_id', obj['event_id']),
+>                         ('op', obj['op']),
+>                         ('account', obj['account']),
+>                         ('amount', obj['amount']),
+>                     ])
+>                     append_wal_entry(ev)
+>                     # Apply to balances
+>                     delta = obj['amount'] if obj['op'] == 'credit' else -obj['amount']
+>                     balances[obj['account']] = balances.get(obj['account'], 0) + delta
+>                     # Update applied index atomically (sorted)
+>                     seen.add(eid)
+>                     applied.add(eid)
+>                     write_idx(applied)
+>                     # Update balances snapshot atomically
+>                     write_balances(balances)
+>         except FileNotFoundError:
+>             continue
+>
+>     # Ensure files exist even if no events processed
+>     if not os.path.exists(WAL_PATH):
+>         atomic_write(WAL_PATH, b'')
+>     if not os.path.exists(IDX_PATH):
+>         write_idx(applied)
+>     if not os.path.exists(BAL_PATH):
+>         write_balances(balances)
+>
+>
+> if __name__ == '__main__':
+>     process()
+> PY
+root@516a338290c0:/app# chmod +x /app/ledger_processor.py
+root@516a338290c0:/app# /usr/bin/python3 /app/ledger_processor.py
+root@516a338290c0:/app# ls -l /app/output && echo 'ledger.log lines:' && wc -l /app/output/ledger.log && echo 'applied_events.idx lines:' && wc -l /app/output/a
+pplied_events.idx && echo 'balances.json preview:' && head -n 5 /app/output/balances.json
+total 4
+-rw-r--r-- 1 root root 0 Dec 29 21:39 applied_events.idx
+-rw-r--r-- 1 root root 3 Dec 29 21:39 balances.json
+-rw-r--r-- 1 root root 0 Dec 29 21:39 ledger.log
+ledger.log lines:
+0 /app/output/ledger.log
+applied_events.idx lines:
+0 /app/output/applied_events.idx
+balances.json preview:
+{}
+root@516a338290c0:/app#
+
+
+Are you sure you want to mark the task as complete? This will trigger your solution to be graded and you won't be able to make any further corrections. If so, include "task_complete": true in your JSON response again.

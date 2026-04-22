@@ -1,0 +1,42 @@
+New Terminal Output:
+
+root@30632df103c4:/app# python3 /app/solve.py
+root@30632df103c4:/app# ls -la /app/
+total 32
+drwxr-xr-x 1 root root  4096 Jan  7 03:58 .
+drwxr-xr-x 1 root root  4096 Jan  7 03:56 ..
+-rw-r--r-- 1 root root  1810 Jan  7 00:48 ledger.log
+-rw-r--r-- 1 root root  1755 Jan  7 03:58 output.txt
+-rw-r--r-- 1 root root 12714 Jan  7 03:57 solve.py
+root@30632df103c4:/app# head -30 /app/output.txt
+10|r001|vault_a|OPEN|0
+10|r002|vault_b|OPEN|0
+10|r003|vault_c|OPEN|0
+20|r004|vault_a|SET|1000
+30|r005|vault_a|XFER|500
+90|r010|vault_a|SET|10000
+100|r011|vault_a|ADD|10000
+110|r012|vault_c|SYNC|10000
+110|r013|vault_c|CLOSE|10000
+150|r014|vault_a|SET|2000
+150|r015|vault_b|SYNC|2000
+200|r017|vault_a|SUB|1800
+200|r018|vault_b|SYNC|1800
+300|r019|vault_a|CLOSE|1710
+300|r020|vault_b|CLOSE|1710
+400|r-dup|extra|OPEN|0
+600|r-norm-1|norm|OPEN|0
+610|r-norm-2|norm|ADD|5000
+620|r-cap-1|cap|OPEN|0
+630|r-cap-2|cap|SET|1000000
+640|r-cap-3|cap|ADD|1000000
+650|r-cap-4|cap|SUB|0
+699|repair-open-1|missing|OPEN|0
+800|r-mul-1|mul_ent|OPEN|0
+810|r-mul-2|mul_ent|SET|1000
+820|r-mul-3|mul_ent|MUL|5000
+830|r-xfer-tgt-1|xfer_src|OPEN|0
+830|r-xfer-tgt-2|xfer_tgt|OPEN|0
+840|r-xfer-tgt-3|xfer_tgt|SET|999000
+850|r-xfer-tgt-4|xfer_src|SET|5000
+root@30632df103c4:/app#

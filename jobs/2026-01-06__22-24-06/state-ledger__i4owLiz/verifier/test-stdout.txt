@@ -1,0 +1,134 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 41 items
+
+../tests/test_outputs.py ...................F...........FFF.......       [100%]
+
+=================================== FAILURES ===================================
+________________ TestStateValidity.test_state_never_exceeds_max ________________
+
+self = <test_outputs.TestStateValidity object at 0xffff9947fd90>
+
+    def test_state_never_exceeds_max(self):
+        """State must never exceed 1,000,000."""
+        states = {}
+        for r in parse_all(get_output()):
+            if r is None:
+                continue
+            ent = r["entity"]
+            op = r["operation"]
+            operand = int(r["operand"])
+    
+            if op == "OPEN":
+                states[ent] = 0
+            elif op == "ADD":
+                states[ent] = states.get(ent, 0) + operand
+            elif op == "SUB":
+                states[ent] = states.get(ent, 0) - operand
+            elif op == "MUL":
+                states[ent] = states.get(ent, 0) * operand
+            elif op == "SET":
+                states[ent] = operand
+    
+            if ent in states:
+>               assert states[ent] <= 1_000_000, f"{ent} state too high: {states[ent]}"
+E               AssertionError: cap state too high: 2000000
+E               assert 2000000 <= 1000000
+
+/tests/test_outputs.py:270: AssertionError
+______________ TestSpecificScenarios.test_synthetic_repair_naming ______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff994e2990>
+
+    def test_synthetic_repair_naming(self):
+        """R5 & R7: Strictly validate synthetic record naming and incrementing."""
+        recs = parse_all(get_output())
+        # Check repair-open-N
+        opens = [r["record_id"] for r in recs if r["record_id"].startswith("repair-open-")]
+>       assert len(opens) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:423: AssertionError
+_______________ TestSpecificScenarios.test_xfer_clamping_output ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff99494670>
+
+    def test_xfer_clamping_output(self):
+        """XFER output must show the ACTUAL amount transferred."""
+        # In Dockerfile: 20|r004|vault_a|SET|1000, 30|r005|vault_a|XFER|vault_b|500
+        # If vault_a was only 200, output would show 200.
+        # Here we check if the 500 transfer is reflected correctly.
+        recs = parse_all(get_output())
+>       xfer = [r for r in recs if r["record_id"] == "r005"][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:437: IndexError
+____________ TestSpecificScenarios.test_r1_normalization_robustness ____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff99494910>
+
+    def test_r1_normalization_robustness(self):
+        """R1: Test whitespace stripping and || collapsing."""
+        # 610 | r-norm-2 | norm || ADD || 5000
+        recs = parse_all(get_output())
+        norm2 = [r for r in recs if r["record_id"] == "r-norm-2"][0]
+        assert norm2["entity"] == "norm"
+        assert norm2["operation"] == "ADD"
+>       assert int(norm2["operand"]) == 2500 # 0 -> Epoch 600 (0) -> norm-1 (0) -> norm-2 (ADD 5000) = 5000 -> Epoch 700 (2500)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 5000 == 2500
+E        +  where 5000 = int('5000')
+
+/tests/test_outputs.py:447: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_state_clamping_1m
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_markers_removed
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+FAILED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness
+========================= 4 failed, 37 passed in 0.11s =========================
+Tests failed with status 1

@@ -1,0 +1,547 @@
+=== Starting State Ledger Tests ===
+Installing test dependencies...
+Running pytest...
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-8.4.1, pluggy-1.6.0
+rootdir: /tests
+plugins: json-ctrf-0.3.5
+collected 54 items
+
+../tests/test_outputs.py .FF.....F............FFFFFF...FFFFFFF.F.....FFF [ 87%]
+FF..F..                                                                  [100%]
+
+=================================== FAILURES ===================================
+___________________ TestOutputFormat.test_output_file_exists ___________________
+
+self = <test_outputs.TestOutputFormat object at 0xffff821cfb10>
+
+    def test_output_file_exists(self):
+        """Output file must be created."""
+>       assert OUTPUT_FILE.exists(), f"{OUTPUT_FILE} was not created"
+E       AssertionError: /app/output.txt was not created
+E       assert False
+E        +  where False = exists()
+E        +    where exists = PosixPath('/app/output.txt').exists
+
+/tests/test_outputs.py:57: AssertionError
+____________________ TestOutputFormat.test_output_not_empty ____________________
+
+self = <test_outputs.TestOutputFormat object at 0xffff821cf890>
+
+    def test_output_not_empty(self):
+        """Valid input produces non-empty output."""
+        if LEDGER_FILE.exists() and LEDGER_FILE.stat().st_size > 0:
+            output = get_output()
+>           assert len(output.strip()) > 0, "Output should not be empty for valid input"
+E           AssertionError: Output should not be empty for valid input
+E           assert 0 > 0
+E            +  where 0 = len('')
+E            +    where '' = <built-in method strip of str object at 0xffff83d32710>()
+E            +      where <built-in method strip of str object at 0xffff83d32710> = ''.strip
+
+/tests/test_outputs.py:63: AssertionError
+_______________ TestOutputFormat.test_encoding_and_line_endings ________________
+
+self = <test_outputs.TestOutputFormat object at 0xffff819a9250>
+
+    def test_encoding_and_line_endings(self):
+        """Output must be UTF-8 and use LF line endings."""
+>       content = OUTPUT_FILE.read_bytes()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/output.txt'), mode = 'rb', buffering = -1
+encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/output.txt'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+________________ TestSpecificScenarios.test_epoch_decay_and_add ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81a48690>
+
+    def test_epoch_decay_and_add(self):
+        """I3: Epoch Decay (5%) every T=100 happens BEFORE records at T=100."""
+        # T=90: vault_a SET 10000
+        # T=100: Decay -> 10000 * 0.95 = 9500
+        # T=100: ADD 500 -> 10000
+        # T=110: vault_c SYNC vault_a -> 10000
+        recs = parse_all(get_output())
+        # Check vault_a at T=100
+>       a_100 = [r for r in recs if r["entity"] == "vault_a" and r["time"] == "100"][0]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:333: IndexError
+____________ TestSpecificScenarios.test_transaction_rollback_logic _____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81a487d0>
+
+    def test_transaction_rollback_logic(self):
+        """I2: TX Group tx_f1 should fail and rollback, leaving vault_b at 500."""
+        # T=30: tx_v1 (Valid) -> vault_b = 500
+        # T=40: tx_f1 (Fails Assertion) -> vault_b XFER vault_c 100, vault_c ASSERT 999
+        # Result: tx_f1 discarded.
+        # T=50: ASSERT 500 (No output, but validation of simulation)
+        # We check vault_b before T=100 decay.
+        recs = parse_all(get_output())
+        ids = {r["record_id"] for r in recs if r}
+        assert "r007" not in ids, "r007 should be rolled back"
+        assert "r008" not in ids, "r008 should be rolled back"
+    
+        # Check vault_b state at next operation
+        # T=150: tx_v2 members... but wait, let's look at T=100 decay
+        # b was 500. T=100 Decay -> 500 * 0.95 = 475.
+        # T=150: tx_v2 starts. r015 (SYNC vault_a) -> vault_a is 2000.
+        # So b becomes 2000.
+        # Let's find r015.
+>       r015 = [r for r in recs if r["record_id"] == "r015"][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:354: IndexError
+__________________ TestSpecificScenarios.test_sync_operation ___________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff821e55b0>
+
+    def test_sync_operation(self):
+        """SYNC must copy state from target."""
+        # T=110: r012 (vault_c SYNC vault_a)
+        # vault_a was 10000.
+        recs = parse_all(get_output())
+>       r012 = [r for r in recs if r["record_id"] == "r012"][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:362: IndexError
+_______________ TestSpecificScenarios.test_close_operand_extreme _______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff821e56e0>
+
+    def test_close_operand_extreme(self):
+        """CLOSE operand must reflect state at closure."""
+        # vault_c: OPEN(10), SYNC(110) [val=10000], CLOSE(110)
+        recs = parse_all(get_output())
+        c_recs = [r for r in recs if r["entity"] == "vault_c"]
+>       close_c = [r for r in c_recs if r["operation"] == "CLOSE"][0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:370: IndexError
+_______________ TestSpecificScenarios.test_multi_entity_tx_group _______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81aaf410>
+
+    def test_multi_entity_tx_group(self):
+        """Transactions across entities must atomic."""
+        # tx_v2: a SET 2000, b SYNC a, b ASSERT 2000
+        recs = parse_all(get_output())
+        v2_recs = [r for r in recs if r["record_id"] in ("r014", "r015")]
+>       assert len(v2_recs) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:378: AssertionError
+_______________ TestSpecificScenarios.test_global_decay_at_t200 ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff82197f00>
+
+    def test_global_decay_at_t200(self):
+        """Decay at T=200."""
+        # T=150: vault_a = 2000, vault_b = 2000
+        # T=200: Decay -> 2000 * 0.95 = 1900
+        # T=200: r017 (vault_a SUB 100) -> 1800
+        # T=200: r018 (vault_b SYNC vault_a) -> 1800
+        recs = parse_all(get_output())
+>       r017 = [r for r in recs if r["record_id"] == "r017"][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:389: IndexError
+_______________ TestSpecificScenarios.test_r2_duplicate_priority _______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff821b6a80>
+
+    def test_r2_duplicate_priority(self):
+        """R2: Keep one per record_id, prioritizing OPEN."""
+        # r-dup: OPEN(400), ADD(400), OPEN(401)
+        # Result: The first OPEN at 400 must win.
+        recs = parse_all(get_output())
+        extra_recs = [r for r in recs if r["entity"] == "extra"]
+        # Should be: OPEN(400), CLOSE(synth)
+>       assert len(extra_recs) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:421: AssertionError
+______________ TestSpecificScenarios.test_synthetic_repair_naming ______________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff821b6e40>
+
+    def test_synthetic_repair_naming(self):
+        """R5 & R7: Strictly validate synthetic record naming and incrementing.
+    
+        Requirement 5: "repair-open-N" where N is a global counter starting at 1
+        and incrementing for each such repair.
+    
+        This test verifies:
+        1. At least one repair-open exists
+        2. Multiple repair-opens are numbered sequentially (1, 2, 3, ...)
+        3. Repair-close records use format "repair-close-{entity}"
+        """
+        recs = parse_all(get_output())
+        # Check repair-open-N
+        opens = [r["record_id"] for r in recs if r["record_id"].startswith("repair-open-")]
+>       assert len(opens) >= 1, "At least one repair-open record should exist"
+E       AssertionError: At least one repair-open record should exist
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:439: AssertionError
+_______________ TestSpecificScenarios.test_xfer_clamping_output ________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81afa0b0>
+
+    def test_xfer_clamping_output(self):
+        """XFER output must show the ACTUAL amount transferred."""
+        # In Dockerfile: 20|r004|vault_a|SET|1000, 30|r005|vault_a|XFER|vault_b|500
+        recs = parse_all(get_output())
+        # Filter by entity vault_a to find its XFER
+        a_recs = [r for r in recs if r and r["entity"] == "vault_a" and r["operation"] == "XFER"]
+>       assert len(a_recs) >= 1, "Should have at least one XFER operation from vault_a"
+E       AssertionError: Should have at least one XFER operation from vault_a
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:485: AssertionError
+____________ TestSpecificScenarios.test_r1_normalization_robustness ____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81afa350>
+
+    def test_r1_normalization_robustness(self):
+        """R1: Test whitespace stripping and || collapsing.
+    
+        This test verifies that normalization:
+        1. Strips leading/trailing whitespace from the entire line
+        2. Collapses consecutive pipes (||) to single pipe
+        3. Strips whitespace from individual fields after splitting
+    
+        Input: " 610 | r-norm-2 | norm || ADD || 5000 \n"
+        Expected after normalization: "610|r-norm-2|norm|ADD|5000"
+        """
+        # Input line: " 610 | r-norm-2 | norm || ADD || 5000 \n"
+        # After normalization: leading/trailing whitespace stripped, || collapsed,
+        # and whitespace stripped from each field: "610|r-norm-2|norm|ADD|5000"
+        recs = parse_all(get_output())
+        match = [r for r in recs if "r-norm-2" in r["record_id"]]
+>       assert len(match) == 1, "r-norm-2 should appear exactly once after normalization"
+E       AssertionError: r-norm-2 should appear exactly once after normalization
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:511: AssertionError
+_____ TestSpecificScenarios.test_r1_discard_lines_with_fewer_than_4_fields _____
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff821ec530>
+
+    def test_r1_discard_lines_with_fewer_than_4_fields(self):
+        """R1: Lines with fewer than 4 fields (after normalization) must be discarded."""
+        recs = parse_all(get_output())
+        record_ids = {r["record_id"] for r in recs if r}
+    
+        # These records have fewer than 4 fields and should NOT appear in output:
+        # r-few-fields-1 (0 fields after normalization)
+        # r-few-fields-2 (1 field: only record_id)
+        # r-few-fields-3 (2 fields: record_id and one other)
+        # After normalization (whitespace stripping, pipe collapsing), these should be discarded
+        assert "r-few-fields-1" not in record_ids, \
+            "r-few-fields-1 (0 fields) should be discarded after normalization"
+        assert "r-few-fields-2" not in record_ids, \
+            "r-few-fields-2 (1 field) should be discarded - needs at least 4 fields"
+        assert "r-few-fields-3" not in record_ids, \
+            "r-few-fields-3 (2 fields) should be discarded - needs at least 4 fields"
+    
+        # Verify that valid records with 4+ fields are present (sanity check)
+>       assert len(recs) > 0, "Output should contain valid records with 4+ fields"
+E       AssertionError: Output should contain valid records with 4+ fields
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:549: AssertionError
+__________ TestSpecificScenarios.test_r2_lexicographical_raw_tiebreak __________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff819a4e90>
+
+    def test_r2_lexicographical_raw_tiebreak(self):
+        """R2: Test raw line lexicographical tie-break for duplicate record_ids."""
+        # This requires specific records that are identical except for something that makes them diff.
+        # In our Dockerfile we have:
+        # 400|r-dup|extra|OPEN|0
+        # 400|r-dup|extra|ADD|100
+        # "400|r-dup|extra|ADD|100" < "400|r-dup|extra|OPEN|0" is False, O comes after A.
+        # So "ADD" line is smaller. But R2 says PREFER OPEN first.
+        # So OPEN should win.
+        recs = parse_all(get_output())
+>       dup = [r for r in recs if r["record_id"] == "r-dup"][0]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:561: IndexError
+_________________ TestSpecificScenarios.test_state_clamping_1m _________________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff819a4890>
+
+    def test_state_clamping_1m(self):
+        """I4 & R6: State must be capped at 1,000,000."""
+        recs = parse_all(get_output())
+        cap_recs = [r for r in recs if r["entity"] == "cap"]
+        # T=630: SET 2M -> 1M
+        # T=640: ADD 0.5M -> 1.5M -> 1M
+        for r in cap_recs:
+            if r["time"] in ("630", "640"):
+                assert int(r["operand"]) == 1_000_000
+        # T=650: SUB 3M -> -2M -> 0
+>       cap_650 = [r for r in cap_recs if r["time"] == "650"][0]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:574: IndexError
+___________ TestSpecificScenarios.test_operands_are_resulting_state ____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff822f5e90>
+
+    def test_operands_are_resulting_state(self):
+        """Rules: ADD/SUB/MUL/SET/SYNC operands in output must be resulting state."""
+        recs = parse_all(get_output())
+        # T=100: vault_a|ADD|10000 (after 500 ADD to 9500)
+>       a_100 = [r for r in recs if r["record_id"] == "r011"][0]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+/tests/test_outputs.py:589: IndexError
+_______ TestSpecificScenarios.test_overlapping_transactions_at_same_time _______
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81af1320>
+
+    def test_overlapping_transactions_at_same_time(self):
+        """Requirement 4: Test overlapping transactions at the same timestamp.
+    
+        Transactions tx_overlap_1 and tx_overlap_2 both operate at time 1200.
+        tx_overlap_1: overlap_a OPEN, overlap_a SET 5000
+        tx_overlap_2: overlap_b OPEN, overlap_b SYNC overlap_a, overlap_b ASSERT 5000
+    
+        Since transactions are processed in lexicographic order of transaction IDs,
+        tx_overlap_1 (lex < tx_overlap_2) is processed first, setting overlap_a to 5000.
+        Then tx_overlap_2 sees overlap_a at 5000 and successfully SYNCs to 5000.
+        """
+        recs = parse_all(get_output())
+        overlap_recs = [r for r in recs if r and r["entity"] in ("overlap_a", "overlap_b")]
+    
+        # Both entities should exist
+        overlap_a_recs = [r for r in overlap_recs if r["entity"] == "overlap_a"]
+        overlap_b_recs = [r for r in overlap_recs if r["entity"] == "overlap_b"]
+    
+>       assert len(overlap_a_recs) > 0, "overlap_a should exist"
+E       AssertionError: overlap_a should exist
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:1029: AssertionError
+__________ TestSpecificScenarios.test_cascading_rollback_dependencies __________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff81af1550>
+
+    def test_cascading_rollback_dependencies(self):
+        """Requirement 4: Test cascading rollback when dependent transactions fail.
+    
+        tx_cascade_base succeeds (cascade_a SET 10000)
+        tx_cascade_dep depends on cascade_a (SYNC cascade_a, ASSERT 10000) - should succeed
+        tx_cascade_fail fails (cascade_base ASSERT 9999 when state is 5000) - entire transaction fails
+        tx_cascade_fail_dep depends on cascade_base - should be rolled back due to dependency
+        """
+        recs = parse_all(get_output())
+        record_ids = {r["record_id"] for r in recs if r}
+    
+        # tx_cascade_base should succeed
+>       assert "r-cascade-1" in record_ids, "tx_cascade_base OPEN should succeed"
+E       AssertionError: tx_cascade_base OPEN should succeed
+E       assert 'r-cascade-1' in set()
+
+/tests/test_outputs.py:1055: AssertionError
+_______ TestSpecificScenarios.test_complex_normalization_multiple_pipes ________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff82187650>
+
+    def test_complex_normalization_multiple_pipes(self):
+        """Requirement 1: Test normalization with multiple consecutive pipes.
+    
+        Input: "  |||r-norm-special-3|||special_ent|||ADD|||1000|||"
+        After normalization: leading/trailing whitespace stripped, ||| collapsed to |,
+        whitespace stripped from fields: "r-norm-special-3|special_ent|ADD|1000"
+        """
+        recs = parse_all(get_output())
+        norm_special = [r for r in recs if r and "r-norm-special-3" in r["record_id"]]
+    
+>       assert len(norm_special) == 1, "r-norm-special-3 should appear exactly once after normalization"
+E       AssertionError: r-norm-special-3 should appear exactly once after normalization
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:1083: AssertionError
+_ TestSpecificScenarios.test_normalization_with_trailing_whitespace_in_fields __
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff82187530>
+
+    def test_normalization_with_trailing_whitespace_in_fields(self):
+        """Requirement 1: Test normalization strips whitespace from individual fields.
+    
+        Input: "r-norm-special-4|  special_ent  |  ADD  |  500  "
+        After normalization: "r-norm-special-4|special_ent|ADD|500"
+        """
+        recs = parse_all(get_output())
+        norm_special4 = [r for r in recs if r and "r-norm-special-4" in r["record_id"]]
+    
+>       assert len(norm_special4) == 1, "r-norm-special-4 should appear exactly once"
+E       AssertionError: r-norm-special-4 should appear exactly once
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:1102: AssertionError
+____________ TestSpecificScenarios.test_multi_epoch_decay_scenario _____________
+
+self = <test_outputs.TestSpecificScenarios object at 0xffff819b0820>
+
+    def test_multi_epoch_decay_scenario(self):
+        """Requirement 3: Test decay across multiple epochs.
+    
+        decay_multi: OPEN(1500) -> 0
+        SET(1500) -> 100000
+        T=1600: Decay -> 100000 * 0.95 = 95000, then ADD 50000 -> 145000
+        T=1700: Decay -> 145000 * 0.95 = 137750, then ADD 30000 -> 167750
+        T=1800: Decay -> 167750 * 0.95 = 159362, then CLOSE
+        """
+        recs = parse_all(get_output())
+        decay_recs = [r for r in recs if r and r["entity"] == "decay_multi"]
+    
+>       assert len(decay_recs) > 0, "decay_multi should exist"
+E       AssertionError: decay_multi should exist
+E       assert 0 > 0
+E        +  where 0 = len([])
+
+/tests/test_outputs.py:1124: AssertionError
+_________________ TestConstraints.test_determinism_bit_for_bit _________________
+
+self = <test_outputs.TestConstraints object at 0xffff81a48a50>
+
+    def test_determinism_bit_for_bit(self):
+        """Requirement: Identical input must produce bit-for-bit identical output across multiple runs.
+    
+        This test verifies deterministic patterns in the output:
+        1. No non-deterministic elements (timestamps, random values, etc.)
+        2. Strict ordering (already tested in test_no_randomness_in_output)
+        3. Consistent field formats
+    
+        NOTE: True bit-for-bit determinism requires running the solution twice and comparing
+        outputs byte-for-byte. This test verifies deterministic patterns as a proxy.
+        Full determinism testing would require test infrastructure to run the solution multiple times.
+        """
+        output = get_output()
+>       output_bytes = OUTPUT_FILE.read_bytes()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_outputs.py:1205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.13/pathlib/_abc.py:625: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/app/output.txt'), mode = 'rb', buffering = -1
+encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/app/output.txt'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../tests/test_outputs.py::TestInput::test_input_file_exists
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_five_fields_per_line
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_no_empty_fields
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_valid_operations
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_times_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_operands_are_integers
+PASSED ../tests/test_outputs.py::TestOutputFormat::test_ledger_log_integrity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_sorted_by_time
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_sorted_by_entity
+PASSED ../tests/test_outputs.py::TestTemporalConsistency::test_same_time_entity_sorted_by_record_id
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_starts_with_open
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_every_entity_ends_with_close
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_open_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_close_once_per_entity
+PASSED ../tests/test_outputs.py::TestEntityLifecycle::test_no_ops_after_close
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_negative
+PASSED ../tests/test_outputs.py::TestStateValidity::test_state_never_exceeds_max
+PASSED ../tests/test_outputs.py::TestRecordIdentity::test_unique_record_ids
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_no_assertions_in_output
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_logic
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_reference_failure_rollback
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_txid_markers_removed
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_mul_operation_semantics
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_target_side_clamping
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_timing
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_earliest_time
+PASSED ../tests/test_outputs.py::TestSpecificScenarios::test_dedup_tiebreaker_lexicographic_raw_line
+PASSED ../tests/test_outputs.py::TestEdgeCases::test_open_operand_zero
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_randomness_in_output
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_forbidden_operations
+PASSED ../tests/test_outputs.py::TestConstraints::test_no_reading_tests_directory
+FAILED ../tests/test_outputs.py::TestOutputFormat::test_output_file_exists - ...
+FAILED ../tests/test_outputs.py::TestOutputFormat::test_output_not_empty - As...
+FAILED ../tests/test_outputs.py::TestOutputFormat::test_encoding_and_line_endings
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_epoch_decay_and_add
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_transaction_rollback_logic
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_sync_operation
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_close_operand_extreme
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_entity_tx_group
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_global_decay_at_t200
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_duplicate_priority
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_synthetic_repair_naming
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_xfer_clamping_output
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_normalization_robustness
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_r1_discard_lines_with_fewer_than_4_fields
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_r2_lexicographical_raw_tiebreak
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_state_clamping_1m
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_operands_are_resulting_state
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_overlapping_transactions_at_same_time
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_cascading_rollback_dependencies
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_complex_normalization_multiple_pipes
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_normalization_with_trailing_whitespace_in_fields
+FAILED ../tests/test_outputs.py::TestSpecificScenarios::test_multi_epoch_decay_scenario
+FAILED ../tests/test_outputs.py::TestConstraints::test_determinism_bit_for_bit
+======================== 23 failed, 31 passed in 0.33s =========================
